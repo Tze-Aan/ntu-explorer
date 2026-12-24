@@ -51,6 +51,11 @@ export class Campus {
     }
 
     this.hash = new Map();
+    // A few low blocks sit in a hillside. Lift their roofs clear of the slope, so nobody can walk down into them.
+    for (const b of data.buildings) {
+      const slope = Math.max(...b.rings[0].map(([x, y]) => this.land(x, y)));
+      if (!b.over && ['hall', 'slab'].includes(b.style) && b.top < slope + 0.5) b.top = slope + 3;
+    }
     for (const b of data.buildings) if (!b.over) for (const r of b.rings) this.addWalls(r, b.low, b.top);   // `over` parts bridge a road
     for (const r of data.walls) this.addWalls(r, 4.3, 8.2);
     for (const r of data.planters) this.addWalls(r, 0, 1);

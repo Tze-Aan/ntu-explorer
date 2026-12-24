@@ -320,11 +320,12 @@ export class Swing {
     if (speed > 4 && performance.now() - lookedAt > 900) view.yaw = turn(view.yaw, p.heading, dt * 1.6);
     const far = least ? Math.max(least, view.far) : this.mode === 'roof' ? view.far * 1.2 : Math.max(8.5, view.far * 1.5);
     const back = Math.cos(view.pitch), rise = Math.sin(view.pitch + 0.06), sx = -Math.sin(view.yaw) * back, sy = -Math.cos(view.yaw) * back;
-    const covered = this.skyline.top(p.x, p.y) > p.z + 1.8;
+    const covered = (this.skyline.under(p.x, p.y, p.z)?.roof ?? Infinity) < Infinity;      // under a roof, not just beside a wall
+    const near = (x, y) => Math.max(...[[0, 0], [0.5, 0.5], [0.5, -0.5], [-0.5, 0.5], [-0.5, -0.5]].map(([a, b]) => this.skyline.top(x + a, y + b)));      // with room beside the camera
     let d = 1;
     for (; d < far; d += 0.4) {
-      const x = p.x + sx * d, y = p.y + sy * d, z = p.z + 1.9 + rise * d, t = this.skyline.top(x, y);
-      if (covered ? this.skyline.inside(x, y, p.z) || z > this.campus.height(x, y, p.z) + 3 : t > z - 0.4 && t > p.z + 0.5) break;
+      const x = p.x + sx * d, y = p.y + sy * d, z = p.z + 1.9 + rise * d, t = near(x, y);
+      if (covered ? this.skyline.inside(x, y, p.z) || z > Math.max(this.campus.height(x, y, p.z) + 3, p.z + 2.2) : t > z - 0.4 && t > p.z + 0.5) break;
     }
     d = Math.min(far, d - 0.4 * (d < far));
     view.dist += (d - view.dist) * (d < view.dist ? Math.min(1, dt * 14) : Math.min(1, dt * 3));
