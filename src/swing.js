@@ -315,10 +315,10 @@ export class Swing {
   }
 
   // Follows from further back in the air, and stays clear of the roofs.
-  camera(dt, camera, view, lookedAt, wide) {
+  camera(dt, camera, view, lookedAt, wide, least = 0) {
     const p = this.player, speed = Math.hypot(this.v.x, this.v.y);
     if (speed > 4 && performance.now() - lookedAt > 900) view.yaw = turn(view.yaw, p.heading, dt * 1.6);
-    const far = this.mode === 'roof' ? view.far * 1.2 : Math.max(8.5, view.far * 1.5);
+    const far = least ? Math.max(least, view.far) : this.mode === 'roof' ? view.far * 1.2 : Math.max(8.5, view.far * 1.5);
     const back = Math.cos(view.pitch), rise = Math.sin(view.pitch + 0.06), sx = -Math.sin(view.yaw) * back, sy = -Math.cos(view.yaw) * back;
     const covered = (this.skyline.under(p.x, p.y, p.z)?.roof ?? Infinity) < Infinity;      // under a roof, not just beside a wall
     const near = (x, y) => Math.max(...[[0, 0], [0.5, 0.5], [0.5, -0.5], [-0.5, 0.5], [-0.5, -0.5]].map(([a, b]) => this.skyline.top(x + a, y + b)));      // with room beside the camera

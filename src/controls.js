@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'jump', KeyF: 'swing', KeyQ: 'zip' };
 
 export class Controls {
-  constructor(canvas, onMap) {
+  constructor(canvas, onMap, onUse) {
     this.held = new Set(); this.dx = this.dy = 0; this.zoom = 0; this.stick = [0, 0]; this.lookedAt = -1e9;
     addEventListener('keydown', (e) => {
       if (document.querySelector('dialog[open]') || e.target.matches?.('input')) return;
@@ -13,6 +13,7 @@ export class Controls {
         if (k === 'jump' && e.target.matches?.('button')) return;   // let Space press a focused button
         this.held.add(k); e.preventDefault();
       } else if (e.code === 'KeyM' && !e.repeat) { onMap(); e.preventDefault(); }
+      else if (e.code === 'KeyE' && !e.repeat) { onUse(); e.preventDefault(); }
     });
     addEventListener('keyup', (e) => this.held.delete(KEYS[e.code]));
     addEventListener('blur', () => this.held.clear());

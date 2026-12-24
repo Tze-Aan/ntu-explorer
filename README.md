@@ -21,6 +21,7 @@ Then open the address it prints. On Vercel, import this repository, choose the "
 | Walk, run, jump | WASD, Shift, Space | Left thumb, Run |
 | Swing | Hold F | Hold Swing |
 | Zip to a roof ahead, or dash | Q | Zip |
+| Board a bus, press the bell, get off | E at a bus stop | The button that appears |
 | Map | M | Tap the minimap |
 
 Your character is Orbie, named after the golden orb-weaver spiders of Singapore's forests. The golden silk holds on to roofs and trees. In open ground it becomes a sail and Orbie glides. Guided routes wait while you are in the air and carry on from where you land, and new places are only found on foot.
@@ -32,6 +33,8 @@ Your character is Orbie, named after the golden orb-weaver spiders of Singapore'
 | The names of the game and character, speeds, first route | `src/config.js` (and `<title>` in `index.html`) |
 | Places, their descriptions and positions | `data/places.json` |
 | Shop signs | `data/shops.json` |
+| Bus routes and stops | `tools/build_buses.py`, then run it (below) |
+| How buses look and drive, and the captains' names | `src/buses.js` (speed and gap between buses: `src/config.js`) |
 | Levels, stairs, floors and pillars | `tools/build_map.py`, then rebuild the map (below) |
 | Colours and shapes of buildings and trees | `src/world.js` |
 | Characters | `src/people.js` |
@@ -39,6 +42,23 @@ Your character is Orbie, named after the golden orb-weaver spiders of Singapore'
 | How high roofs are, measured from the 3D scene at the start | `src/skyline.js` (nothing to edit when the map changes) |
 
 Positions are in metres: `x` is east and `y` is north of a point near the middle of the North Spine. `z` is height above Level 1; one level is 4.3 m.
+
+## Campus buses
+
+Campus Loop Red and Blue run every day, the Campus Rider on weekdays and the Campus Weekend Rider on weekends (Singapore time). In the game a bus comes about every 75 seconds; real ones come every 5 to 13 minutes in term.
+
+`data/buses.json` holds the whole of every route, but the game only shows what is inside its map. While you ride, it skips the parts outside. When the map grows, the extra stops appear by themselves. To refresh the routes:
+
+```
+python3 tools/build_buses.py
+```
+
+Not in the game yet, or not certain:
+
+- The Blue stops "Opp. Hall 11" and "Opp. S2" are on NTU's list but not in OpenStreetMap, so they are left out.
+- The exact lane and stopping point at each stop, and where the shelters stand.
+- Public holidays, when the Campus Weekend Rider really runs instead of the Campus Rider.
+- Public buses 179 and 199 are not included.
 
 ## Known limits
 
@@ -73,4 +93,4 @@ The map is made only from the open data above. Photos and Street View were used 
 
 ## Credits
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License, via [Overture Maps Foundation](https://overturemaps.org). Ground heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Also SRTM data via [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). 3D rendering by [three.js](https://threejs.org) (MIT, see `vendor/three.LICENSE`).
+Bus routes and stop positions from OpenStreetMap; stop names and order checked against [NTU's campus shuttle page](https://www.ntu.edu.sg/about-us/visiting-ntu/internal-campus-shuttle) in December 2026. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License, via [Overture Maps Foundation](https://overturemaps.org). Ground heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Also SRTM data via [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). 3D rendering by [three.js](https://threejs.org) (MIT, see `vendor/three.LICENSE`).

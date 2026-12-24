@@ -10,8 +10,8 @@ export async function loadCampus() {
     if (!r.ok) throw new Error(`${f}.json did not load (${r.status})`);
     return r.json();
   };
-  const [data, places, shops] = await Promise.all(['campus', 'places', 'shops'].map(get));
-  return new Campus(data, places, shops);
+  const [data, places, shops, buses] = await Promise.all(['campus', 'places', 'shops', 'buses'].map(get));
+  return new Campus({ ...data, buses }, places, shops);
 }
 
 export function insideRings(rings, x, y) {
@@ -226,6 +226,13 @@ export class Campus {
     return [this.west + ((k % this.nx) + 0.5) * this.cell, this.south + (Math.floor(k / this.nx) + 0.5) * this.cell];
   }
   // The height of a square. Lower squares lie under the topmost floor.
+  // How easy it is to walk at a point, on the floor at height z. Zero means blocked.
+  costAt(x, y, z) {
+    const t = this.index(x, y);
+    if (t < 0) return 0;
+    const k = [t, t + this.layer].filter((q) => this.cost[q]).sort((a, b) => Math.abs(this.level(a) - z) - Math.abs(this.level(b) - z))[0];
+    return k !== undefined && Math.abs(this.level(k) - z) < 2 ? this.cost[k] : 0;
+  }
   level(k) {
     const [x, y] = this.point(k);
     if (k < this.layer) return this.height(x, y);

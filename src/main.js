@@ -9,6 +9,7 @@ import { Controls } from './controls.js';
 import { UI, metres, realWalk } from './ui.js';
 import { Skyline } from './skyline.js';
 import { Swing } from './swing.js';
+import { Buses, BusPanel } from './buses.js';
 
 const canvas = document.getElementById('view');
 
@@ -20,8 +21,10 @@ async function main() {
   let sharpness = Math.min(devicePixelRatio, 2);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.2, 3000);
   const world = buildWorld(scene, campus);
+  const buses = new Buses(scene, campus);
   const skyline = new Skyline(renderer, scene, campus);        // measured before anything that moves is added
-  const people = new People(scene, [PLAYER_OUTFIT, ...campus.strolls.map((_, i) => outfit(i))]);
+  const people = new People(scene, [PLAYER_OUTFIT, ...campus.strolls.map((_, i) => outfit(i)), ...buses.crew]);
+  buses.seat(people, 1 + campus.strolls.length);
   const strollers = new Strollers(campus.strolls, people, 1, campus);
   const route = new Route(scene, campus);
 
@@ -30,12 +33,12 @@ async function main() {
   const player = { x: from.x, y: from.y, z: from.z, floor: from.z, height: 0, rise: 0, heading: 1.6, stride: 0, effort: 0 };
   const view = { yaw: 1.6, pitch: 0.2, far: 5.2, dist: 5.2 };
   const swing = new Swing(scene, campus, skyline, player);
-  let playing = false, auto = false, walked = 0, seconds = 0, swung = 0, onFoot = 0;
+  let playing = false, auto = false, walked = 0, seconds = 0, swung = 0, rode = 0, onFoot = 0;
   let nearest = Infinity, caught = 0, careful = 0, tries = 0;            // auto-walk: is the player still getting closer?
 
   // Remember where you were, so refreshing the page does not send you back to the start.
   const save = () => {
-    const at = swing.aloft ? swing.lastStep : player;       // never start again on a roof
+    const at = buses.riding ? buses.boardedAt : swing.aloft ? swing.lastStep : player;       // never start again on a roof or a bus
     try { sessionStorage.setItem('explorer-trip', JSON.stringify({ x: at.x, y: at.y, z: at.floor, yaw: view.yaw, to: route.place?.id })); } catch { /* private mode */ }
   };
   let saved = null;
@@ -43,8 +46,8 @@ async function main() {
 
   const near = (p, d) => Math.hypot(p.x - player.x, p.y - player.y) < d && Math.abs(p.z - player.floor) < 2.5;
   const go = (place) => {
-    auto = false; walked = seconds = swung = 0; ui.setAuto(false);
-    if (!swing.aloft && near(place, 6)) { route.clear(); ui.card(place, 'You are already here.'); return; }
+    auto = false; walked = seconds = swung = rode = 0; ui.setAuto(false);
+    if (!swing.aloft && !buses.riding && near(place, 6)) { route.clear(); ui.card(place, 'You are already here.'); return; }
     onFoot = route.go(player, place) ? route.total : 0;
     document.getElementById('card').hidden = true;
   };
@@ -54,7 +57,38 @@ async function main() {
     go, stop, auto() { auto = !auto; ui.setAuto(auto); },
     player: () => player, route: () => route,
   });
-  const controls = new Controls(canvas, () => playing && ui.openPlaces());
+  ui.buses = buses;
+  const useBus = () => {                         // board, get off, or press the bell
+    if (!playing || skipping) return;
+    if (buses.canLeave) getOff();
+    else if (buses.riding) { buses.bell = true; panel.say('Ding! Stopping at the next stop.'); } else {
+      const b = !swing.aloft && buses.openBus(player);
+      if (!b) return;
+      buses.board(b, player); auto = false; ui.setAuto(false);
+      panel.say(`${b.captain}: Welcome aboard! Hold on tight.`);
+    }
+  };
+  const getOff = () => {
+    const { captain } = buses.riding;
+    buses.leave(player); panel.say(`${captain}: See you again!`, 4);
+    if (route.place) { const was = onFoot; route.replan(player); onFoot = was || route.total; }
+  };
+  let skipping = 0;
+  const panel = new BusPanel(buses, useBus);
+  const controls = new Controls(canvas, () => playing && ui.openPlaces(), useBus);
+
+  function ride(dt) {
+    const b = buses.riding, x = player.x, y = player.y;
+    if (skipping) {                              // the screen fades while the bus covers the part that is not on the map
+      skipping -= dt;
+      if (skipping > 0) return;
+      skipping = 0; buses.skip(); view.yaw = b.heading; panel.fade.classList.remove('on');
+      panel.say(`That part of the loop isn't on the map yet, so we skipped ahead.`);
+    }
+    if (buses.carry(player) === 'edge') { skipping = 0.6; panel.fade.classList.add('on'); return; }
+    rode += Math.hypot(player.x - x, player.y - y) < 20 ? Math.hypot(player.x - x, player.y - y) : 0; if (route.place) seconds += dt;
+    if (buses.bell && buses.canLeave && b.doors > 0.7) getOff();
+  }
 
   if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
     const at = campus.nearestWalkable(saved.x, saved.y, saved.z);
@@ -120,6 +154,10 @@ async function main() {
     const wide = innerWidth < innerHeight ? 72 : 60, [dx, dy, dz] = controls.takeLook();
     view.yaw += dx * 0.0052; view.pitch = Math.max(-0.12, Math.min(1.15, view.pitch + dy * 0.004));
     view.far = Math.max(2.6, Math.min(16, view.far * 1.12 ** dz));
+    if (buses.riding) {
+      if (performance.now() - controls.lookedAt > 1500) { view.yaw = turn(view.yaw, player.heading, dt * 1.3); view.pitch += (Math.max(0.3, view.pitch) - view.pitch) * Math.min(1, dt * 2); }
+      swing.camera(dt, camera, view, Infinity, wide, 14); camY = camera.position.y; return;
+    }
     if (swing.aloft) { swing.camera(dt, camera, view, controls.lookedAt, wide); camY = camera.position.y; return; }
     swing.widen(dt, camera, wide);
     // Swing gently behind the player, unless they are looking around themselves.
@@ -155,7 +193,7 @@ async function main() {
   }
 
   function discover() {
-    if (swing.aloft) return;                       // places are found on foot
+    if (swing.aloft || buses.riding) return;       // places are found on foot
     for (const p of campus.places) {
       if (p !== route.place && p !== home && !ui.found.has(p.id) && near(p, 9)) ui.card(p);
     }
@@ -165,6 +203,7 @@ async function main() {
   let last = performance.now(), slow = 0, frames = 0;
   function step(dt) {
     strollers.update(dt);
+    buses.update(dt, player, strollers.list, playing && !swing.aloft && !buses.riding);
     if (!playing) {
       const t = still ? 0 : performance.now() / 1000 * 0.05;       // slow flight around the spines behind the title
       camera.position.set(120 + Math.sin(t + 0.75) * 250, 78, 200 + Math.cos(t + 0.75) * 250);
@@ -172,17 +211,19 @@ async function main() {
       people.pose(0, player.x, player.y, player.z, player.heading, 0, 0); people.commit();
       return;
     }
-    const moving = ui.busy ? false : movePlayer(dt);
+    let moving = false;
+    if (buses.riding) ride(dt);
+    else { if (!ui.busy) moving = movePlayer(dt); if (!swing.aloft) buses.bump(player); }
     moveCamera(dt, moving);
-    if (route.update(player, dt, swing.aloft)) {
+    if (route.update(player, dt, swing.aloft || !!buses.riding)) {
       const p = route.place; stop();
       const game = seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
-      ui.card(p, swung > 30 ? `You swung over in ${game}. Walking the route is ${metres(onFoot)}, ${realWalk(onFoot)}.` : walked > 30 ? `You walked ${metres(walked)} in ${game}. That is ${realWalk(walked)}.` : 'That was close by.');
+      ui.card(p, rode > 30 ? `You came by campus bus, in ${game}. Walking the route is ${metres(onFoot)}, ${realWalk(onFoot)}.` : swung > 30 ? `You swung over in ${game}. Walking the route is ${metres(onFoot)}, ${realWalk(onFoot)}.` : walked > 30 ? `You walked ${metres(walked)} in ${game}. That is ${realWalk(walked)}.` : 'That was close by.');
     }
-    people.pose(0, player.x, player.y, player.z + player.height, player.heading, player.stride, player.effort, swing.show(dt)); people.commit();
+    people.pose(0, player.x, player.y, player.z + player.height, player.heading, player.stride, player.effort, swing.show(dt) ?? (buses.riding ? buses.pose : null)); people.commit();
     camera.updateMatrixWorld();
     world.follow(player.x, player.y, player.z); discover(); showPin();
-    ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route);
+    ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route); panel.update(player, !swing.aloft);
   }
   function frame(now) {
     const real = (now - last) / 1000; last = now;
@@ -195,7 +236,7 @@ async function main() {
   renderer.setAnimationLoop(frame);
   ui.ready();
   // Handy when testing from the browser console.
-  window.explorer = { world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, go: (id) => go(campus.places.find((p) => p.id === id)), auto: () => { auto = true; ui.setAuto(true); } };
+  window.explorer = { buses, panel, useBus, world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, go: (id) => go(campus.places.find((p) => p.id === id)), auto: () => { auto = true; ui.setAuto(true); } };
 }
 
 main().catch((e) => {
