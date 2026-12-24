@@ -2,7 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { START, FIRST_ROUTE, WALK_SPEED, RUN_SPEED } from './config.js';
 import { loadCampus } from './campus.js';
-import { buildWorld, CEILING } from './world.js';
+import { buildWorld } from './world.js';
 import { People, Strollers, PLAYER_OUTFIT, outfit, turn } from './people.js';
 import { Route } from './route.js';
 import { Controls } from './controls.js';
@@ -19,12 +19,13 @@ async function main() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.2, 3000);
   const world = buildWorld(scene, campus);
   const people = new People(scene, [PLAYER_OUTFIT, ...campus.strolls.map((_, i) => outfit(i))]);
-  const strollers = new Strollers(campus.strolls, people, 1);
+  const strollers = new Strollers(campus.strolls, people, 1, campus);
   const route = new Route(scene, campus);
 
   const home = campus.places.find((p) => p.id === START);
   const from = campus.nearestWalkable(home.x + 3, home.y - 10);
-  const player = { x: from.x, y: from.y, height: 0, rise: 0, heading: 2.4, stride: 0, effort: 0 };
+  const player = { x: from.x, y: from.y, z: 0, height: 0, rise: 0, heading: 2.4, stride: 0, effort: 0 };
+  player.z = campus.height(player.x, player.y);
   const view = { yaw: 2.4, pitch: 0.2, far: 5.2, dist: 5.2 };
   let playing = false, auto = false, walked = 0, seconds = 0;
 
@@ -79,9 +80,10 @@ async function main() {
       const steps = Math.ceil((speed * dt) / 0.25);     // small steps, so running never skips through a wall
       for (let i = 0; i < steps; i++) {
         const d = (speed * push * dt) / steps;
-        [player.x, player.y] = campus.collide(player.x + Math.sin(angle) * d, player.y + Math.cos(angle) * d, 0.42);
+        [player.x, player.y] = campus.move(player.x, player.y, Math.sin(angle) * d, Math.cos(angle) * d, 0.42);
       }
     }
+    player.z += (campus.height(player.x, player.y) - player.z) * Math.min(1, dt * 14);
     const went = Math.hypot(player.x - ox, player.y - oy);
     walked += went; if (route.place) seconds += dt;
     player.stride += went * 1.75;
@@ -104,18 +106,20 @@ async function main() {
     const clear = Math.min(flat, Math.max(0.7, campus.clearDistance(player.x, player.y, bx, by, flat + 0.4) - 0.4));
     view.dist += (clear - view.dist) * (clear < view.dist ? 1 : Math.min(1, dt * 4));
     const x = player.x + bx * view.dist, y = player.y + by * view.dist;
-    let h = 1.55 + (view.dist / Math.max(0.2, Math.cos(view.pitch))) * Math.sin(view.pitch) + player.height * 0.5;
-    if (campus.underCover(x, y) || campus.underCover(player.x, player.y)) h = Math.min(h, CEILING - 0.5);
-    camY += (Math.max(0.4, h) - camY) * Math.min(1, dt * 12);
+    let h = player.z + 1.55 + (view.dist / Math.max(0.2, Math.cos(view.pitch))) * Math.sin(view.pitch) + player.height * 0.5;
+    // Stay under the ceiling and above the ground, wherever the camera ends up.
+    h = Math.min(h, campus.ceiling(x, y) - 0.4, campus.ceiling(player.x, player.y) - 0.4);
+    h = Math.max(h, campus.height(x, y) + 0.45);
+    camY = Math.abs(h - camY) > 12 ? h : camY + (h - camY) * Math.min(1, dt * 12);
     camera.position.set(x, camY, -y);
-    camera.lookAt(player.x + Math.sin(view.yaw) * 1.5, 1.5 + player.height * 0.6, -(player.y + Math.cos(view.yaw) * 1.5));
+    camera.lookAt(player.x + Math.sin(view.yaw) * 1.5, player.z + 1.5 + player.height * 0.6, -(player.y + Math.cos(view.yaw) * 1.5));
   }
 
   const v = new THREE.Vector3();
   function showPin() {
     const p = route.place;
     if (!p) return ui.pin(false);
-    v.set(p.x, 5.5, -p.y).applyMatrix4(camera.matrixWorldInverse);
+    v.set(p.x, p.z + 5.5, -p.y).applyMatrix4(camera.matrixWorldInverse);
     const behind = v.z > 0;
     v.applyMatrix4(camera.projectionMatrix);
     let x = (v.x * 0.5 + 0.5) * innerWidth, y = (0.5 - v.y * 0.5) * innerHeight;
@@ -137,9 +141,9 @@ async function main() {
     strollers.update(dt);
     if (!playing) {
       const t = still ? 0 : performance.now() / 1000 * 0.05;       // slow flight around the spines behind the title
-      camera.position.set(30 + Math.sin(t + 2.6) * 330, 135, 60 + Math.cos(t + 2.6) * 330);
-      camera.lookAt(40, 0, 60); world.follow(40, -60);
-      people.pose(0, player.x, player.y, 0, player.heading, 0, 0); people.commit();
+      camera.position.set(120 + Math.sin(t + 0.75) * 250, 78, 200 + Math.cos(t + 0.75) * 250);
+      camera.lookAt(90, -8, 170); world.follow(90, -170, -10);
+      people.pose(0, player.x, player.y, player.z, player.heading, 0, 0); people.commit();
       return;
     }
     const moving = ui.busy ? false : movePlayer(dt);
@@ -149,10 +153,10 @@ async function main() {
       const game = seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
       ui.card(p, walked > 30 ? `You walked ${metres(walked)} in ${game}. That is ${realWalk(walked)}.` : 'That was close by.');
     }
-    people.pose(0, player.x, player.y, player.height, player.heading, player.stride, player.effort); people.commit();
+    people.pose(0, player.x, player.y, player.z + player.height, player.heading, player.stride, player.effort); people.commit();
     camera.updateMatrixWorld();
-    world.follow(player.x, player.y); discover(); showPin();
-    ui.trip(route.place, route.left); ui.mini(player, view.yaw, route);
+    world.follow(player.x, player.y, player.z); discover(); showPin();
+    ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route);
   }
   function frame(now) {
     const real = (now - last) / 1000; last = now;

@@ -1,0 +1,17 @@
+[
+  {"x": -150, "y": 204, "z": 0, "w": 10, "face": "S", "label": "Subway", "color": "#1f6f3c"},
+  {"x": -136, "y": 204, "z": 0, "w": 12, "face": "S", "label": "McDonald's", "color": "#b3201b"},
+  {"x": -120, "y": 204, "z": 0, "w": 12, "face": "S", "label": "Bismillah Biryani", "color": "#1d6b5a"},
+  {"x": -105, "y": 204, "z": 0, "w": 10, "face": "S", "label": "Boost", "color": "#d9682b"},
+  {"x": -88, "y": 204, "z": 0, "w": 12, "face": "S", "label": "Venture Drive Coffee", "color": "#3a2f2a"},
+  {"x": -150, "y": 163, "z": 0, "w": 12, "face": "N", "label": "Starbucks", "color": "#1d5a41"},
+  {"x": -134, "y": 163, "z": 0, "w": 12, "face": "N", "label": "Pen & Inc", "color": "#28447e"},
+  {"x": -117, "y": 163, "z": 0, "w": 12, "face": "N", "label": "Prime Supermarket", "color": "#b3201b"},
+  {"x": -35, "y": 168, "z": 4.3, "w": 14, "face": "S", "label": "Student shops", "color": "#28447e"},
+  {"x": -24, "y": 135, "z": 4.3, "w": 14, "face": "E", "label": "Booklink", "color": "#28447e"},
+  {"x": -46, "y": 135, "z": 4.3, "w": 14, "face": "W", "label": "One Stop", "color": "#b3201b"},
+  {"x": 116.9, "y": -334.9, "z": -19.3, "w": 12, "face": "SE", "label": "Food stalls", "color": "#c5352c"},
+  {"x": 126.1, "y": -325.7, "z": -19.3, "w": 12, "face": "SE", "label": "Food stalls", "color": "#1d6b5a"},
+  {"x": 112.5, "y": -330.5, "z": -19.3, "w": 12, "face": "NW", "label": "Food stalls", "color": "#c5352c"},
+  {"x": 121.7, "y": -321.3, "z": -19.3, "w": 12, "face": "NW", "label": "Food stalls", "color": "#1d6b5a"}
+]

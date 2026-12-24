@@ -2,7 +2,7 @@
 
 A campus guide you play in the browser. Pick a place, follow the arrows and learn the way before your first class.
 
-This is the first test version: one character, a low-poly campus built from real building outlines, 15 places and a guided route from North Spine Plaza to The Hive.
+A low-poly campus built from real building outlines, ground heights and public photos, with 19 places and guided walking routes. The levels are real too: The Hive's ground floor (B5) is about 20 m below North Spine Plaza (L1).
 
 ## Play it on your computer
 
@@ -20,32 +20,38 @@ Then open the address it prints. On Vercel, import this repository, choose the "
 |---|---|
 | The game's name, speeds, first route | `src/config.js` (and `<title>` in `index.html`) |
 | Places, their descriptions and positions | `data/places.json` |
-| Food stalls | `data/stalls.json`, then rebuild the map (below) |
+| Shop signs | `data/shops.json` |
+| Levels, stairs, floors and pillars | `tools/build_map.py`, then rebuild the map (below) |
 | Colours and shapes of buildings and trees | `src/world.js` |
 | Characters | `src/people.js` |
 
-Positions are in metres: `x` is east and `y` is north of a point near the middle of the North Spine.
+Positions are in metres: `x` is east and `y` is north of a point near the middle of the North Spine. `z` is height above Level 1; one level is 4.3 m.
 
 ## Known limits
 
-- The campus is flat. Real NTU has slopes and many building levels, which the map data does not capture.
-- The ground floors of the North Spine, North Spine Plaza and South Spine are shown as open covered walkways. This is a simplification.
-- Building heights use the number of floors in the map data, or a guess where it is missing.
-- The Hive has 11 towers here because its map outline shows 11 lobes. The real building has 12.
-- The stalls and their positions are made up for atmosphere.
+These parts are best guesses from photos and plans, and should be checked on site:
+
+- North Spine Plaza: the shops' exact positions, and which outlets are still open.
+- Entrances to LT19A and LT2A.
+- The everyday covered route between the spines. The game uses the Level 2 deck.
+- South Spine: the courtyard, the stairs by the Lee Kong Chian Lecture Theatre, and the canteen's stalls and tables.
+- Small slopes and outdoor steps. The free height data has one point about every 30 m.
+- The Arc's terraces, and the halls, which are generic.
+- The Hive has 11 towers here because its map outline shows 11. The real building has 12, and you can only visit its ground floor.
 
 ## Rebuilding the map
 
-Only needed to refresh the map data or after moving stalls. Requires Python with `numpy shapely pillow pyarrow`.
+Only needed to refresh the map data or after changing the levels. Requires Python with `numpy shapely pillow pyarrow scipy tifffile imagecodecs`.
 
 ```
 mkdir -p map-data
 for t in "buildings building" "transportation segment" "base infrastructure" "base land_use" "base land" "base water"; do
   python3 tools/fetch_map.py $t map-data
 done
+python3 tools/fetch_terrain.py map-data
 python3 tools/build_map.py map-data
 ```
 
 ## Credits
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License, via [Overture Maps Foundation](https://overturemaps.org). 3D rendering by [three.js](https://threejs.org) (MIT, see `vendor/three.LICENSE`).
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License, via [Overture Maps Foundation](https://overturemaps.org). Ground heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Also SRTM data via [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). 3D rendering by [three.js](https://threejs.org) (MIT, see `vendor/three.LICENSE`).

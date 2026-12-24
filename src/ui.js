@@ -43,11 +43,11 @@ export class UI {
   }
   get busy() { return $('places').open; }
 
-  trip(place, left) {
+  trip(place, left, climb = 0) {
     const on = !!place;
     $('auto').hidden = $('stop').hidden = !on;
     const name = on ? place.name : 'Free roaming';
-    const text = on ? `${metres(left)} to go, ${realWalk(left)}` : 'Wander, or pick a place to walk to.';
+    const text = on ? `${metres(left)} to go, ${realWalk(left)}${Math.abs(climb) > 1 ? `. ${Math.abs(climb)} levels ${climb > 0 ? 'up' : 'down'}` : ''}` : 'Wander, or pick a place to walk to.';
     if ($('trip-name').textContent !== name) $('trip-name').textContent = name;
     if ($('trip-left').textContent !== text) $('trip-left').textContent = text;
   }
@@ -109,7 +109,10 @@ export class UI {
     for (const [k, col] of [['wood', '#98c47c'], ['pitch', '#8cc794'], ['water', '#86c8e4'], ['plaza', '#efe7d8'], ['parking', '#c6cad0'], ['road', '#ffffff'], ['path', '#f1e6d2']]) {
       for (const rings of campus.ground[k]) shape(rings, col);
     }
-    for (const b of campus.buildings) shape(b.rings, b.open ? '#f0c9a0' : '#8f9ab3');
+    for (const f of [...campus.floors, ...campus.stairs]) shape(f.rings, f.a ? '#d8a273' : f.ceiling || f.look === 'deck' ? '#f0c9a0' : '#f3dcc0');
+    for (const b of campus.buildings) shape(b.rings, '#8f9ab3');
+    for (const r of campus.walls) shape([r], '#8f9ab3');
+    for (const r of campus.planters) shape([r], '#98c47c');
     g.fillStyle = '#c08f64';
     for (const [x, y, r] of campus.hive.towers) { g.beginPath(); g.arc(x - campus.west, campus.north - y, r, 0, 7); g.fill(); }
     return c;

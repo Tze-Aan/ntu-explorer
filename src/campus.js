@@ -10,8 +10,8 @@ export async function loadCampus() {
     if (!r.ok) throw new Error(`${f}.json did not load (${r.status})`);
     return r.json();
   };
-  const [data, places, stalls] = await Promise.all(['campus', 'places', 'stalls'].map(get));
-  return new Campus(data, places, stalls);
+  const [data, places, shops] = await Promise.all(['campus', 'places', 'shops'].map(get));
+  return new Campus(data, places, shops);
 }
 
 export function insideRings(rings, x, y) {
@@ -26,9 +26,9 @@ export function insideRings(rings, x, y) {
 }
 
 export class Campus {
-  constructor(data, places, stalls) {
+  constructor(data, places, shops) {
     Object.assign(this, data);
-    this.stalls = stalls;
+    this.shops = shops;
     [this.west, this.south, this.east, this.north] = data.bounds;
     this.nx = (this.east - this.west) / this.cell;
     this.ny = (this.north - this.south) / this.cell;
@@ -42,14 +42,52 @@ export class Campus {
     });
     // Put every place on ground you can actually stand on.
     this.places = places.map((p) => ({ ...p, ...this.nearestWalkable(p.x, p.y) }));
+    for (const p of this.places) p.z = this.height(p.x, p.y);
 
-    this.openBuildings = data.buildings.filter((b) => b.open);
     this.hash = new Map();
-    for (const b of data.buildings) if (!b.open) for (const r of b.rings) this.addWalls(r);
-    for (const s of stalls) this.addWalls(stallCorners(s));
-    for (const [x, y] of data.pillars) this.addSolid({ x, y, r: 0.45 });
-    for (const [x, y, r] of data.hive.towers) this.addSolid({ x, y, r: r - 1.2 });
-    for (const [x, y, s] of data.trees) this.addSolid({ x, y, r: 0.35 * s, thin: true });
+    for (const b of data.buildings) for (const r of b.rings) this.addWalls(r);
+    for (const r of [...data.walls, ...data.planters]) this.addWalls(r);
+    for (const [x, y] of data.pillars) this.addSolid({ x, y, r: 0.4 });
+    for (const [x, y, r] of [...data.rounds, ...data.fins]) this.addSolid({ x, y, r });
+    for (const [x, y] of data.tables) this.addSolid({ x, y, r: 0.85 });
+    for (const [x, y] of data.hive.towers) this.addSolid({ x, y, r: 4.4 });
+    for (const [x, y, s] of data.trees) this.addSolid({ x, y, r: 0.35 * s });
+  }
+
+  // ---- Heights: the ground, then floors and stairs on top of it ----
+  land(x, y) {
+    const t = this.terrain, u = Math.max(0, Math.min(t.nx - 1.001, (x - t.x) / t.step)), v = Math.max(0, Math.min(t.ny - 1.001, (y - t.y) / t.step));
+    const i = Math.floor(u), j = Math.floor(v), k = j * t.nx + i, p = u - i, q = v - j;
+    const a = t.cm[k], b = t.cm[k + 1], c = t.cm[k + t.nx], d = t.cm[k + t.nx + 1];
+    return (p + q < 1 ? a + (b - a) * p + (c - a) * q : d + (c - d) * (1 - p) + (b - d) * (1 - q)) / 100;
+  }
+  // The stair or floor at a point, if there is one.
+  floorAt(x, y) {
+    for (const list of [this.stairs, this.floors]) {
+      for (const f of list) {
+        f.box ??= f.rings[0].reduce((m, [a, b]) => [Math.min(m[0], a), Math.min(m[1], b), Math.max(m[2], a), Math.max(m[3], b)], [1e9, 1e9, -1e9, -1e9]);
+        if (x >= f.box[0] && x <= f.box[2] && y >= f.box[1] && y <= f.box[3] && insideRings(f.rings, x, y)) return f;
+      }
+    }
+    return null;
+  }
+  height(x, y) {
+    const f = this.floorAt(x, y);
+    if (!f) return this.land(x, y);
+    if (f.z !== undefined) return f.z;
+    const dx = f.b[0] - f.a[0], dy = f.b[1] - f.a[1];
+    return f.za + (f.zb - f.za) * Math.max(0, Math.min(1, ((x - f.a[0]) * dx + (y - f.a[1]) * dy) / (dx * dx + dy * dy)));
+  }
+  ceiling(x, y) { return this.floorAt(x, y)?.ceiling ?? Infinity; }
+
+  // One small step. You cannot climb or drop more than a step's height, so ledges act as walls.
+  move(x, y, dx, dy, radius) {
+    const h = this.height(x, y), ok = (p) => Math.abs(this.height(p[0], p[1]) - h) < 0.62;
+    for (const d of [[dx, dy], [dx, 0], [0, dy]]) {
+      const p = this.collide(x + d[0], y + d[1], radius);
+      if (ok(p)) return p;
+    }
+    return [x, y];
   }
 
   // ---- Solid things, kept in 12 m squares so that lookups stay fast ----
@@ -116,8 +154,6 @@ export class Campus {
     }
     return best;
   }
-
-  underCover(x, y) { return this.openBuildings.some((b) => insideRings(b.rings, x, y)); }
 
   // ---- Route finding (A*) ----
   index(x, y) {
@@ -189,14 +225,6 @@ export class Campus {
     }
     return (sum / steps) * len;
   }
-}
-
-export function stallCorners({ x, y, w, d, rot }) {
-  const a = (-rot * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
-  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
-    const u = (i * w) / 2, v = (j * d) / 2;
-    return [x + u * c - v * s, y + u * s + v * c];
-  });
 }
 
 class Heap {
