@@ -1,6 +1,6 @@
 // Keyboard, mouse and touch, turned into "which way to move" and "how the view turned".
 const $ = (id) => document.getElementById(id);
-const KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'jump' };
+const KEYS = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', ShiftLeft: 'run', ShiftRight: 'run', Space: 'jump', KeyF: 'swing', KeyQ: 'zip' };
 
 export class Controls {
   constructor(canvas, onMap) {
@@ -23,7 +23,7 @@ export class Controls {
       document.activeElement?.blur?.();
       canvas.setPointerCapture(e.pointerId);
       if (e.pointerType === 'touch') {
-        $('stick').hidden = $('run').hidden = false;
+        this.showTouch();
         if (stickId === null && e.clientX < innerWidth / 2) {
           stickId = e.pointerId; origin = [e.clientX, e.clientY];
           Object.assign($('stick').style, { left: `${Math.max(8, e.clientX - 62)}px`, top: `${e.clientY - 62}px`, bottom: 'auto' });
@@ -49,8 +49,14 @@ export class Controls {
     };
     canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
     $('run').onclick = () => $('run').setAttribute('aria-pressed', this.runOn = !this.runOn);
-    if (matchMedia('(pointer: coarse)').matches) $('stick').hidden = $('run').hidden = false;
+    for (const k of ['swing', 'zip']) {              // held down with a thumb
+      $(k).onpointerdown = (e) => { $(k).setPointerCapture(e.pointerId); this.held.add(k); e.preventDefault(); };
+      $(k).onpointerup = $(k).onpointercancel = () => this.held.delete(k);
+      $(k).oncontextmenu = (e) => e.preventDefault();
+    }
+    if (matchMedia('(pointer: coarse)').matches) this.showTouch();
   }
+  showTouch() { for (const k of ['stick', 'run', 'swing', 'zip']) $(k).hidden = false; }
   // x is right, y is forward, both from -1 to 1
   get move() {
     const h = (k) => (this.held.has(k) ? 1 : 0);
@@ -58,5 +64,7 @@ export class Controls {
   }
   get run() { return this.held.has('run') || !!this.runOn; }
   get jump() { return this.held.has('jump'); }
+  get swing() { return this.held.has('swing'); }
+  get zip() { return this.held.has('zip'); }
   takeLook() { const r = [this.dx, this.dy, this.zoom]; this.dx = this.dy = this.zoom = 0; return r; }
 }

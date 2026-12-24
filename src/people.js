@@ -33,13 +33,15 @@ export class People {
   }
 
   // heading 0 is north, turning clockwise. effort is 0 when still and 1 at a run.
-  pose(i, x, y, height, heading, stride, effort) {
+  // act, if given, sets the body for moves other than walking: { pitch, roll, arms: [right, left], legs: [right, left] }.
+  pose(i, x, y, height, heading, stride, effort, act) {
     this.body.position.set(x, height + Math.abs(Math.sin(stride)) * 0.05 * effort, -y);
-    this.body.rotation.set(-0.1 * effort, -heading, 0, 'YXZ');
+    this.body.rotation.set(act?.pitch ?? -0.1 * effort, -heading, act?.roll ?? 0, 'YXZ');
     this.body.updateMatrixWorld();
     PARTS.forEach((p, k) => {
       this.part.position.set(...p.at);
-      this.part.rotation.set((p.swing ?? 0) * Math.sin(stride) * 0.95 * effort, 0, p.lean ?? 0);
+      const limb = act && p.swing && (p.color === 'legs' || p.color === 'shoes' ? act.legs : act.arms)[p.at[0] > 0 ? 0 : 1];
+      this.part.rotation.set(limb ?? (p.swing ?? 0) * Math.sin(stride) * 0.95 * effort, 0, p.lean ?? 0);
       this.part.updateMatrixWorld();
       this.meshes[k].setMatrixAt(i, this.part.matrixWorld);
     });
@@ -48,7 +50,7 @@ export class People {
 }
 
 const pick = (list, i) => list[i % list.length];
-export const PLAYER_OUTFIT = { skin: '#e2ae86', hair: '#2a211d', top: '#d8322a', legs: '#29406f', shoes: '#ffffff', bag: '#f2b51d' };
+export const PLAYER_OUTFIT = { skin: '#e2ae86', hair: '#2a211d', top: '#1f8a80', legs: '#4a4038', shoes: '#ffffff', bag: '#f2b51d' };
 export const outfit = (i) => ({
   skin: pick(['#e8b991', '#c98e62', '#8d5a3a', '#f0c9a4', '#a9714a'], i * 3 + 1),
   hair: pick(['#1f1a18', '#2b2320', '#4a3020', '#191919'], i),

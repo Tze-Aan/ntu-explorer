@@ -51,6 +51,10 @@ kbd { display: inline-block; font: 700 13px Overpass, Arial, sans-serif; backgro
 #stick i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: #fff; }
 #run { position: fixed; right: 26px; bottom: 56px; width: 76px; height: 76px; padding: 5px 0 0; border-radius: 50%; }
 
+#swing, #zip { position: fixed; padding: 5px 0 0; border-radius: 50%; background: #f2b51d; touch-action: none; -webkit-touch-callout: none; }
+#swing { right: 26px; bottom: 146px; width: 88px; height: 88px; }
+#zip { right: 116px; bottom: 82px; width: 66px; height: 66px; }
+
 /* Place picker */
 #places { width: min(980px, calc(100% - 24px)); height: min(700px, calc(100% - 24px)); max-width: none; max-height: none; border: 0; border-radius: 18px; padding: 18px; color: var(--navy); background: #fff; }
 #places[open] { display: flex; flex-direction: column; gap: 14px; }

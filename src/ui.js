@@ -1,5 +1,5 @@
 // Everything drawn on top of the 3D view: route card, minimap, place picker and place cards.
-import { TITLE, REAL_WALK_SPEED } from './config.js';
+import { TITLE, HERO, REAL_WALK_SPEED } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help' };
@@ -47,7 +47,7 @@ export class UI {
     const on = !!place;
     $('auto').hidden = $('stop').hidden = !on;
     const name = on ? place.name : 'Free roaming';
-    const text = on ? `${metres(left)} to go, ${realWalk(left)}${Math.abs(climb) > 1 ? `. ${Math.abs(climb)} levels ${climb > 0 ? 'up' : 'down'}` : ''}` : 'Wander, or pick a place to walk to.';
+    const text = on ? `${metres(left)} to go, ${realWalk(left)}${Math.abs(climb) > 1 ? `. ${Math.abs(climb)} levels ${climb > 0 ? 'up' : 'down'}` : ''}` : `${HERO} is ready. Pick a place, or hold ${$('swing').hidden ? 'F' : 'the Swing button'} to fly.`;
     if ($('trip-name').textContent !== name) $('trip-name').textContent = name;
     if ($('trip-left').textContent !== text) $('trip-left').textContent = text;
   }

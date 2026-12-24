@@ -34,7 +34,7 @@ export class Route {
     this.points = pts; this.next = 1; this.t = 0;
     this.tail = [0];
     for (let i = pts.length - 1; i > 0; i--) this.tail.unshift(this.tail[0] + dist(pts[i], pts[i - 1]));
-    this.left = this.tail[0];
+    this.left = this.total = this.tail[0];
     this.climb = Math.round((this.place.z - this.campus.height(from.x, from.y)) / 4.3);
     this.draw(); this.mesh.visible = pts.length > 1;
     return true;
@@ -67,11 +67,13 @@ export class Route {
   }
 
   // Call every frame. Returns true once the player has arrived.
-  update(player, dt) {
+  // While the player is aloft (swinging, or up on a roof) the route waits for them to land.
+  update(player, dt, aloft = false) {
     if (!this.place) return false;
     this.map.offset.y -= dt * 0.9;
     this.beam.material.opacity = 0.24 + 0.08 * Math.sin(performance.now() / 300);
     const me = [player.x, player.y], p = this.points;
+    if (aloft) { this.left = dist(me, [this.place.x, this.place.y]); return false; }
     if (dist(me, [this.place.x, this.place.y]) < 6) return true;
     if (p.length < 2) return false;
     // Find the closest stretch of the route near where the player last was.
