@@ -13,3 +13,6 @@ export const SWING_SPEED = 25;             // swinging on silk
 export const BUS_SPEED = 15;
 export const BUS_EVERY = 75;                // seconds between buses on a route (real ones: 5 to 13 minutes in term)
 export const REAL_WALK_SPEED = 1.3;         // used for the "real walk" estimate
+
+// Phones and tablets get lighter graphics, to stay smooth and save battery.
+export const PHONE = matchMedia('(pointer: coarse)').matches;

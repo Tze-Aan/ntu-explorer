@@ -1,5 +1,5 @@
 // Everything drawn on top of the 3D view: route card, minimap, place picker and place cards.
-import { TITLE, HERO, REAL_WALK_SPEED } from './config.js';
+import { TITLE, HERO, REAL_WALK_SPEED, PHONE } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help', Live: 'Halls', Play: 'Sport' };
@@ -27,12 +27,18 @@ export class UI {
     $('search').oninput = () => this.fillList();
     $('search').onkeydown = (e) => { if (e.key === 'Enter') $('list').querySelector('button')?.click(); };
     $('map').onclick = (e) => {
+      if (this.dragged) return;
       const r = $('map').getBoundingClientRect(), { s, ox, oy } = this.big;
       const x = (e.clientX - r.left - ox) / s + campus.west, y = campus.north - (e.clientY - r.top - oy) / s;
       const near = campus.places.map((p) => [Math.hypot(p.x - x, p.y - y), p]).sort((a, b) => a[0] - b[0])[0];
-      if (near[0] * s < 40) this.choose(near[1]);
+      if (near[0] * s < (PHONE ? 28 : 40)) this.choose(near[1]);
     };
-    addEventListener('resize', () => { if ($('places').open) this.drawBigMap(); });
+    new ResizeObserver(() => { if ($('places').open) this.drawBigMap(); }).observe($('map'));
+    this.mapTouch();
+    const full = $('full'), page = document.documentElement;       // iPhones have no full screen button, only "Add to Home Screen"
+    full.hidden = !PHONE || !document.fullscreenEnabled || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+    full.onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : page.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); };
+    document.onfullscreenchange = () => { full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; };
   }
 
   ready() { $('start').disabled = false; $('start').textContent = 'Walk me to The Hive'; $('roam').hidden = false; }
@@ -79,7 +85,10 @@ export class UI {
   openPlaces() {
     $('card').hidden = true; $('search').value = '';
     $('found').textContent = `${this.found.size} of ${this.campus.places.length} places found`;
-    this.fillList(); $('places').showModal(); this.drawBigMap();
+    // On a small screen the map opens close to where you are. On a big one it shows the whole campus.
+    const me = this.on.player();
+    this.at = { zoom: Math.min(innerWidth, innerHeight) < 600 ? 2.2 : 1, x: me.x, y: me.y };
+    this.fillList(); $('places').showModal(); $('list').scrollTop = 0; this.drawBigMap();
   }
   choose(place) { $('places').close(); this.on.go(place); }
   fillList() {
@@ -148,15 +157,46 @@ export class UI {
     g.drawImage(this.paper, 0, 0);
     this.overlay(g, z / 1.7, route, player);
   }
+  // Drag to move the big map, pinch or scroll to zoom.
+  mapTouch() {
+    const c = $('map'), fingers = new Map();
+    let moved = 0, drawing = false;
+    const draw = () => { if (!drawing) { drawing = true; requestAnimationFrame(() => { drawing = false; this.drawBigMap(); }); } };
+    const zoom = (by, x, y) => {             // keeps the spot under your fingers in place
+      const { at } = this, r = c.getBoundingClientRect(), dx = (x - r.left - r.width / 2) / this.big.s, dy = (y - r.top - r.height / 2) / this.big.s;
+      const to = Math.max(1, Math.min(8, at.zoom * by)), k = 1 - at.zoom / to;
+      at.x += dx * k; at.y -= dy * k; at.zoom = to; this.big.s *= 1 / (1 - k); draw();
+    };
+    const middle = () => { const p = [...fingers.values()]; return [p.reduce((t, q) => t + q[0], 0) / p.length, p.reduce((t, q) => t + q[1], 0) / p.length, p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0]; };
+    c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); if (!fingers.size) { moved = 0; this.dragged = false; } fingers.set(e.pointerId, [e.clientX, e.clientY]); };
+    c.onpointermove = (e) => {
+      if (!fingers.has(e.pointerId)) return;
+      const [x0, y0, d0] = middle(); fingers.set(e.pointerId, [e.clientX, e.clientY]);
+      const [x, y, d] = middle();
+      moved += Math.hypot(x - x0, y - y0) + Math.abs(d - d0);
+      if (moved < 8) return;                 // a tap, not a drag
+      this.dragged = true; this.at.x -= (x - x0) / this.big.s; this.at.y += (y - y0) / this.big.s;
+      if (d0 && d) zoom(d / d0, x, y);
+      draw();
+    };
+    c.onpointerup = c.onpointercancel = (e) => fingers.delete(e.pointerId);
+    c.addEventListener('wheel', (e) => { zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX, e.clientY); e.preventDefault(); }, { passive: false });
+  }
   drawBigMap() {
-    const c = $('map'), w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, devicePixelRatio), g = c.getContext('2d');
+    const c = $('map'), w = c.clientWidth, h = c.clientHeight;
+    if (!w || !h) return;                    // hidden while the phone's keyboard is up
+    const dpr = Math.min(2, devicePixelRatio), g = c.getContext('2d'), { width, height } = this.paper, { at, campus } = this;
     c.width = w * dpr; c.height = h * dpr;
-    const s = Math.min(w / this.paper.width, h / this.paper.height), ox = (w - this.paper.width * s) / 2, oy = (h - this.paper.height * s) / 2;
+    const s = Math.min(w / width, h / height) * at.zoom;
+    // Keep the campus in view: centred when it all fits, otherwise never dragged past its edge.
+    const place = (room, size, middle) => (size * s <= room ? (room - size * s) / 2 : Math.max(room - size * s, Math.min(0, room / 2 - middle * s)));
+    const ox = place(w, width, at.x - campus.west), oy = place(h, height, campus.north - at.y);
+    at.x = (w / 2 - ox) / s + campus.west; at.y = campus.north - (h / 2 - oy) / s;
     this.big = { s, ox, oy };
     g.scale(dpr, dpr); g.fillStyle = '#b5d69b'; g.fillRect(0, 0, w, h);
     g.translate(ox, oy); g.scale(s, s); g.drawImage(this.paper, 0, 0);
     this.overlay(g, s, this.on.route(), this.on.player());
-    if (w < 420) return;
+    if (s < 0.24) return;                    // too small for names
     g.font = `700 ${13 / s}px Overpass, Arial, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round';
     const used = [];
     for (const p of this.campus.places) {    // skip a name when it would cover another

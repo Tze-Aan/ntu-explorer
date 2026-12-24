@@ -1,6 +1,8 @@
 // Builds everything you see that does not move: the hill, buildings, trees and signs.
 import * as THREE from '../vendor/three.module.min.js';
 import { insideRings } from './campus.js';
+import { cutIntoTiles } from './tiles.js';
+import { PHONE } from './config.js';
 
 export const FLOOR = 3.8;       // height of one storey
 
@@ -17,7 +19,8 @@ export function buildWorld(scene, campus) {
   scene.add(sky(), new THREE.HemisphereLight('#f2f6fa', '#c5bda6', 2.25));
   const sun = new THREE.DirectionalLight('#fff0d4', 2.5);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const detail = PHONE ? 1024 : 2048;
+  sun.shadow.mapSize.set(detail, detail);
   Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 80, bottom: -80, near: 10, far: 360 });
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.07;
   scene.add(sun, sun.target);
@@ -39,12 +42,13 @@ export function buildWorld(scene, campus) {
   const SEATS = { r: '#c5352c', g: '#5d6468', n: '#6fae5b' };
   for (const [x, y, z, seat] of campus.tables) table(kit, x, y, z, SEATS[seat]);
   kit.build();
+  cutIntoTiles(scene);
 
   return {
     // The sun's shadow only covers the area around the player, so it moves with them.
     follow(x, y, z) {
       forest(x, y);
-      const s = (160 / 2048) * 8, sx = Math.round(x / s) * s, sz = Math.round(-y / s) * s, sy = Math.round(z);
+      const s = (160 / detail) * 8, sx = Math.round(x / s) * s, sz = Math.round(-y / s) * s, sy = Math.round(z);
       sun.target.position.set(sx, sy, sz);
       sun.position.set(sx + 70, sy + 150, sz + 75);
     },
@@ -823,7 +827,7 @@ function hive(scene, { x, y, z, towers, columns }, kit) {
 }
 const HEX = new THREE.CylinderGeometry(1, 1, 1, 10);
 
-const TREE_DETAIL = 95;                       // trees closer than this are drawn in full
+const TREE_DETAIL = PHONE ? 55 : 95;                       // trees closer than this are drawn in full
 
 // ---- Trees -------------------------------------------------------------------
 function trees(scene, campus) {
