@@ -1,6 +1,6 @@
 // Starts the game and runs it: the player, the camera and the guided route.
 import * as THREE from '../vendor/three.module.min.js';
-import { START, FIRST_ROUTE, WALK_SPEED, RUN_SPEED } from './config.js';
+import { START, FIRST_ROUTE, WALK_SPEED, RUN_SPEED, PHONE } from './config.js';
 import { loadCampus } from './campus.js';
 import { buildWorld } from './world.js';
 import { People, Strollers, PLAYER_OUTFIT, outfit, turn } from './people.js';
@@ -18,7 +18,7 @@ async function main() {
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true;
-  let sharpness = Math.min(devicePixelRatio, 2);
+  let sharpness = Math.min(devicePixelRatio, PHONE ? 1.6 : 2);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.2, 3000);
   const world = buildWorld(scene, campus);
   const buses = new Buses(scene, campus);
@@ -187,9 +187,12 @@ async function main() {
     v.applyMatrix4(camera.projectionMatrix);
     let x = (v.x * 0.5 + 0.5) * innerWidth, y = (0.5 - v.y * 0.5) * innerHeight;
     if (behind) { x = innerWidth - x; y = innerHeight * 0.6; if (x > 0 && x < innerWidth) x = x < innerWidth / 2 ? 0 : innerWidth; }
-    const phone = innerWidth < 700;
-    x = Math.max(90, Math.min(innerWidth - 90, x)); y = Math.max(phone ? 180 : 235, Math.min(innerHeight - 90, y));
-    ui.pin(true, x, y, `${p.name} · ${metres(route.left)}`);
+    // Keep the label clear of the panels at the top and the buttons at the bottom.
+    const tall = innerWidth < innerHeight, low = innerHeight < 500, thumbs = document.body.classList.contains('touch');
+    const label = `${p.name} · ${metres(route.left)}`, half = Math.min(innerWidth / 2, label.length * 4.1 + 18);
+    const [left, right, top, bottom] = low ? [half, half + (thumbs ? 176 : 0), 150, 60] : tall ? [half, half, 190, thumbs ? 250 : 90] : [half, half, 235, 90];
+    x = Math.max(left, Math.min(innerWidth - right, x)); y = Math.max(top, Math.min(innerHeight - bottom, y));
+    ui.pin(true, x, y, label);
   }
 
   function discover() {
@@ -200,7 +203,7 @@ async function main() {
   }
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let last = performance.now(), slow = 0, frames = 0;
+  let last = performance.now(), slow = 0, frames = 0, before = 0, settled = false, odd = false;
   function step(dt) {
     strollers.update(dt);
     buses.update(dt, player, strollers.list, playing && !swing.aloft && !buses.riding);
@@ -226,14 +229,32 @@ async function main() {
     ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route); panel.update(player, !swing.aloft);
   }
   function frame(now) {
+    if (PHONE && now - last < 10) return;                       // 60 pictures a second is plenty, even on a 120 Hz phone
     const real = (now - last) / 1000; last = now;
     step(Math.min(0.05, Math.max(0, real)));
+    if (PHONE) { odd = !odd; renderer.shadowMap.autoUpdate = odd; }          // phones redraw the shadows every second picture
     renderer.render(scene, camera);
     // On a slow device, draw fewer pixels rather than stutter.
     if (real < 0.5) { slow += real; frames++; }
-    if (frames === 60) { if (slow / 60 > 1 / 32 && sharpness > 0.6) { sharpness = Math.max(0.6, sharpness * 0.8); resize(); } slow = frames = 0; }
+    if (frames === 60) {
+      const time = slow / 60, least = PHONE ? 0.9 : 0.6; slow = frames = 0;
+      if (settled) return;
+      // Fewer pixels did not help, for example when a phone's battery saver holds it at 30: put them back.
+      if (before && time > before * 0.94) { sharpness = Math.min(sharpness / 0.8, PHONE ? 1.6 : 2); settled = true; resize(); } else if (time > 1 / (PHONE ? 40 : 32) && sharpness > least) { before = time; sharpness = Math.max(least, sharpness * 0.8); resize(); } else before = 0;
+    }
   }
   renderer.setAnimationLoop(frame);
+  // Phones sometimes take the graphics memory back while you use another app. Start again where you were.
+  canvas.addEventListener('webglcontextlost', () => { if (playing) save(); });
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  // Keep the screen on during a walk or a bus ride that needs no touching.
+  let awake = null;
+  setInterval(async () => {
+    const want = document.visibilityState === 'visible' && (auto || !!buses.riding);
+    if (awake?.released) awake = null;
+    if (want && !awake) awake = await navigator.wakeLock?.request('screen').catch(() => null);
+    else if (!want && awake) { awake.release(); awake = null; }
+  }, 3000);
   ui.ready();
   // Handy when testing from the browser console.
   window.explorer = { buses, panel, useBus, world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, go: (id) => go(campus.places.find((p) => p.id === id)), auto: () => { auto = true; ui.setAuto(true); } };

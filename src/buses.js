@@ -383,6 +383,7 @@ export class BusPanel {
       else if (said) title = said;
     }
     this.box.hidden = !title;
+    document.body.classList.toggle('riding', !!buses.riding);           // nothing to steer on a bus
     if (!title) return;
     const label = action && !touch ? `${action} (E)` : action;
     if (this.title.textContent !== title) this.title.textContent = title;

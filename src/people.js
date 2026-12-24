@@ -1,7 +1,9 @@
 // Draws every person on campus, the player included, from a few shared shapes.
 import * as THREE from '../vendor/three.module.min.js';
+import { PHONE } from './config.js';
 
-const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 10);
+const SIGHT = 220;                         // people further than this from the player are too small to see
+const cap = (r, l) => new THREE.CapsuleGeometry(r, l, PHONE ? 3 : 4, PHONE ? 8 : 10);
 // Each part: shape, which outfit colour it uses, where it hangs from, and how it swings.
 const PARTS = [
   { geo: cap(0.095, 0.6).translate(0, -0.36, 0), color: 'legs', at: [0.1, 0.86, 0], swing: 1 },
@@ -24,9 +26,11 @@ export class People {
       const m = new THREE.InstancedMesh(p.geo, new THREE.MeshLambertMaterial(), outfits.length);
       m.castShadow = true; m.frustumCulled = false;
       outfits.forEach((o, i) => m.setColorAt(i, new THREE.Color(o[p.color])));
+      m.userData = { poses: new Float32Array(outfits.length * 16), colors: m.instanceColor.array.slice() };
       scene.add(m);
       return m;
     });
+    this.at = outfits.map(() => [0, -1e6]);
     this.body = new THREE.Object3D();
     this.part = new THREE.Object3D();
     this.body.add(this.part);
@@ -35,6 +39,7 @@ export class People {
   // heading 0 is north, turning clockwise. effort is 0 when still and 1 at a run.
   // act, if given, sets the body for moves other than walking: { pitch, roll, arms: [right, left], legs: [right, left] }.
   pose(i, x, y, height, heading, stride, effort, act) {
+    this.at[i] = height < -500 ? [0, -1e6] : [x, y];              // far below the ground means not there
     this.body.position.set(x, height + Math.abs(Math.sin(stride)) * 0.05 * effort, -y);
     this.body.rotation.set(act?.pitch ?? -0.1 * effort, -heading, act?.roll ?? 0, 'YXZ');
     this.body.updateMatrixWorld();
@@ -43,10 +48,25 @@ export class People {
       const limb = act && p.swing && (p.color === 'legs' || p.color === 'shoes' ? act.legs : act.arms)[p.at[0] > 0 ? 0 : 1];
       this.part.rotation.set(limb ?? (p.swing ?? 0) * Math.sin(stride) * 0.95 * effort, 0, p.lean ?? 0);
       this.part.updateMatrixWorld();
-      this.meshes[k].setMatrixAt(i, this.part.matrixWorld);
+      this.part.matrixWorld.toArray(this.meshes[k].userData.poses, i * 16);
     });
   }
-  commit() { for (const m of this.meshes) m.instanceMatrix.needsUpdate = true; }
+  // Call once everyone is posed. Only the people close enough to see are drawn.
+  commit() {
+    const [px, py] = this.at[0], close = [];
+    this.at.forEach(([x, y], i) => { if (Math.hypot(x - px, y - py) < SIGHT) close.push(i); });
+    const same = close.length === this.close?.length && close.every((i, n) => i === this.close[n]);
+    this.close = close;
+    for (const m of this.meshes) {
+      const { poses, colors } = m.userData;
+      close.forEach((i, n) => {
+        for (let k = 0; k < 16; k++) m.instanceMatrix.array[n * 16 + k] = poses[i * 16 + k];
+        if (!same) for (let k = 0; k < 3; k++) m.instanceColor.array[n * 3 + k] = colors[i * 3 + k];
+      });
+      m.count = close.length; m.instanceMatrix.needsUpdate = true;
+      if (!same) m.instanceColor.needsUpdate = true;
+    }
+  }
 }
 
 const pick = (list, i) => list[i % list.length];

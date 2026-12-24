@@ -18,11 +18,18 @@ Then open the address it prints. On Vercel, import this repository, choose the "
 
 | Do this | Keyboard | Phone |
 |---|---|---|
-| Walk, run, jump | WASD, Shift, Space | Left thumb, Run |
-| Swing | Hold F | Hold Swing |
+| Walk, run, jump | WASD, Shift, Space | Left thumb, Run, Jump |
+| Look around, zoom | Drag, scroll | Swipe on the right, pinch |
+| Swing | Hold F | Hold Swing, slide your thumb to turn |
 | Zip to a roof ahead, or dash | Q | Zip |
 | Board a bus, press the bell, get off | E at a bus stop | The button that appears |
-| Map | M | Tap the minimap |
+| Map | M, then drag and scroll | Tap the minimap, then drag and pinch |
+
+### On a phone
+
+It plays upright or sideways. On Android, tap Full screen, or use the browser menu to add it to the Home Screen. On an iPhone, use Share, then Add to Home Screen: it then opens without the browser bars.
+
+Phones get softer shadows and simpler trees in the distance, and the picture gets less sharp by itself if the phone cannot keep up. The settings are the places that mention `PHONE` in `src/`.
 
 Your character is Orbie, named after the golden orb-weaver spiders of Singapore's forests. The golden silk holds on to roofs and trees. In open ground it becomes a sail and Orbie glides. Guided routes wait while you are in the air and carry on from where you land, and new places are only found on foot.
 
@@ -37,6 +44,7 @@ Your character is Orbie, named after the golden orb-weaver spiders of Singapore'
 | How buses look and drive, and the captains' names | `src/buses.js` (speed and gap between buses: `src/config.js`) |
 | Levels, stairs, floors and pillars | `tools/build_map.py`, then rebuild the map (below) |
 | Colours and shapes of buildings and trees | `src/world.js` |
+| Touch and keyboard controls | `src/controls.js` (button positions: `style.css`) |
 | Characters | `src/people.js` |
 | Swinging, zipping and gliding | `src/swing.js` |
 | How high roofs are, measured from the 3D scene at the start | `src/skyline.js` (nothing to edit when the map changes) |

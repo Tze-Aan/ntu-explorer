@@ -32,7 +32,7 @@ export class Skyline {
 
   // Draws the campus from straight above, with height as the colour, and reads the picture back.
   measure(renderer, scene, w, h) {
-    const { nx, ny, campus } = this, target = new THREE.WebGLRenderTarget(nx, ny);
+    const { nx, ny, campus } = this, T = 1024, target = new THREE.WebGLRenderTarget(T, T);
     const camera = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 1, 400);
     camera.position.set(campus.west + w / 2, 150, -(campus.south + h / 2)); camera.up.set(0, 0, -1); camera.lookAt(camera.position.x, 0, camera.position.z);
     const paint = new THREE.ShaderMaterial({
@@ -44,22 +44,31 @@ export class Skyline {
     scene.traverse((o) => { if (o.visible && (o.isSprite || o.userData.tree)) { o.visible = false; hidden.push(o); } });
     const before = { override: scene.overrideMaterial, shadows: renderer.shadowMap.enabled, color: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha() };
     scene.overrideMaterial = paint; renderer.shadowMap.enabled = false;
-    renderer.setRenderTarget(target); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, camera);
-    const px = new Uint8Array(nx * ny * 4);
-    renderer.readRenderTargetPixels(target, 0, 0, nx, ny, px);
+    renderer.setClearColor(0, 0);
+    // One square of the picture at a time, because a phone may not have the memory for all of it at once.
+    // Heights are kept as whole numbers from 1 to 65535, and 0 where there is nothing.
+    const px = new Uint8Array(T * T * 4); this.tops = new Uint16Array(nx * ny);
+    for (let y = 0; y < ny; y += T) for (let x = 0; x < nx; x += T) {
+      const w = Math.min(T, nx - x), h = Math.min(T, ny - y);
+      camera.setViewOffset(nx, ny, x, ny - y - h, w, h); target.viewport.set(0, 0, w, h);
+      renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera);
+      renderer.readRenderTargetPixels(target, 0, 0, w, h, px);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const p = (j * w + i) * 4;
+        if (px[p + 3]) this.tops[(y + j) * nx + x + i] = px[p] * 256 + px[p + 1] + 1;
+      }
+    }
     renderer.setRenderTarget(null); renderer.setClearColor(before.color, before.alpha);
     scene.overrideMaterial = before.override; renderer.shadowMap.enabled = before.shadows;
     for (const o of hidden) o.visible = true;
     target.dispose(); paint.dispose();
-    this.tops = new Float32Array(nx * ny);
-    for (let i = 0; i < nx * ny; i++) this.tops[i] = px[i * 4 + 3] ? LOW + ((px[i * 4] + px[i * 4 + 1] / 255) / 255) * RANGE : NaN;
   }
 
   // The highest thing at a point: a roof, a canopy, or simply the ground.
   top(x, y) {
     const i = Math.floor((x - this.campus.west) / this.cell), j = Math.floor((y - this.campus.south) / this.cell);
-    const t = i < 0 || j < 0 || i >= this.nx || j >= this.ny ? NaN : this.tops[j * this.nx + i];
-    return Number.isNaN(t) ? this.campus.height(x, y) : t;
+    const t = i < 0 || j < 0 || i >= this.nx || j >= this.ny ? 0 : this.tops[j * this.nx + i];
+    return t ? LOW + ((((t - 1) >> 8) + ((t - 1) & 255) / 255) / 255) * RANGE : this.campus.height(x, y);
   }
   // Whether someone at height z would be inside a building. Floors can lie under or over one.
   inside(x, y, z) { return this.blocksAt(x, y).some((b) => b.low < z + 1.6 && b.top > z + 0.5); }

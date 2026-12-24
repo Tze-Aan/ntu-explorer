@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <title>NTU Explorer</title>
 <meta name="claude:search" content="A 3D browser game for exploring the NTU campus on foot. Pick a place such as The Hive or a lecture theatre and follow arrows on the ground to walk there. Low-poly, sunny look with a minimap and place cards. Also known as a campus guide game or open-world campus simulator.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#16264f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;900&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -28,16 +34,18 @@
     <div class="row">
       <button id="places-open" class="primary">Where to?</button>
       <button id="auto" aria-pressed="false">Walk for me</button>
-      <button id="stop">End route</button>
+      <button id="stop" aria-label="End route">End route</button>
     </div>
   </section>
   <canvas id="mini" width="340" height="340" role="button" tabindex="0" aria-label="Minimap. Opens the campus map"></canvas>
+  <button id="full" hidden>Full screen</button>
   <div id="pin" hidden><span></span></div>
-  <p id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>F</kbd> hold to swing <kbd>Q</kbd> zip <kbd>E</kbd> bus <kbd>M</kbd> map · drag to look</p>
+  <p id="keys"><span class="touch-only">Left thumb walks. Swipe on the right to look, pinch to zoom.</span><span class="keys-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>F</kbd> hold to swing <kbd>Q</kbd> zip <kbd>E</kbd> bus <kbd>M</kbd> map · drag to look</span></p>
   <div id="stick" hidden><i></i></div>
   <button id="run" hidden aria-pressed="false">Run</button>
   <button id="swing" hidden>Swing</button>
   <button id="zip" hidden>Zip</button>
+  <button id="jump" hidden>Jump</button>
   <article id="card" hidden>
     <small id="card-kind"></small>
     <h2 id="card-name"></h2>
@@ -52,7 +60,7 @@
   <div id="fade"></div>
 </div>
 
-<dialog id="places">
+<dialog id="places" autofocus>
   <header><h2>Where to?</h2><span id="found"></span><button id="places-close" aria-label="Close">Close</button></header>
   <div class="cols">
     <div class="list">
