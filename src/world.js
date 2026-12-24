@@ -45,6 +45,8 @@ export function buildWorld(scene, campus) {
   cutIntoTiles(scene);
 
   return {
+    // Trees between the camera and the player fade out, so leaves never fill the screen.
+    leaves(distance) { SEE_THROUGH.value = distance; },
     // The sun's shadow only covers the area around the player, so it moves with them.
     follow(x, y, z) {
       forest(x, y);
@@ -830,6 +832,17 @@ const HEX = new THREE.CylinderGeometry(1, 1, 1, 10);
 const TREE_DETAIL = PHONE ? 55 : 95;                       // trees closer than this are drawn in full
 
 // ---- Trees -------------------------------------------------------------------
+const SEE_THROUGH = { value: 0 };              // metres from the camera to the player
+function fading(material) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.seeThrough = SEE_THROUGH;
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', `uniform float seeThrough;
+      void main() {
+        float grain = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+        if (smoothstep(seeThrough * 0.9, seeThrough * 1.3, vViewPosition.z) <= grain * 0.98) discard;`);
+  };
+  return material;
+}
 function trees(scene, campus) {
   const blob = (parts) => {                 // several squashed spheres joined into one shape
     const pos = [];
@@ -881,8 +894,8 @@ function trees(scene, campus) {
     if (!squares.has(k)) squares.set(k, { x: i * 160 + 80, y: j * 160 + 80, list: [], near: new THREE.Group(), far: new THREE.Group() });
     squares.get(k).list.push(t);
   }
-  const bark = lambert({ color: '#76604c' }), color = new THREE.Color();
-  const mats = kinds.map((k) => lambert({ side: k.flat ? THREE.DoubleSide : THREE.FrontSide }));
+  const bark = fading(lambert({ color: '#76604c' })), color = new THREE.Color();
+  const mats = kinds.map((k) => fading(lambert({ side: k.flat ? THREE.DoubleSide : THREE.FrontSide })));
   const trunks = kinds.map((k) => (k.limbs ? limbs(k) : new THREE.CylinderGeometry(k.thick * 0.7, k.thick, k.trunk + 1, 6).translate(0, k.trunk / 2 - 0.5, 0)));
   const undergrowth = lambert({ color: '#3f7a30' });
   const simple = new THREE.IcosahedronGeometry(1, 0), SHAPE = [[3.4, 3, 6], [6, 2, 8.4], [1.9, 1.2, 7], [2, 8, 11]];      // half width, half height, middle

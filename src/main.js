@@ -3,15 +3,19 @@ import * as THREE from '../vendor/three.module.min.js';
 import { START, FIRST_ROUTE, WALK_SPEED, RUN_SPEED, PHONE } from './config.js';
 import { loadCampus } from './campus.js';
 import { buildWorld } from './world.js';
-import { People, Strollers, PLAYER_OUTFIT, outfit, turn } from './people.js';
+import { People, Strollers, outfit } from './people.js';
 import { Route } from './route.js';
 import { Controls } from './controls.js';
 import { UI, metres, realWalk } from './ui.js';
 import { Skyline } from './skyline.js';
 import { Swing } from './swing.js';
+import { Hero } from './hero.js';
+import { Follow } from './camera.js';
 import { Buses, BusPanel } from './buses.js';
 
 const canvas = document.getElementById('view');
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function main() {
   const [campus] = await Promise.all([loadCampus(), document.fonts.load('700 62px Overpass').catch(() => {})]);
@@ -23,16 +27,17 @@ async function main() {
   const world = buildWorld(scene, campus);
   const buses = new Buses(scene, campus);
   const skyline = new Skyline(renderer, scene, campus);        // measured before anything that moves is added
-  const people = new People(scene, [PLAYER_OUTFIT, ...campus.strolls.map((_, i) => outfit(i)), ...buses.crew]);
-  buses.seat(people, 1 + campus.strolls.length);
-  const strollers = new Strollers(campus.strolls, people, 1, campus);
+  const people = new People(scene, [...campus.strolls.map((_, i) => outfit(i)), ...buses.crew]);
+  buses.seat(people, campus.strolls.length);
+  const strollers = new Strollers(campus.strolls, people, 0, campus);
   const route = new Route(scene, campus);
 
   const home = campus.places.find((p) => p.id === START);
   const from = campus.nearestWalkable(home.x + 3, home.y - 4, home.z);
-  const player = { x: from.x, y: from.y, z: from.z, floor: from.z, height: 0, rise: 0, heading: 1.6, stride: 0, effort: 0 };
+  const player = { x: from.x, y: from.y, z: from.z, floor: from.z, height: 0, rise: 0, heading: 1.6, stride: 0, effort: 0, pace: 0 };
   const view = { yaw: 1.6, pitch: 0.2, far: 5.2, dist: 5.2 };
   const swing = new Swing(scene, campus, skyline, player);
+  const hero = new Hero(scene), follow = new Follow(camera, campus, skyline, player, view);
   let playing = false, auto = false, walked = 0, seconds = 0, swung = 0, rode = 0, onFoot = 0;
   let nearest = Infinity, caught = 0, careful = 0, tries = 0;            // auto-walk: is the player still getting closer?
 
@@ -53,7 +58,7 @@ async function main() {
   };
   const stop = () => { route.clear(); auto = false; ui.setAuto(false); };
   const ui = new UI(campus, {
-    start(guided) { playing = true; ui.playing(); if (guided) go(campus.places.find((p) => p.id === FIRST_ROUTE)); canvas.focus(); },
+    start(guided) { playing = true; ui.playing(); view.yaw = player.heading + (still ? 0 : 2.75); follow.cut(); follow.faceFront(1.4); if (guided) go(campus.places.find((p) => p.id === FIRST_ROUTE)); canvas.focus(); },
     go, stop, auto() { auto = !auto; ui.setAuto(auto); },
     player: () => player, route: () => route,
   });
@@ -82,7 +87,7 @@ async function main() {
     if (skipping) {                              // the screen fades while the bus covers the part that is not on the map
       skipping -= dt;
       if (skipping > 0) return;
-      skipping = 0; buses.skip(); view.yaw = b.heading; panel.fade.classList.remove('on');
+      skipping = 0; buses.skip(); view.yaw = b.heading; follow.cut(); panel.fade.classList.remove('on');
       panel.say(`That part of the loop isn't on the map yet, so we skipped ahead.`);
     }
     if (buses.carry(player) === 'edge') { skipping = 0.6; panel.fade.classList.add('on'); return; }
@@ -106,7 +111,7 @@ async function main() {
   addEventListener('resize', resize); resize();
 
   function movePlayer(dt) {
-    let [mx, my] = controls.move, angle = view.yaw, speed = controls.run ? RUN_SPEED : WALK_SPEED;
+    let [mx, my] = controls.move, angle = follow.home ?? view.yaw, speed = controls.run || controls.swing ? RUN_SPEED : WALK_SPEED;
     const steering = Math.hypot(mx, my) > 0.15;
     if (steering && auto) { auto = false; ui.setAuto(false); }
     if (auto && route.place && swing.shut && !swing.aloft) swing.takeOff(13);      // climb out of a closed courtyard
@@ -122,6 +127,7 @@ async function main() {
     } else angle += Math.atan2(mx, my);
     const push = Math.min(1, Math.hypot(mx, my)), moving = push > 0.15;
     if (controls.swing && auto) { auto = false; ui.setAuto(false); }
+    if (controls.swing && !swing.aloft && swing.covered()) panel.say('Step out from under the roof to swing.', 2);
     if (swing.aloft || controls.swing || controls.zip) {
       const x = player.x, y = player.y;
       const landed = swing.update(dt, { swing: controls.swing, zip: controls.zip, jump: controls.jump, run: controls.run, push: moving ? push : 0, angle, look: view.yaw });
@@ -129,13 +135,16 @@ async function main() {
       if (route.place && (landed || swing.aloft)) { swung += Math.hypot(player.x - x, player.y - y); seconds += dt; }
       if (landed || swing.aloft) { if (swing.aloft) player.floor = player.z; return moving; }
     } else swing.zipHeld = false;
-    if (moving) player.heading = turn(player.heading, angle, dt * 12);
-    player.effort += ((moving ? Math.min(1, (speed * push) / 8) : 0) - player.effort) * Math.min(1, dt * 10);
+    // Speed up, slow down and turn over a few steps. After a landing the player runs on a little.
+    const aim = moving ? speed * push : 0; player.pace += (aim - player.pace) * (1 - Math.exp(-dt * 11));
+    if (moving) player.heading += Math.atan2(Math.sin(angle - player.heading), Math.cos(angle - player.heading)) * (1 - Math.exp(-dt * 13));
+    else angle = player.heading;
+    player.effort += (Math.min(1, player.pace / 8) - player.effort) * Math.min(1, dt * 10);
     const ox = player.x, oy = player.y;
-    if (moving) {
-      const steps = Math.ceil((speed * dt) / 0.25);     // small steps, so running never skips through a wall
+    if (player.pace > 0.3) {
+      const steps = Math.ceil((player.pace * dt) / 0.25);     // small steps, so running never skips through a wall
       for (let i = 0; i < steps; i++) {
-        const d = (speed * push * dt) / steps;
+        const d = (player.pace * dt) / steps;
         [player.x, player.y] = campus.move(player.x, player.y, player.floor, Math.sin(angle) * d, Math.cos(angle) * d, 0.42);
         player.floor = campus.height(player.x, player.y, player.floor);
       }
@@ -149,33 +158,9 @@ async function main() {
     return moving && !steering ? 'auto' : moving;
   }
 
-  let camY = 3;
   function moveCamera(dt, moving) {
-    const wide = innerWidth < innerHeight ? 72 : 60, [dx, dy, dz] = controls.takeLook();
-    view.yaw += dx * 0.0052; view.pitch = Math.max(-0.12, Math.min(1.15, view.pitch + dy * 0.004));
-    view.far = Math.max(2.6, Math.min(16, view.far * 1.12 ** dz));
-    if (buses.riding) {
-      if (performance.now() - controls.lookedAt > 1500) { view.yaw = turn(view.yaw, player.heading, dt * 1.3); view.pitch += (Math.max(0.3, view.pitch) - view.pitch) * Math.min(1, dt * 2); }
-      swing.camera(dt, camera, view, Infinity, wide, 14); camY = camera.position.y; return;
-    }
-    if (swing.aloft) { swing.camera(dt, camera, view, controls.lookedAt, wide); camY = camera.position.y; return; }
-    swing.widen(dt, camera, wide);
-    // Swing gently behind the player, unless they are looking around themselves.
-    if (moving && performance.now() - controls.lookedAt > 1200) {
-      const off = Math.cos(player.heading - view.yaw);
-      if (off > -0.6) view.yaw = turn(view.yaw, player.heading, dt * (moving === 'auto' ? 2.2 : 1.1) * Math.min(1, Math.abs(Math.sin(player.heading - view.yaw)) + 0.05));
-    }
-    const bx = -Math.sin(view.yaw), by = -Math.cos(view.yaw), flat = view.far * Math.cos(view.pitch);
-    const clear = Math.min(flat, Math.max(0.7, campus.clearDistance(player.x, player.y, player.floor, bx, by, flat + 0.4) - 0.4));
-    view.dist += (clear - view.dist) * (clear < view.dist ? 1 : Math.min(1, dt * 4));
-    const x = player.x + bx * view.dist, y = player.y + by * view.dist;
-    let h = player.z + 1.55 + (view.dist / Math.max(0.2, Math.cos(view.pitch))) * Math.sin(view.pitch) + player.height * 0.5;
-    // Stay under the ceiling and above the ground, wherever the camera ends up.
-    h = Math.min(h, campus.ceiling(x, y, player.floor + 1) - 0.4, campus.ceiling(player.x, player.y, player.floor) - 0.4);
-    h = Math.max(h, campus.height(x, y, player.floor + 1.5) + 0.45);
-    camY = Math.abs(h - camY) > 12 ? h : camY + (h - camY) * Math.min(1, dt * 12);
-    camera.position.set(x, camY, -y);
-    camera.lookAt(player.x + Math.sin(view.yaw) * 1.5, player.z + 1.5 + player.height * 0.6, -(player.y + Math.cos(view.yaw) * 1.5));
+    const wide = innerWidth < innerHeight ? 72 : 60;
+    follow.update(dt, buses.riding ? 'bus' : swing.mode === 'roof' ? 'roof' : swing.aloft ? 'air' : 'foot', moving ? Math.min(1, player.effort * 1.5) : 0, moving === 'auto', Math.hypot(swing.v.x, swing.v.y), controls.takeLook(), wide);
   }
 
   const v = new THREE.Vector3();
@@ -202,7 +187,6 @@ async function main() {
     }
   }
 
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let last = performance.now(), slow = 0, frames = 0, before = 0, settled = false, odd = false;
   function step(dt) {
     strollers.update(dt);
@@ -211,21 +195,25 @@ async function main() {
       const t = still ? 0 : performance.now() / 1000 * 0.05;       // slow flight around the spines behind the title
       camera.position.set(120 + Math.sin(t + 0.75) * 250, 78, 200 + Math.cos(t + 0.75) * 250);
       camera.lookAt(90, -8, 170); world.follow(90, -170, -10);
-      people.pose(0, player.x, player.y, player.z, player.heading, 0, 0); people.commit();
+      hero.update(dt, player, null); people.watch(90, 170); people.commit();
       return;
     }
     let moving = false;
     if (buses.riding) ride(dt);
     else { if (!ui.busy) moving = movePlayer(dt); if (!swing.aloft) buses.bump(player); }
+    const act = buses.riding ? { pitch: buses.pose.pitch, roll: 0, arms: [[0.5, 0.5], [0.5, 0.5]], legs: [[1.5, -1.4], [1.5, -1.4]] } : swing.pose();
+    hero.update(dt, player, act); swing.show(dt, hero);
     moveCamera(dt, moving);
     if (route.update(player, dt, swing.aloft || !!buses.riding)) {
       const p = route.place; stop();
       const game = seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
       ui.card(p, rode > 30 ? `You came by campus bus, in ${game}. Walking the route is ${metres(onFoot)}, ${realWalk(onFoot)}.` : swung > 30 ? `You swung over in ${game}. Walking the route is ${metres(onFoot)}, ${realWalk(onFoot)}.` : walked > 30 ? `You walked ${metres(walked)} in ${game}. That is ${realWalk(walked)}.` : 'That was close by.');
+      if (!swing.aloft && !buses.riding && innerHeight > 500) follow.faceFront(6, innerWidth < innerHeight);
     }
-    people.pose(0, player.x, player.y, player.z + player.height, player.heading, player.stride, player.effort, swing.show(dt) ?? (buses.riding ? buses.pose : null)); people.commit();
+    people.watch(player.x, player.y); people.commit();
+    document.getElementById('swing').classList.toggle('off', !swing.aloft && swing.covered());
     camera.updateMatrixWorld();
-    world.follow(player.x, player.y, player.z); discover(); showPin();
+    world.follow(player.x, player.y, player.z); world.leaves(view.dist); discover(); showPin();
     ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route); panel.update(player, !swing.aloft);
   }
   function frame(now) {
@@ -257,7 +245,7 @@ async function main() {
   }, 3000);
   ui.ready();
   // Handy when testing from the browser console.
-  window.explorer = { buses, panel, useBus, world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, go: (id) => go(campus.places.find((p) => p.id === id)), auto: () => { auto = true; ui.setAuto(true); } };
+  window.explorer = { hero, follow, buses, panel, useBus, world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, go: (id) => go(campus.places.find((p) => p.id === id)), auto: () => { auto = true; ui.setAuto(true); } };
 }
 
 main().catch((e) => {

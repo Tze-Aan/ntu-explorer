@@ -38,7 +38,7 @@
     </div>
   </section>
   <canvas id="mini" width="340" height="340" role="button" tabindex="0" aria-label="Minimap. Opens the campus map"></canvas>
-  <button id="full" hidden>Full screen</button>
+  <button id="settings-open">Settings</button>
   <div id="pin" hidden><span></span></div>
   <p id="keys"><span class="touch-only">Left thumb walks. Swipe on the right to look, pinch to zoom.</span><span class="keys-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>F</kbd> hold to swing <kbd>Q</kbd> zip <kbd>E</kbd> bus <kbd>M</kbd> map · drag to look</span></p>
   <div id="stick" hidden><i></i></div>
@@ -69,6 +69,15 @@
     </div>
     <canvas id="map" aria-label="Campus map. Click a place to go there"></canvas>
   </div>
+</dialog>
+<dialog id="settings" autofocus>
+  <header><h2>Settings</h2><button id="settings-close" aria-label="Close">Close</button></header>
+  <label for="turn">Camera turning speed</label>
+  <div class="slide"><span>Slow</span><input id="turn" type="range" min="0.4" max="2.5" step="0.1"><span>Fast</span></div>
+  <label class="tick"><input id="follow" type="checkbox"> Camera follows behind by itself</label>
+  <b>Shirt</b>
+  <div id="shirts" class="row"></div>
+  <button id="full" hidden>Full screen</button>
 </dialog>
 <script type="module" src="src/main.js"></script>
 </body>

@@ -1,4 +1,4 @@
-// Draws every person on campus, the player included, from a few shared shapes.
+// Draws everyone on campus except the player (see hero.js), from a few shared shapes.
 import * as THREE from '../vendor/three.module.min.js';
 import { PHONE } from './config.js';
 
@@ -51,9 +51,10 @@ export class People {
       this.part.matrixWorld.toArray(this.meshes[k].userData.poses, i * 16);
     });
   }
+  watch(x, y) { this.from = [x, y]; }             // where the player is
   // Call once everyone is posed. Only the people close enough to see are drawn.
   commit() {
-    const [px, py] = this.at[0], close = [];
+    const [px, py] = this.from, close = [];
     this.at.forEach(([x, y], i) => { if (Math.hypot(x - px, y - py) < SIGHT) close.push(i); });
     const same = close.length === this.close?.length && close.every((i, n) => i === this.close[n]);
     this.close = close;
@@ -70,7 +71,7 @@ export class People {
 }
 
 const pick = (list, i) => list[i % list.length];
-export const PLAYER_OUTFIT = { skin: '#e2ae86', hair: '#2a211d', top: '#1f8a80', legs: '#4a4038', shoes: '#ffffff', bag: '#f2b51d' };
+export const PLAYER_OUTFIT = { skin: '#e2ae86', hair: '#2a211d', legs: '#4a4038', shoes: '#ffffff' };       // his shirt is in settings.js
 export const outfit = (i) => ({
   skin: pick(['#e8b991', '#c98e62', '#8d5a3a', '#f0c9a4', '#a9714a'], i * 3 + 1),
   hair: pick(['#1f1a18', '#2b2320', '#4a3020', '#191919'], i),

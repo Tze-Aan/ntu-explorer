@@ -1,4 +1,5 @@
 // Everything drawn on top of the 3D view: route card, minimap, place picker and place cards.
+import { settings, change, SHIRTS } from './settings.js';
 import { TITLE, HERO, REAL_WALK_SPEED, PHONE } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,6 +39,19 @@ export class UI {
     const full = $('full'), page = document.documentElement;       // iPhones have no full screen button, only "Add to Home Screen"
     full.hidden = !PHONE || !document.fullscreenEnabled || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
     full.onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : page.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); };
+    const box = $('settings'), turn = $('turn'), auto = $('follow');
+    $('settings-open').onclick = () => box.showModal();
+    $('settings-close').onclick = () => box.close();
+    box.onclick = (e) => { if (e.target === box) box.close(); };
+    turn.value = settings.turn; auto.checked = settings.follow;
+    turn.oninput = () => change({ turn: +turn.value });
+    auto.onchange = () => change({ follow: auto.checked });
+    for (const [name, [cloth]] of Object.entries(SHIRTS)) {
+      const b = document.createElement('button'); b.style.background = cloth; b.ariaLabel = b.title = name;
+      b.setAttribute('aria-pressed', name === settings.shirt);
+      b.onclick = () => { change({ shirt: name }); for (const o of $('shirts').children) o.setAttribute('aria-pressed', o === b); };
+      $('shirts').append(b);
+    }
     document.onfullscreenchange = () => { full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; };
   }
 
@@ -47,13 +61,13 @@ export class UI {
     $('title').hidden = true; $('hud').hidden = false;
     setTimeout(() => { $('keys').style.opacity = 0; }, 14000);
   }
-  get busy() { return $('places').open; }
+  get busy() { return $('places').open || $('settings').open; }
 
   trip(place, left, climb = 0) {
     const on = !!place;
     $('auto').hidden = $('stop').hidden = !on;
     const name = on ? place.name : 'Free roaming';
-    const text = on ? `${metres(left)} to go, ${realWalk(left)}${Math.abs(climb) > 1 ? `. ${Math.abs(climb)} levels ${climb > 0 ? 'up' : 'down'}` : ''}` : `${HERO} is ready. Pick a place, or hold ${$('swing').hidden ? 'F' : 'the Swing button'} to fly.`;
+    const text = on ? `${metres(left)} to go, ${realWalk(left)}${Math.abs(climb) > 1 ? `. ${Math.abs(climb)} levels ${climb > 0 ? 'up' : 'down'}` : ''}` : `${HERO} is ready. Pick a place, or hold ${$('swing').hidden ? 'F' : 'Swing'} out in the open to fly.`;
     if ($('trip-name').textContent !== name) $('trip-name').textContent = name;
     if ($('trip-left').textContent !== text) $('trip-left').textContent = text;
   }
