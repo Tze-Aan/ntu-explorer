@@ -1,154 +1,36 @@
 [
-  {
-    "id": "the-hive",
-    "name": "The Hive",
-    "kind": "Learn",
-    "x": 168,
-    "y": -251,
-    "info": "Renamed the UOB Innovation Hub in March 2026. Twelve towers of round tutorial rooms around a shared atrium. The ground floor is B5, five levels below Level 1 of the North Spine. A bridge on B2 leads into Block S3."
-  },
-  {
-    "id": "north-spine-plaza",
-    "name": "North Spine Plaza",
-    "kind": "Eat",
-    "x": -112,
-    "y": 184,
-    "info": "Level 1 of the North Spine's food and shops, under the big canopy. The stairs at the east end go up to the Level 2 deck and the lecture theatres."
-  },
-  {
-    "id": "lee-wee-nam-library",
-    "name": "Lee Wee Nam Library",
-    "kind": "Study",
-    "x": -36,
-    "y": 186,
-    "info": "The round building at the north end of the spine. Six floors of study tables, computers and project rooms, with bean bags in Hygge on Level 5."
-  },
-  {
-    "id": "the-arc",
-    "name": "The Arc",
-    "kind": "Study",
-    "x": 25,
-    "y": 205,
-    "info": "Also called Learning Hub North. It steps down the hillside beside the library, with 56 smart classrooms and project rooms you can book."
-  },
-  {
-    "id": "lt19a",
-    "name": "LT19A",
-    "kind": "Learn",
-    "x": -52,
-    "y": 75,
-    "info": "Off the west side of the North Spine, between Blocks N1 and N2, behind LT5 and LT6."
-  },
-  {
-    "id": "lt2a",
-    "name": "LT2A",
-    "kind": "Learn",
-    "x": -12,
-    "y": 123.5,
-    "info": "Off the east side of the North Spine, between Blocks N3 and N4."
-  },
-  {
-    "id": "tan-chin-tuan-lt",
-    "name": "Tan Chin Tuan Lecture Theatre",
-    "kind": "Learn",
-    "x": 14,
-    "y": -30,
-    "info": "A large lecture theatre at the south end of the North Spine. The sculpture The Wind and Wings stands in the open field facing it."
-  },
-  {
-    "id": "nanyang-auditorium",
-    "name": "Nanyang Auditorium",
-    "kind": "Visit",
-    "x": -60,
-    "y": -126,
-    "info": "The concert and ceremony hall with the sweeping roof, at the join between the North and South Spines. Vibrance, a sculpture by Anthony Poon, stands outside."
-  },
-  {
-    "id": "koufu-south-spine",
-    "name": "South Spine canteen",
-    "kind": "Eat",
-    "x": 150,
-    "y": -318,
-    "info": "Two flights of stairs below Lee Kong Chian Lecture Theatre and just across the road from The Hive. Good to know if class is in one and lunch is in the other."
-  },
-  {
-    "id": "gaia",
-    "name": "Gaia",
-    "kind": "Visit",
-    "x": 196,
-    "y": -345,
-    "info": "The business school's timber building, which NTU calls the largest wooden building in Asia. There are desks and benches in the open areas."
-  },
-  {
-    "id": "student-services-centre",
-    "name": "Student Services Centre",
-    "kind": "Help",
-    "x": 215,
-    "y": -40,
-    "info": "The place to go for student admin matters. The health service is in the smaller building next door."
-  },
-  {
-    "id": "chinese-heritage-centre",
-    "name": "Chinese Heritage Centre",
-    "kind": "Visit",
-    "x": 330,
-    "y": -205,
-    "info": "A national monument that was once the administration building of Nanyang University. It looks over Yunnan Garden."
-  },
-  {
-    "id": "nanyang-lake",
-    "name": "Nanyang Lake",
-    "kind": "Visit",
-    "x": 370,
-    "y": -110,
-    "info": "A quiet place to walk between classes, next to Yunnan Garden."
-  },
-  {
-    "id": "canteen-2",
-    "name": "Hall 2 and Canteen 2",
-    "kind": "Eat",
-    "x": 480,
-    "y": 290,
-    "info": "A hall canteen on the east side of campus. It is a long walk from the North Spine, so allow extra time before class."
-  },
-  {
-    "id": "adm",
-    "name": "School of Art, Design and Media",
-    "kind": "Visit",
-    "x": 290,
-    "y": 385,
-    "info": "Known for its curved grass roof. The ADM Library inside has DVDs, old video cassettes and a fiction collection."
-  },
-  {
-    "id": "lt5",
-    "name": "LT5 and LT6",
-    "kind": "Learn",
-    "x": -51,
-    "y": 84,
-    "info": "Two of the lecture theatres that line the Level 2 deck. LT5 to LT8 are on the west side, LT3 and LT4 on the east side."
-  },
-  {
-    "id": "lt1",
-    "name": "LT1",
-    "kind": "Learn",
-    "x": -60,
-    "y": 152,
-    "info": "The big round lecture theatre in the corner between the plaza and the deck. Enter from Level 2."
-  },
-  {
-    "id": "lkc-lt",
-    "name": "Lee Kong Chian Lecture Theatre",
-    "kind": "Learn",
-    "x": 70,
-    "y": -286,
-    "info": "On B2 of the South Spine, at the top of the big stairs. Go down for the canteen and The Hive, or along either arm to reach the North Spine."
-  },
-  {
-    "id": "admin",
-    "name": "Administration Building",
-    "kind": "Help",
-    "x": 8,
-    "y": -128,
-    "info": "The tall glass block on the grassy hill, beside the covered walkway that joins the two spines."
-  }
+  {"id": "the-hive", "name": "The Hive", "kind": "Learn", "x": 168, "y": -251, "info": "Renamed the UOB Innovation Hub in March 2026. Twelve towers of round tutorial rooms around a shared atrium. The ground floor is B5, five levels below Level 1 of the North Spine. A bridge on B2 leads into Block S3.", "z": -21.5},
+  {"id": "north-spine-plaza", "name": "North Spine Plaza", "kind": "Eat", "x": -112, "y": 184, "info": "Level 1 of the North Spine's food and shops, under the big canopy. The stairs at the east end go up to the Level 2 deck and the lecture theatres.", "z": 0},
+  {"id": "lee-wee-nam-library", "name": "Lee Wee Nam Library", "kind": "Study", "x": -56, "y": 186, "info": "The round building at the north end of the spine. Six floors of study tables, computers and project rooms, with bean bags in Hygge on Level 5.", "z": 4.3},
+  {"id": "the-arc", "name": "The Arc", "kind": "Study", "x": 25, "y": 205, "info": "Also called Learning Hub North. It steps down the hillside beside the library, with 56 smart classrooms and project rooms you can book."},
+  {"id": "lt19a", "name": "LT19A", "kind": "Learn", "x": -52, "y": 75, "info": "Off the west side of the North Spine, between Blocks N1 and N2, behind LT5 and LT6.", "z": 4.3},
+  {"id": "lt2a", "name": "LT2A", "kind": "Learn", "x": -12, "y": 123.5, "info": "Off the east side of the North Spine, between Blocks N3 and N4.", "z": 4.3},
+  {"id": "tan-chin-tuan-lt", "name": "Tan Chin Tuan Lecture Theatre", "kind": "Learn", "x": 14, "y": -30, "info": "A large lecture theatre at the south end of the North Spine. The sculpture The Wind and Wings stands in the open field facing it."},
+  {"id": "nanyang-auditorium", "name": "Nanyang Auditorium", "kind": "Visit", "x": -60, "y": -126, "info": "The concert and ceremony hall with the sweeping roof, at the join between the North and South Spines. Vibrance, a sculpture by Anthony Poon, stands outside."},
+  {"id": "koufu-south-spine", "name": "South Spine canteen", "kind": "Eat", "x": 139, "y": -330, "info": "Two flights of stairs below Lee Kong Chian Lecture Theatre and just across the road from The Hive. Good to know if class is in one and lunch is in the other.", "z": -17.2},
+  {"id": "gaia", "name": "Gaia", "kind": "Visit", "x": 196, "y": -345, "info": "The business school's timber building, which NTU calls the largest wooden building in Asia. There are desks and benches in the open areas."},
+  {"id": "student-services-centre", "name": "Student Services Centre", "kind": "Help", "x": 215, "y": -40, "info": "The place to go for student admin matters. The health service is in the smaller building next door."},
+  {"id": "chinese-heritage-centre", "name": "Chinese Heritage Centre", "kind": "Visit", "x": 330, "y": -205, "info": "A national monument that was once the administration building of Nanyang University. It looks over Yunnan Garden."},
+  {"id": "nanyang-lake", "name": "Nanyang Lake", "kind": "Visit", "x": 370, "y": -110, "info": "A quiet place to walk between classes, next to Yunnan Garden."},
+  {"id": "canteen-2", "name": "Hall 2 and Canteen 2", "kind": "Eat", "x": 480, "y": 290, "info": "A hall canteen on the east side of campus. It is a long walk from the North Spine, so allow extra time before class."},
+  {"id": "adm", "name": "School of Art, Design and Media", "kind": "Visit", "x": 290, "y": 385, "info": "Known for its curved grass roof. The ADM Library inside has DVDs, old video cassettes and a fiction collection."},
+  {"id": "lt5", "name": "LT5 and LT6", "kind": "Learn", "x": -51, "y": 84, "info": "Two of the lecture theatres that line the Level 2 deck. LT5 to LT8 are on the west side, LT3 and LT4 on the east side.", "z": 4.3},
+  {"id": "lt1", "name": "LT1", "kind": "Learn", "x": -60, "y": 154, "info": "The big round lecture theatre in the corner between the plaza and the deck. Enter from Level 2.", "z": 4.3},
+  {"id": "lkc-lt", "name": "Lee Kong Chian Lecture Theatre", "kind": "Learn", "x": 108, "y": -306, "info": "On B2 of the South Spine, at the top of the big stairs. Go down for the canteen and The Hive, or along either arm to reach the North Spine.", "z": -8.6},
+  {"id": "admin", "name": "Administration Building", "kind": "Help", "x": 8, "y": -128, "info": "The tall glass block on the grassy hill, beside the covered walkway that joins the two spines."},
+  {"id": "hall-1", "name": "Hall 1", "kind": "Live", "x": 572, "y": 121, "info": "One of the older halls, on the east side near Yunnan Garden, with its own food court."},
+  {"id": "halls-12-13", "name": "Halls 12 and 13", "kind": "Live", "x": -17, "y": 684, "info": "Red roofs and lime green end walls at the edge of the western forest. The food court is on the Hall 13 side."},
+  {"id": "halls-14-15", "name": "Halls 14 and 15", "kind": "Live", "x": 109, "y": 807, "info": "Low blocks with red tiled roofs along Nanyang Crescent, facing the forest. The food court is at Hall 14."},
+  {"id": "halls-3-16", "name": "Halls 3 and 16", "kind": "Live", "x": -21, "y": 523, "info": "The closest halls to the North Spine on this side, joined to it by covered walkways. The food court is at Hall 16."},
+  {"id": "nanyang-crescent-halls", "name": "Nanyang Crescent Halls", "kind": "Live", "x": 396, "y": 1044, "info": "Tamarind and Saraca Halls, two tall towers in the north of campus beside Hall 7 and Graduate Hall 2. The food court is closed until February 2027."},
+  {"id": "halls-8-9", "name": "Halls 8 and 9", "kind": "Live", "x": 482, "y": 780, "info": "Red brick bases, cream upper floors and green window frames, built round courtyards on the hillside. The food court is at Hall 9."},
+  {"id": "halls-10-11", "name": "Halls 10 and 11", "kind": "Live", "x": 558, "y": 1037, "info": "The northern half of the red brick halls. The food court is at Hall 11."},
+  {"id": "graduate-hall-1", "name": "Graduate Hall 1", "kind": "Live", "x": 644, "y": 1085, "info": "A tall block for graduate students at the northern end of Nanyang Avenue."},
+  {"id": "north-hill", "name": "North Hill", "kind": "Live", "x": 776, "y": 975, "info": "Binjai, Tanjong and Banyan Halls: six tall blocks on a hill, with a food court between them."},
+  {"id": "pioneer-crescent", "name": "Pioneer and Crescent Halls", "kind": "Live", "x": 834, "y": 62, "info": "Eight peach-coloured blocks in the east, close to Pioneer Road North. The food court is closed until February 2027."},
+  {"id": "the-wave", "name": "The Wave", "kind": "Play", "x": 912, "y": 380, "info": "The sports hall with the long wavy timber roof."},
+  {"id": "src", "name": "Sports and Recreation Centre", "kind": "Play", "x": 770, "y": 470, "info": "Running track, courts and swimming pool on the east side of campus."},
+  {"id": "nie", "name": "National Institute of Education", "kind": "Learn", "x": -408, "y": 373, "info": "NTU's teacher training institute, west of the North Spine. The canteen and library share one block."},
+  {"id": "campus-clubhouse", "name": "Campus Clubhouse", "kind": "Eat", "x": 761, "y": 590, "info": "Restaurants on the hill near the Nanyang Executive Centre."},
+  {"id": "hall-4", "name": "Hall 4", "kind": "Live", "x": 472, "y": -165, "info": "A hall on the south-east side, near Nanyang Lake, with its own food court."}
 ]

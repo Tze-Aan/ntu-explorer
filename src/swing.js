@@ -65,14 +65,14 @@ export class Swing {
   takeOff(up) {
     const p = this.player;
     if (!this.aloft) {
-      this.lastStep = { x: p.x, y: p.y };
+      this.lastStep = { x: p.x, y: p.y, floor: p.floor };
       this.aloft = true; p.z += p.height; p.height = p.rise = 0;
       this.v.x = Math.sin(p.heading) * p.effort * RUN_SPEED; this.v.y = Math.cos(p.heading) * p.effort * RUN_SPEED;
     }
     this.v.z = up; this.to('air');
   }
   to(mode) { this.mode = mode; this.time = 0; }
-  land() { this.aloft = false; this.exit = null; this.to('ground'); this.v.x = this.v.y = this.v.z = 0; this.hold = null; }
+  land() { const p = this.player; p.floor = this.campus.height(p.x, p.y, p.z); this.aloft = false; this.exit = null; this.to('ground'); this.v.x = this.v.y = this.v.z = 0; this.hold = null; }
 
   // want: { swing, zip, jump, run, push (0 to 1), angle (which way to go), look (which way the view faces) }
   // Returns true on the frame the player is back on the ground.
@@ -200,7 +200,7 @@ export class Swing {
       let best = Infinity;
       for (let d = 2; d < Math.min(100, best); d += 2) for (let a = 0; a < 6.28; a += Math.min(0.5, 2 / d)) {
         const x = p.x + Math.sin(a) * d, y = p.y + Math.cos(a) * d;
-        if (c.cost[c.index(x, y)] && Math.abs(s.top(x, y) - c.height(x, y)) < 0.4 && !s.inside(x, y)) {
+        if (c.cost[c.index(x, y)] && Math.abs(s.top(x, y) - c.height(x, y)) < 0.4 && !s.inside(x, y, c.height(x, y))) {
           const blocked = s.clear(p.x, p.y, p.z + 1.2, x, y, p.z + 1.2, 0) ? 0 : 200;
           const far = d + blocked + Math.hypot(place.x - x, place.y - y) * 0.7 + Math.abs(place.z - c.height(x, y)) * 6;
           if (far < best) { best = far; this.exit = { x, y }; }
@@ -224,7 +224,7 @@ export class Swing {
     for (const [dx, dy] of [[v.x * dt, v.y * dt], [v.x * dt, 0], [0, v.y * dt], [0, 0]]) {
       let x = Math.max(c.west + 3, Math.min(c.east - 3, p.x + dx)), y = Math.max(c.south + 3, Math.min(c.north - 3, p.y + dy));
       spot = s.under(x, y, p.z);
-      if (spot && spot.roof < Infinity) { [x, y] = c.collide(x, y, 0.42); spot = s.under(x, y, p.z); }     // under a roof there are walls and pillars
+      if (spot && spot.roof < Infinity) { [x, y] = c.collide(x, y, p.z, 0.42); spot = s.under(x, y, p.z); }     // under a roof there are walls and pillars
       if (spot) { p.x = x; p.y = y; break; }
       hit = true;
     }
@@ -241,7 +241,7 @@ export class Swing {
     else { p.z = spot.floor; v.z = 0; }
     if (this.mode === 'swing' || this.mode === 'zip') return hit;             // skim along instead of stopping
     // Back on the ground, or standing on something above it?
-    if (Math.abs(spot.floor - c.height(p.x, p.y)) < 0.7 && !s.inside(p.x, p.y)) this.land();
+    if (Math.abs(spot.floor - c.height(p.x, p.y, p.z)) < 0.7 && !s.inside(p.x, p.y, p.z)) this.land();
     else if (this.mode !== 'roof') { this.hold = this.exit = null; this.to('roof'); }
     return hit;
   }
@@ -317,7 +317,7 @@ export class Swing {
     let d = 1;
     for (; d < far; d += 0.4) {
       const x = p.x + sx * d, y = p.y + sy * d, z = p.z + 1.9 + rise * d, t = this.skyline.top(x, y);
-      if (covered ? this.skyline.inside(x, y) || z > this.campus.height(x, y) + 3 : t > z - 0.4 && t > p.z + 0.5) break;
+      if (covered ? this.skyline.inside(x, y, p.z) || z > this.campus.height(x, y, p.z) + 3 : t > z - 0.4 && t > p.z + 0.5) break;
     }
     d = Math.min(far, d - 0.4 * (d < far));
     view.dist += (d - view.dist) * (d < view.dist ? Math.min(1, dt * 14) : Math.min(1, dt * 3));

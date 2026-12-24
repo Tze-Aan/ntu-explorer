@@ -2,7 +2,7 @@
 import { TITLE, HERO, REAL_WALK_SPEED } from './config.js';
 
 const $ = (id) => document.getElementById(id);
-const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help' };
+const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help', Live: 'Halls', Play: 'Sport' };
 export const metres = (m) => (m < 1000 ? `${Math.max(5, Math.round(m / 5) * 5)} m` : `${(m / 1000).toFixed(1)} km`);
 export const realWalk = (m) => { const n = Math.max(1, Math.round(m / REAL_WALK_SPEED / 60)); return `about ${n} min${n > 1 ? 's' : ''} in real life`; };
 
@@ -106,7 +106,7 @@ export class UI {
       for (const r of rings) { r.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x - campus.west, campus.north - y)); g.closePath(); }
       g.fill('evenodd');
     };
-    for (const [k, col] of [['wood', '#98c47c'], ['pitch', '#8cc794'], ['water', '#86c8e4'], ['plaza', '#efe7d8'], ['parking', '#c6cad0'], ['road', '#ffffff'], ['path', '#f1e6d2']]) {
+    for (const [k, col] of [['wood', '#98c47c'], ['pitch', '#8cc794'], ['water', '#86c8e4'], ['plaza', '#efe7d8'], ['parking', '#c6cad0'], ['road', '#ffffff'], ['path', '#f1e6d2'], ['pavement', '#e9e4da'], ['cycle', '#8fbfe8']]) {
       for (const rings of campus.ground[k]) shape(rings, col);
     }
     for (const f of [...campus.floors, ...campus.stairs]) shape(f.rings, f.a ? '#d8a273' : f.ceiling || f.look === 'deck' ? '#f0c9a0' : '#f3dcc0');

@@ -35,7 +35,7 @@ export class Route {
     this.tail = [0];
     for (let i = pts.length - 1; i > 0; i--) this.tail.unshift(this.tail[0] + dist(pts[i], pts[i - 1]));
     this.left = this.total = this.tail[0];
-    this.climb = Math.round((this.place.z - this.campus.height(from.x, from.y)) / 4.3);
+    this.climb = Math.round((this.place.z - from.z) / 4.3);
     this.draw(); this.mesh.visible = pts.length > 1;
     return true;
   }
@@ -46,15 +46,17 @@ export class Route {
     const pos = [], uv = [], idx = [], p = this.points, w = 0.62, line = [];
     for (let i = 1; i < p.length; i++) {
       const n = Math.max(1, Math.ceil(dist(p[i - 1], p[i]) / 0.5));
-      for (let k = i === 1 ? 0 : 1; k <= n; k++) line.push([p[i - 1][0] + ((p[i][0] - p[i - 1][0]) * k) / n, p[i - 1][1] + ((p[i][1] - p[i - 1][1]) * k) / n]);
+      for (let k = i === 1 ? 0 : 1; k <= n; k++) line.push([0, 1].map((m) => p[i - 1][m] + ((p[i][m] - p[i - 1][m]) * k) / n));
     }
+    let z = p[0]?.[2];                             // follow the route up and down from its start
+    for (const b of line) b[2] = z = this.campus.height(b[0], b[1], z);
     let v = 0;
     line.forEach((b, i) => {
       const a = line[Math.max(0, i - 2)], c = line[Math.min(line.length - 1, i + 2)], l = dist(a, c) || 1;
       const nx = (-(c[1] - a[1]) / l) * w, ny = ((c[0] - a[0]) / l) * w;
       if (i) v += dist(line[i - 1], b) / 1.5;
       for (const s of [1, -1]) {
-        const x = b[0] + nx * s, y = b[1] + ny * s, h = this.campus.height(b[0], b[1]), here = this.campus.height(x, y);
+        const x = b[0] + nx * s, y = b[1] + ny * s, h = b[2], here = this.campus.height(x, y, h);
         pos.push(x, (Math.abs(here - h) < 0.4 ? Math.max(h, here) : h) + 0.05, -y); uv.push(s > 0 ? 0 : 1, v);
       }
       if (i) { const k = i * 2; idx.push(k - 2, k - 1, k, k - 1, k + 1, k); }
@@ -74,14 +76,14 @@ export class Route {
     this.beam.material.opacity = 0.24 + 0.08 * Math.sin(performance.now() / 300);
     const me = [player.x, player.y], p = this.points;
     if (aloft) { this.left = dist(me, [this.place.x, this.place.y]); return false; }
-    if (dist(me, [this.place.x, this.place.y]) < 6) return true;
+    if (dist(me, [this.place.x, this.place.y]) < 6 && Math.abs(player.z - this.place.z) < 2.5) return true;
     if (p.length < 2) return false;
     // Find the closest stretch of the route near where the player last was.
     let best = Infinity, off = 0;
     for (let i = Math.max(1, this.next - 1); i < Math.min(p.length, this.next + 4); i++) {
       const a = p[i - 1], b = p[i], l = dist(a, b) || 1;
       const t = Math.max(0, Math.min(1, ((me[0] - a[0]) * (b[0] - a[0]) + (me[1] - a[1]) * (b[1] - a[1])) / (l * l)));
-      const d = Math.hypot(me[0] - a[0] - (b[0] - a[0]) * t, me[1] - a[1] - (b[1] - a[1]) * t);
+      const d = Math.abs(player.z - (a[2] + (b[2] - a[2]) * t)) * 0.7 + Math.hypot(me[0] - a[0] - (b[0] - a[0]) * t, me[1] - a[1] - (b[1] - a[1]) * t);
       if (d < best - 0.01) { best = d; this.left = this.tail[i] + l * (1 - t); off = i; this.t = t; }
     }
     this.next = off;
