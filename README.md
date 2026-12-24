@@ -21,7 +21,8 @@ Then open the address it prints. On Vercel, import this repository, choose the "
 | Walk, run, jump | WASD, Shift, Space | Left thumb, Run, Jump |
 | Look around, zoom | Drag, scroll | Swipe on the right, pinch |
 | Swing | Hold F | Hold Swing, slide your thumb to turn |
-| Zip to a roof ahead, or dash | Q | Zip |
+| Shoot up above the rooftops for a view of campus | Q | Zip |
+| Up there: pull yourself to a roof ahead, or dash | Q again | Zip again |
 | Board a bus, press the bell, get off | E at a bus stop | The button that appears |
 | Map | M, then drag and scroll | Tap the minimap, then drag and pinch |
 

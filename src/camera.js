@@ -10,6 +10,7 @@ export class Follow {
   constructor(camera, campus, skyline, player, view) {
     Object.assign(this, { camera, campus, skyline, player, view });
     this.spin = 0; this.idle = 9; this.todo = [0, 0]; this.show = 0; this.home = null; this.lift = 0.45; this.back = view.far; this.snap = true;
+    this.high = 0; this.rising = false; this.lag = 9;      // how high up the player is (0 to 1) and whether they are shooting up
   }
   // Turn round to see the player's face for a while, for example on arrival.
   // Afterwards it goes back to where it was, and until then the stick still works as if it were there.
@@ -40,18 +41,19 @@ export class Follow {
     } else if (settings.follow || guided) {
       const off = wrap(p.heading - view.yaw), away = Math.abs(off);
       if (way === 'bus') turn = off * 1.5;
+      else if (way === 'air' && this.high > 0.6 && speed < 6) turn = 0.3;          // drift round slowly to show the view
       else if (way === 'air') turn = Math.max(-1.5, Math.min(1.5, off * 2));
       else if (guided) turn = Math.max(-2.2, Math.min(2.2, off * 2));
       // Walking towards the camera must not make it chase round in circles.
       else if (moving) turn = Math.max(-1.35, Math.min(1.35, off * 1.7)) * moving * Math.max(0, Math.min(1, (2.75 - away) / 0.6));
       turn *= gentle;
-      if (moving || way === 'air' || way === 'bus') view.pitch += ((way === 'foot' ? 0.2 : way === 'bus' ? 0.3 : 0.24) - view.pitch) * ease(0.9, dt) * gentle;
+      if (moving || way === 'air' || way === 'bus') view.pitch += ((way === 'foot' ? 0.2 : way === 'bus' ? 0.3 : this.rising ? 0.1 : 0.24 + this.high * 0.2) - view.pitch) * ease(0.9, dt) * gentle;
     }
     this.spin += (turn - this.spin) * ease(this.idle < 0.05 ? 40 : 7, dt);
     view.yaw += this.spin * dt;
 
     // How far back. Walls push the camera in quickly, and it moves out again slowly.
-    const far = this.show > 0 ? (this.card ? 4 : 3.4) : way === 'foot' ? view.far : way === 'roof' ? view.far * 1.2 : way === 'bus' ? Math.max(14, view.far) : Math.max(7.5, view.far * 1.45) + Math.min(2, speed * 0.07);
+    const far = this.show > 0 ? (this.card ? 4 : 3.4) : way === 'foot' ? view.far : way === 'roof' ? view.far * 1.2 : way === 'bus' ? Math.max(14, view.far) : Math.max(7.5, view.far * 1.45) + Math.min(2, speed * 0.07) + this.high * 5;
     this.back += (far - this.back) * ease(2.6, dt);
     const sx = -Math.sin(view.yaw), sy = -Math.cos(view.yaw), room = way === 'foot' ? this.roomOnFoot(sx, sy) : this.roomInAir(sx, sy);
     view.dist += (room - view.dist) * (this.snap ? 1 : ease(room < view.dist ? 11 : 2.6, dt));
@@ -72,15 +74,17 @@ export class Follow {
     // The camera follows ups and downs a little late. That is what makes a swing look like a swing.
     const above = h - p.z;
     this.lift = this.snap ? above : this.lift + (above - this.lift) * ease(9, dt);
-    this.base = this.snap ? p.z : this.base + (p.z - this.base) * ease(way === 'air' ? 9 : 16, dt);
-    this.eye = this.snap ? feet : this.eye + (feet - this.eye) * ease(way === 'air' ? 11 : 16, dt);
+    // On the way up the camera falls behind and looks up, then sweeps over the top.
+    this.lag += ((way !== 'air' ? 16 : this.rising ? 3.6 : 9) - this.lag) * ease(this.rising ? 8 : 1.8, dt);
+    this.base = this.snap ? p.z : this.base + (p.z - this.base) * ease(this.lag, dt);
+    this.eye = this.snap ? feet : this.eye + (feet - this.eye) * ease(this.rising ? 24 : way === 'air' ? 11 : 16, dt);
     this.snap = false;
     this.camera.position.set(x, this.base + this.lift, -y);
     this.down = (this.down ?? 0) + ((this.show > 0 && this.card ? 1.25 : 0) - (this.down ?? 0)) * ease(3, dt);
     const ahead = 1.5 * Math.min(1, view.dist / 3);
     this.camera.lookAt(this.x - sx * ahead, this.eye + 1.5 - this.down, -(this.y - sy * ahead));
 
-    const fov = still || way !== 'air' ? wide : wide + Math.max(0, Math.min(9, (speed - 10) * 0.7));
+    const fov = still || way !== 'air' ? wide : wide + Math.max(this.high * 8, Math.min(9, (speed - 10) * 0.7));
     if (Math.abs(this.camera.fov - fov) > 0.02) { this.camera.fov += (fov - this.camera.fov) * ease(2.2, dt); this.camera.updateProjectionMatrix(); }
   }
   roomOnFoot(sx, sy) {

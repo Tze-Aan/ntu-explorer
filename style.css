@@ -63,6 +63,8 @@ kbd { display: inline-block; font: 700 13px Overpass, Arial, sans-serif; backgro
 .riding :is(#stick, #swing, #zip, #jump, #run) { visibility: hidden; }
 #settings-open { position: fixed; top: calc(194px + var(--t)); right: calc(16px + var(--r)); width: 170px; }
 
+#trip, #card.note, #settings-open { transition: opacity .4s; }
+.sky :is(#trip, #card.note, #settings-open) { opacity: 0; pointer-events: none; }
 #swing.off { opacity: .45; }
 
 /* Buses */

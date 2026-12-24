@@ -78,7 +78,7 @@ async function main() {
     buses.leave(player); panel.say(`${captain}: See you again!`, 4);
     if (route.place) { const was = onFoot; route.replan(player); onFoot = was || route.total; }
   };
-  let skipping = 0;
+  let skipping = 0, launched = false;
   const panel = new BusPanel(buses, useBus);
   const controls = new Controls(canvas, () => playing && ui.openPlaces(), useBus);
 
@@ -127,10 +127,11 @@ async function main() {
     } else angle += Math.atan2(mx, my);
     const push = Math.min(1, Math.hypot(mx, my)), moving = push > 0.15;
     if (controls.swing && auto) { auto = false; ui.setAuto(false); }
-    if (controls.swing && !swing.aloft && swing.covered()) panel.say('Step out from under the roof to swing.', 2);
+    if ((controls.swing || controls.zip) && !swing.aloft && swing.covered()) panel.say(`Step out from under the roof to ${controls.zip ? 'zip' : 'swing'}.`, 2);
     if (swing.aloft || controls.swing || controls.zip) {
       const x = player.x, y = player.y;
       const landed = swing.update(dt, { swing: controls.swing, zip: controls.zip, jump: controls.jump, run: controls.run, push: moving ? push : 0, angle, look: view.yaw });
+      if (swing.mode === 'launch' && !launched) { launched = true; panel.say(document.body.classList.contains('touch') ? 'Hold Swing to glide, or tap Zip again to reach a roof.' : 'Hold F to glide, or press Q again to reach a roof.', 6); }
       if (landed && route.place) { const went = onFoot; route.replan(player); onFoot = went || route.total; }
       if (route.place && (landed || swing.aloft)) { swung += Math.hypot(player.x - x, player.y - y); seconds += dt; }
       if (landed || swing.aloft) { if (swing.aloft) player.floor = player.z; return moving; }
@@ -159,6 +160,8 @@ async function main() {
   }
 
   function moveCamera(dt, moving) {
+    document.body.classList.toggle('sky', swing.aloft && (swing.mode === 'launch' || !!swing.hang));     // clear the screen for the view
+    follow.high = swing.high; follow.rising = swing.mode === 'launch';
     const wide = innerWidth < innerHeight ? 72 : 60;
     follow.update(dt, buses.riding ? 'bus' : swing.mode === 'roof' ? 'roof' : swing.aloft ? 'air' : 'foot', moving ? Math.min(1, player.effort * 1.5) : 0, moving === 'auto', Math.hypot(swing.v.x, swing.v.y), controls.takeLook(), wide);
   }
@@ -213,7 +216,7 @@ async function main() {
     people.watch(player.x, player.y); people.commit();
     document.getElementById('swing').classList.toggle('off', !swing.aloft && swing.covered());
     camera.updateMatrixWorld();
-    world.follow(player.x, player.y, player.z); world.leaves(view.dist); discover(); showPin();
+    world.follow(player.x, player.y, swing.aloft ? campus.height(player.x, player.y, player.z) : player.z, swing.high); world.leaves(view.dist); discover(); showPin();
     ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route); panel.update(player, !swing.aloft);
   }
   function frame(now) {
@@ -223,7 +226,8 @@ async function main() {
     if (PHONE) { odd = !odd; renderer.shadowMap.autoUpdate = odd; }          // phones redraw the shadows every second picture
     renderer.render(scene, camera);
     // On a slow device, draw fewer pixels rather than stutter.
-    if (real < 0.5) { slow += real; frames++; }
+    // (The big view from the sky is slower everywhere, and only short, so it does not count.)
+    if (real < 0.5 && swing.high < 0.05) { slow += real; frames++; }
     if (frames === 60) {
       const time = slow / 60, least = PHONE ? 0.9 : 0.6; slow = frames = 0;
       if (settled) return;

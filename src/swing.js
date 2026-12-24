@@ -1,6 +1,6 @@
 // Swinging across campus on golden silk, for when walking takes too long.
 //   Hold Swing: swing from walls and trees ahead of you. In the open, the silk opens into a sail and you glide.
-//   Zip: pull yourself to a roof ahead, or dash if there is none.
+//   Zip: shoot up high above the rooftops. Zip again up there: pull yourself to a roof ahead, or dash if there is none.
 // The player is "aloft" while in the air or standing on a roof. On the ground, main.js is in charge.
 import * as THREE from '../vendor/three.module.min.js';
 import { WALK_SPEED, RUN_SPEED, SWING_SPEED } from './config.js';
@@ -15,7 +15,7 @@ export class Swing {
   constructor(scene, campus, skyline, player) {
     Object.assign(this, { campus, skyline, player });
     this.aloft = false; this.mode = 'ground';       // ground, air, swing, glide, zip or roof
-    this.v = { x: 0, y: 0, z: 0 }; this.time = 0; this.side = 1; this.rested = 0;
+    this.v = { x: 0, y: 0, z: 0 }; this.time = 0; this.side = 1; this.rested = 0; this.high = 0;
     this.trees = new Map();
     for (const [x, y, size, kind] of campus.trees) {
       const k = `${Math.floor(x / 30)},${Math.floor(y / 30)}`;
@@ -59,7 +59,7 @@ export class Swing {
   // Picks the next hold a few times a second, from where you are about to be, and sticks with it. The ring marks it.
   lookAhead(dt, want) {
     this.looked = (this.looked ?? 0) - dt;
-    if (!this.aloft || this.mode === 'zip' || this.mode === 'roof') { if (this.mode !== 'zip') this.next = null; return; }
+    if (!this.aloft || ['zip', 'roof', 'launch'].includes(this.mode)) { if (this.mode !== 'zip') this.next = null; return; }
     if (this.looked > 0) return;
     this.looked = 0.12;
     const p = this.player, v = this.v, flat = Math.hypot(v.x, v.y), yaw = want.push ? want.angle : flat > 2 ? Math.atan2(v.x, v.y) : want.look;
@@ -74,10 +74,10 @@ export class Swing {
   // A roof to land on, close to where the player is looking.
   findPerch(yaw) {
     const p = this.player, z = p.z + 1.6;
-    let best = null, most = -Infinity;
-    for (const a of [0, -0.1, 0.1, -0.22, 0.22, -0.36, 0.36]) for (let d = 10; d <= 75; d += 2.5) {
+    const far = 75 + this.high * 50, below = 25 + this.high * 90; let best = null, most = -Infinity;
+    for (const a of [0, -0.1, 0.1, -0.22, 0.22, -0.36, 0.36]) for (let d = 10; d <= far; d += 2.5) {
       const x = p.x + Math.sin(yaw + a) * d, y = p.y + Math.cos(yaw + a) * d, t = this.skyline.top(x, y);
-      if (t - this.campus.height(x, y) < 2.5 || t > p.z + 32 || t < p.z - 25) continue;
+      if (t - this.campus.height(x, y) < 2.5 || t > p.z + 32 || t < p.z - below) continue;
       const score = -Math.abs(d - 40) / 40 - Math.abs(a) * 2 + Math.min(10, t - p.z) / 20;
       if (score > most && this.skyline.clear(p.x, p.y, z, x, y, t + 1.8, 0)) { most = score; best = { x, y, z: t + 0.4 }; }
     }
@@ -93,7 +93,7 @@ export class Swing {
       this.v.x = Math.sin(p.heading) * p.pace; this.v.y = Math.cos(p.heading) * p.pace;
       this.low = p.z + 2.4; this.next = null; this.bend = this.arc = 0;
     }
-    this.v.z = up; this.pull = -GRAVITY; this.to('air');
+    this.v.z = up; this.pull = -GRAVITY; this.hang = 0; this.to('air');
   }
   to(mode) { this.mode = mode; this.time = 0; }
   land() {
@@ -101,7 +101,7 @@ export class Swing {
     p.floor = this.campus.height(p.x, p.y, p.z);
     this.shut = Math.hypot(way.x - p.x, way.y - p.y) > 4;                    // in a courtyard with no way out on foot
     p.pace = Math.min(12, Math.hypot(this.v.x, this.v.y)); p.dip = Math.min(1, -this.v.z / 18);       // run on, and bend the knees
-    this.aloft = false; this.exit = this.next = null; this.to('ground'); this.v.x = this.v.y = this.v.z = 0; this.hold = null;
+    this.aloft = this.flown = false; this.hang = 0; this.exit = this.next = null; this.to('ground'); this.v.x = this.v.y = this.v.z = 0; this.hold = null;
   }
 
   // want: { swing, zip, jump, run, push (0 to 1), angle (which way to go), look (which way the view faces) }
@@ -112,6 +112,9 @@ export class Swing {
     const zip = want.zip && !this.zipHeld; this.zipHeld = want.zip;
     if (zip && this.rested <= 0 && this.mode !== 'zip') this.startZip(want);
     else if (want.swing && (this.mode === 'ground' || this.mode === 'roof') && !this.covered()) this.takeOff(13);
+    // How high above the ground, from 0 (below the trees) to 1 (a view over all of campus).
+    const up = this.aloft ? Math.max(0, Math.min(1, (p.z - this.campus.height(p.x, p.y, p.z) - 22) / 34)) : 0;
+    this.high += (up - this.high) * (1 - Math.exp(-dt * 3));
     if (!this.aloft) return false;
     this.lookAhead(dt, want); this.avoid(dt, want);
 
@@ -129,7 +132,7 @@ export class Swing {
   avoid(dt, want) {
     this.bend ??= 0; this.checked = (this.checked ?? 0) - dt;
     const p = this.player, v = this.v;
-    if (!want.swing || this.mode === 'roof') { this.wanted = 0; this.checked = 0; } else if (this.checked <= 0) {
+    if (!want.swing || this.mode === 'roof' || this.mode === 'launch') { this.wanted = 0; this.checked = 0; } else if (this.checked <= 0) {
       this.checked = 0.08;
       const yaw = want.push ? want.angle : Math.atan2(v.x, v.y), c = this.campus;
       const rise = this.mode === 'swing' ? 4 : 0.3 + Math.max(0, Math.min(4, v.z * 0.45));        // how much height is still to come
@@ -168,7 +171,10 @@ export class Swing {
 
   air(dt, want) {
     const v = this.v, p = this.player;
-    this.heave(dt, -GRAVITY);
+    // Hang in the air for a moment at the top of a launch, to take in the view.
+    if (v.z < -9) this.hang = 0;
+    this.heave(dt, this.hang ? -GRAVITY * 0.22 : -GRAVITY);
+    if (want.swing && v.z < 0 && p.z - this.clearance(this.course(want), 26) > 26) { this.hang = 0; this.to('glide'); return; }      // from this high, open the sail
     if (want.swing || want.push) this.fly(dt, want, want.swing ? SWING_SPEED * 0.88 : Math.max(9, Math.hypot(v.x, v.y)), want.swing ? 26 : 14);
     if (want.swing && v.z < 0) {
       // Fall for a moment first. The silk catches you just in time for the swing to bottom out above the ground.
@@ -183,7 +189,7 @@ export class Swing {
   }
 
   // The silk is drawn to a real wall or tree. The swing itself is one smooth curve, down and up again.
-  startSwing(hold) { this.hold = hold; this.next = null; this.side = Math.sign(hold.off) || 1; this.to('swing'); }
+  startSwing(hold) { this.hold = hold; this.next = null; this.flown = false; this.side = Math.sign(hold.off) || 1; this.to('swing'); }
   swing(dt, want) {
     const p = this.player, v = this.v, yaw = Math.atan2(v.x, v.y), speed = Math.max(8, Math.hypot(v.x, v.y));
     this.fly(dt, want, SWING_SPEED * 0.88, 9);
@@ -204,19 +210,39 @@ export class Swing {
   // No wall or tree in reach: young spiders cross open ground by riding the wind on their silk.
   glide(dt, want) {
     const p = this.player, v = this.v, above = p.z - this.clearance(this.course(want), 20) + 2.4;
-    this.pull = 0; v.z += ((above < 5 ? 5 : above < 8 ? 0.5 : above < 13 ? -2.5 : -6) - v.z) * (1 - Math.exp(-dt * 2.2));
+    this.pull = 0; v.z += ((above < 5 ? 5 : above < 8 ? 0.5 : above < 13 ? -2.5 : above < 30 ? -6 : -4) - v.z) * (1 - Math.exp(-dt * 2.2));
     this.fly(dt, want, SWING_SPEED * 0.8, 10);
     this.travel(dt, want);
     if (this.mode !== 'glide') return;
     if (!want.swing || (this.time > 1.4 && this.next && this.usable(this.next, this.course(want)))) this.to('air');
   }
 
+  // The first Zip shoots you high above the rooftops. The next one, before you touch down or swing, pulls you to a roof ahead.
   startZip(want) {
+    if (!this.flown && !this.covered()) { this.startLaunch(); return; }
+    if (!this.aloft) return;
     const at = this.findPerch(want.look), v = this.v;
     this.takeOff(at ? 0 : 9);
     this.rested = at ? 0.35 : 1.1;
     if (at) { this.hold = { ...at, off: 0 }; this.goal = at; this.near = Infinity; this.to('zip'); return; }
     this.hold = null; this.bend = this.arc = 0; v.x = Math.sin(want.look) * SWING_SPEED; v.y = Math.cos(want.look) * SWING_SPEED;
+  }
+  startLaunch() {
+    const p = this.player, s = this.skyline, ground = this.campus.height(p.x, p.y, p.z), rise = this.aloft ? this.v.z : 0;
+    this.takeOff(Math.max(0, rise));
+    let top = ground; for (let i = -14; i <= 14; i++) for (let j = -14; j <= 14; j++) top = Math.max(top, s.top(p.x + i * 10, p.y + j * 10));
+    this.peak = Math.max(p.z + 25, Math.min(ground + 100, Math.max(ground + 60, top + 22)));
+    // Two strands to the ground (or roof) on either side fling you up, like a slingshot.
+    const sin = Math.sin(p.heading), cos = Math.cos(p.heading), floor = s.under(p.x, p.y, p.z)?.floor ?? p.z;
+    this.sling = p.z - floor > 14 ? null : [1, -1].map((side) => { const x = p.x + sin * 3 + cos * 4.5 * side, y = p.y + cos * 3 - sin * 4.5 * side; return [x, y, Math.min(p.z + 1, s.top(x, y))]; });
+    this.flown = true; this.hold = this.next = null; this.rested = 0.5; this.to('launch');
+  }
+  launch(dt, want) {
+    const p = this.player, v = this.v, left = this.peak - p.z, rise = Math.min(46, Math.sqrt(2 * GRAVITY * Math.max(0, left)));
+    v.z += (rise - v.z) * (1 - Math.exp(-dt * 8)); this.pull = 0;
+    this.fly(dt, want, want.push ? 11 : 3, 12);
+    this.travel(dt, want);
+    if (this.mode === 'launch' && (left < 1.5 || this.time > 5)) { this.to('air'); this.hang = 1; }
   }
   zip(dt, want) {
     const p = this.player, v = this.v, g = this.goal, dx = g.x - p.x, dy = g.y - p.y, dz = g.z - p.z, d = Math.hypot(dx, dy, dz) || 1;
@@ -224,7 +250,7 @@ export class Swing {
     v.x = (dx / d) * fast; v.y = (dy / d) * fast; v.z = (dz / d) * fast + 1;
     const hit = this.travel(dt, want);
     if (this.mode !== 'zip') return;
-    if (d < 1.6 || hit || this.time > 3) {
+    if (d < 1.6 || hit || this.time > 5) {
       const a = Math.atan2(v.x, v.y);
       this.hold = null; v.x = Math.sin(a) * 5; v.y = Math.cos(a) * 5; v.z = 3; this.pull = -GRAVITY; this.to('air');
     }
@@ -288,7 +314,7 @@ export class Swing {
     if (this.mode === 'swing' || this.mode === 'zip') return hit;             // skim along instead of stopping
     // Back on the ground, or standing on something above it?
     if (Math.abs(spot.floor - c.height(p.x, p.y, p.z)) < 0.7 && !s.inside(p.x, p.y, p.z)) this.land();
-    else if (this.mode !== 'roof') { this.hold = this.exit = null; this.to('roof'); }
+    else if (this.mode !== 'roof') { this.flown = false; this.hang = 0; this.hold = this.exit = null; this.to('roof'); }
     return hit;
   }
 
@@ -331,6 +357,8 @@ export class Swing {
       const first = Math.max(1.9, Math.min(3.5, reach)), arms = [[first, 0.08], [first - 0.35, 0.75]], legs = [[0.25 + kick * 1.0, -0.3 - kick * 0.9], [-0.35 + kick * 0.7, -0.75 - kick * 0.4]];
       return { pitch, roll: lean - side * 0.12, arms: side > 0 ? arms : arms.reverse(), legs: side > 0 ? legs : legs.reverse() };
     }
+    if (this.mode === 'launch') { const t = Math.min(1, this.time / 0.5); return { pitch: -0.12, roll: lean, arms: [[-0.5 + t * 0.2, 0.1], [-0.5 + t * 0.2, 0.1]], legs: [[0.1 + 0.9 * (1 - t), -0.15 - 1.2 * (1 - t)], [-0.1, -0.35]] }; }
+    if (this.hang) return { pitch: -0.42, roll: lean, arms: [[1.75, 0.25], [1.45, 0.35]], legs: [[0.35, -0.9], [-0.25, -0.5]] };
     if (this.mode === 'glide') return { pitch: -0.18, roll: lean, arms: [[2.75, 0.15], [2.75, 0.15]], legs: [[0.3, -0.5], [-0.05, -0.65]] };
     const fall = Math.max(0, Math.min(1, -v.z / 12));                          // tucked on the way up, spread out on the way down
     return { pitch: -0.32 + fall * 0.12, roll: lean, arms: [[1.5 + fall * 0.9, 0.5], [0.6 + fall * 1.3, 0.6]], legs: [[1.25 - fall * 0.8, -1.5 + fall], [0.45 - fall * 0.6, -1.1 + fall * 0.5]] };
@@ -343,7 +371,10 @@ export class Swing {
     this.open = this.mode === 'glide' ? Math.min(1, (this.open ?? 0) + dt * 4) : 0;
     this.sail.visible = this.open > 0;
     if (!this.aloft) return;
-    if (this.hold) {
+    if (this.mode === 'launch' && this.sling && this.time < 0.55) {
+      const thin = 1 - this.time / 0.55;
+      this.sling.forEach((g, i) => this.line(i, ...hero.hand(i), ...g, 0.05 * thin + 0.005));
+    } else if (this.hold) {
       const h = hero.hand(this.side > 0 ? 0 : 1), g = this.hold, t = Math.min(1, this.time / 0.12);           // the silk shoots out quickly
       this.line(0, ...h, h[0] + (g.x - h[0]) * t, h[1] + (g.y - h[1]) * t, h[2] + (g.z - h[2]) * t, 0.045);
     } else if (this.open) {

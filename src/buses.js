@@ -381,7 +381,7 @@ export class BusPanel {
       if (b) { title = b.route.name; text = `Next stop: ${this.after(b)}`; action = 'Board'; }
       else if (stop) { title = `${stop.name} bus stop`; text = buses.due(stop).map(({ route, wait }) => `${route.name}: ${wait < 6 ? 'arriving' : wait < 55 ? `${Math.ceil(wait / 10) * 10} s` : `${Math.round(wait / 60)} min`}`).join(', '); }
       else if (said) title = said;
-    }
+    } else if (said) title = said;
     this.box.hidden = !title;
     document.body.classList.toggle('riding', !!buses.riding);           // nothing to steer on a bus
     if (!title) return;
