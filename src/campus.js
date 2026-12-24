@@ -2,7 +2,7 @@
 // what is solid, where can you walk, and what is the best way from A to B.
 // Map coordinates are metres: x is east, y is north.
 
-const COST = [0, 1, 1.15, 0, 2.2, 1.9];     // by grid letter: b path, c plaza, e grass, f road
+const COST = [0, 1, 1.3, 0, 2.2, 1.9];      // by grid letter: b covered walkway or deck, c open path or plaza, e grass, f road
 
 export async function loadCampus() {
   const get = async (f) => {
@@ -25,6 +25,8 @@ export function insideRings(rings, x, y) {
   return inside;
 }
 
+const STEP = 0.62;                            // the highest step a person can take
+
 export class Campus {
   constructor(data, places, shops) {
     Object.assign(this, data);
@@ -32,26 +34,37 @@ export class Campus {
     [this.west, this.south, this.east, this.north] = data.bounds;
     this.nx = (this.east - this.west) / this.cell;
     this.ny = (this.north - this.south) / this.cell;
-    this.cost = new Float32Array(this.nx * this.ny);
-    data.grid.forEach((row, j) => {
-      let i = 0;
-      for (const [, letter, n] of row.matchAll(/([a-f])(\d+)/g)) {
-        this.cost.fill(COST[letter.charCodeAt(0) - 97], j * this.nx + i, j * this.nx + i + +n);
-        i += +n;
-      }
-    });
-    // Put every place on ground you can actually stand on.
-    this.places = places.map((p) => ({ ...p, ...this.nearestWalkable(p.x, p.y) }));
-    for (const p of this.places) p.z = this.height(p.x, p.y);
+    // Two layers of squares: the top surface, then the floors that lie underneath another floor.
+    this.layer = this.nx * this.ny;
+    this.cost = new Float32Array(this.layer * 2);
+    const fill = (row, start) => {
+      let i = start;
+      for (const [, letter, n] of row.matchAll(/([a-f])(\d+)/g)) { this.cost.fill(COST[letter.charCodeAt(0) - 97], i, i + +n); i += +n; }
+    };
+    data.grid.forEach((row, j) => fill(row, j * this.nx));
+    for (const [j, row] of Object.entries(data.under)) fill(row, this.layer + j * this.nx);
+    // Squares where you walk from one layer into the other.
+    this.links = new Map();
+    for (const [low, top] of data.links) for (const [a, b] of [[low + this.layer, top], [top, low + this.layer]]) {
+      if (!this.links.has(a)) this.links.set(a, []);
+      this.links.get(a).push(b);
+    }
 
     this.hash = new Map();
-    for (const b of data.buildings) if (!b.over) for (const r of b.rings) this.addWalls(r);   // `over` parts bridge a road
-    for (const r of [...data.walls, ...data.planters]) this.addWalls(r);
-    for (const [x, y] of [...data.pillars, ...data.hive.columns]) this.addSolid({ x, y, r: 0.4 });
-    for (const [x, y, r] of [...data.rounds, ...data.fins]) this.addSolid({ x, y, r });
-    for (const [x, y] of data.tables) this.addSolid({ x, y, r: 0.85 });
-    for (const [x, y] of data.hive.towers) this.addSolid({ x, y, r: 4.4 });
+    for (const b of data.buildings) if (!b.over) for (const r of b.rings) this.addWalls(r, b.low, b.top);   // `over` parts bridge a road
+    for (const r of data.walls) this.addWalls(r, 4.3, 8.2);
+    for (const r of data.planters) this.addWalls(r, 0, 1);
+    for (const [x, y, z, tall] of data.pillars) this.addSolid({ x, y, r: 0.4, low: z, high: z + tall });
+    for (const [x, y] of data.hive.columns) this.addSolid({ x, y, r: 0.4, low: data.hive.z, high: 0 });
+    for (const [x, y, r] of [...data.rounds, ...data.fins]) this.addSolid({ x, y, r, low: 4.3, high: 22 });
+    for (const [x, y, z] of data.tables) this.addSolid({ x, y, r: 0.85, low: z, high: z + 1 });
+    for (const [x, y, z, a, car] of data.bays) if (car) for (const d of [-1.3, 0, 1.3]) this.addSolid({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, r: 0.95, low: z, high: z + 1.4 });
+    for (const [x, y, low, high] of data.piers) this.addSolid({ x, y, r: 1.05, low, high });
+    for (const [x, y] of data.hive.towers) this.addSolid({ x, y, r: 4.4, low: data.hive.z, high: 9 });
     for (const [x, y, s] of data.trees) this.addSolid({ x, y, r: 0.35 * s });
+
+    // Put every place on ground you can actually stand on.
+    this.places = places.map((p) => ({ ...p, ...this.nearestWalkable(p.x, p.y, p.z) }));
   }
 
   // ---- Heights: the ground, then floors and stairs on top of it ----
@@ -61,45 +74,69 @@ export class Campus {
     const a = t.cm[k], b = t.cm[k + 1], c = t.cm[k + t.nx], d = t.cm[k + t.nx + 1];
     return (p + q < 1 ? a + (b - a) * p + (c - a) * q : d + (c - d) * (1 - p) + (b - d) * (1 - q)) / 100;
   }
-  // The stair or floor at a point, if there is one.
-  floorAt(x, y) {
-    for (const list of [this.stairs, this.floors]) {
-      for (const f of list) {
-        f.box ??= f.rings[0].reduce((m, [a, b]) => [Math.min(m[0], a), Math.min(m[1], b), Math.max(m[2], a), Math.max(m[3], b)], [1e9, 1e9, -1e9, -1e9]);
-        if (x >= f.box[0] && x <= f.box[2] && y >= f.box[1] && y <= f.box[3] && insideRings(f.rings, x, y)) return f;
+  // Every stair and floor at a point. They can lie above each other.
+  floorsAt(x, y) {
+    this.tiles ??= this.sortFloors();
+    return (this.tiles.get(Math.floor(x / 16) * 1000 + Math.floor(y / 16)) ?? []).filter((f) =>
+      x >= f.box[0] && x <= f.box[2] && y >= f.box[1] && y <= f.box[3] && insideRings(f.rings, x, y));
+  }
+  sortFloors() {
+    const tiles = new Map();
+    for (const f of [...this.stairs, ...this.floors]) {
+      const b = f.box = f.rings[0].reduce((m, [a, c]) => [Math.min(m[0], a), Math.min(m[1], c), Math.max(m[2], a), Math.max(m[3], c)], [1e9, 1e9, -1e9, -1e9]);
+      for (let i = Math.floor(b[0] / 16); i <= Math.floor(b[2] / 16); i++) for (let j = Math.floor(b[1] / 16); j <= Math.floor(b[3] / 16); j++) {
+        const k = i * 1000 + j;
+        if (!tiles.has(k)) tiles.set(k, []);
+        tiles.get(k).push(f);
       }
     }
-    return null;
+    return tiles;
   }
-  height(x, y) {
-    const f = this.floorAt(x, y);
-    if (!f) return this.land(x, y);
+  heightOn(f, x, y) {
     if (f.z !== undefined) return f.z;
     const dx = f.b[0] - f.a[0], dy = f.b[1] - f.a[1];
     return f.za + (f.zb - f.za) * Math.max(0, Math.min(1, ((x - f.a[0]) * dx + (y - f.a[1]) * dy) / (dx * dx + dy * dy)));
   }
-  ceiling(x, y) {
-    const f = this.floorAt(x, y);
+  // The floor or stair that someone at height z stands on. Without z: the topmost one.
+  floorAt(x, y, z = Infinity) {
+    let best = null, low = null, bh = -Infinity, lh = Infinity;
+    for (const f of this.floorsAt(x, y)) {
+      const h = this.heightOn(f, x, y);
+      if (h <= z + STEP && h > bh) { best = f; bh = h; }
+      if (h < lh) { low = f; lh = h; }
+    }
+    return best ?? low;
+  }
+  height(x, y, z = Infinity) {
+    const f = this.floorAt(x, y, z);
+    return f ? this.heightOn(f, x, y) : this.land(x, y);
+  }
+  ceiling(x, y, z = Infinity) {
+    const f = this.floorAt(x, y, z);
     if (f) return f.ceiling ?? Infinity;
     this.bridges ??= this.buildings.filter((b) => b.over);
     return this.bridges.find((b) => insideRings(b.rings, x, y))?.low ?? Infinity;
   }
 
   // One small step. You cannot climb or drop more than a step's height, so ledges act as walls.
-  move(x, y, dx, dy, radius) {
-    const h = this.height(x, y), ok = (p) => Math.abs(this.height(p[0], p[1]) - h) < 0.62;
+  move(x, y, z, dx, dy, radius) {
+    const h = this.height(x, y, z), ok = (p) => {
+      if (Math.abs(this.height(p[0], p[1], h) - h) >= STEP) return false;
+      const q = this.collide(p[0], p[1], h, radius);        // still touching something: a corner too tight to enter
+      return Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.1 && !this.crosses(x, y, p[0], p[1], h);
+    };
     for (const d of [[dx, dy], [dx, 0], [0, dy]]) {
-      const p = this.collide(x + d[0], y + d[1], radius);
+      const p = this.collide(x + d[0], y + d[1], h, radius);
       if (ok(p)) return p;
     }
     return [x, y];
   }
 
   // ---- Solid things, kept in 12 m squares so that lookups stay fast ----
-  addWalls(ring) {
+  addWalls(ring, low, high) {
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length];
-      this.addSolid({ ax: a[0], ay: a[1], bx: b[0], by: b[1] });
+      this.addSolid({ ax: a[0], ay: a[1], bx: b[0], by: b[1], low, high });
     });
   }
   addSolid(s) {
@@ -123,9 +160,10 @@ export class Campus {
   }
 
   // Pushes a circle out of anything solid and returns where it ends up.
-  collide(x, y, radius) {
+  collide(x, y, z, radius) {
     for (let pass = 0; pass < 2; pass++) {
       for (const s of this.solidsNear(x, y, radius)) {
+        if (s.low > z + 1.6 || s.high < z + 0.5) continue;          // above or below you
         let cx = s.x, cy = s.y, min = radius + (s.r ?? 0);
         if (s.r === undefined) {
           const dx = s.bx - s.ax, dy = s.by - s.ay;
@@ -142,10 +180,22 @@ export class Campus {
     ];
   }
 
+  // Would this small step go through a wall? Two walls that meet can otherwise push you through each other.
+  crosses(x, y, tx, ty, z) {
+    const dx = tx - x, dy = ty - y, side = (ax, ay, bx, by, px, py) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+    if (!dx && !dy) return false;
+    for (const s of this.solidsNear(x, y, 0.5)) {
+      if (s.r !== undefined || s.low > z + 1.6 || s.high < z + 0.5) continue;
+      if (side(s.ax, s.ay, s.bx, s.by, x, y) * side(s.ax, s.ay, s.bx, s.by, tx, ty) < 0 && side(x, y, tx, ty, s.ax, s.ay) * side(x, y, tx, ty, s.bx, s.by) < 0) return true;
+    }
+    return false;
+  }
+
   // How far you can see from a point in one direction before a wall is in the way.
-  clearDistance(x, y, dx, dy, max) {
+  clearDistance(x, y, z, dx, dy, max) {
     let best = max;
     for (const s of this.solidsNear(x + (dx * max) / 2, y + (dy * max) / 2, max / 2 + 1)) {
+      if (s.low > z + 2 || s.high < z + 1.2) continue;
       if (s.r !== undefined) {
         if (s.r < 1) continue;               // the camera may pass pillars and trunks
         const t = (s.x - x) * dx + (s.y - y) * dy, off = Math.abs((s.x - x) * dy - (s.y - y) * dx);
@@ -166,25 +216,45 @@ export class Campus {
     return i < 0 || j < 0 || i >= this.nx || j >= this.ny ? -1 : j * this.nx + i;
   }
   point(k) {
+    k %= this.layer;
     return [this.west + ((k % this.nx) + 0.5) * this.cell, this.south + (Math.floor(k / this.nx) + 0.5) * this.cell];
   }
-  nearestWalkable(x, y) {
+  // The height of a square. Lower squares lie under the topmost floor.
+  // How easy it is to walk at a point, on the floor at height z. Zero means blocked.
+  costAt(x, y, z) {
+    const t = this.index(x, y);
+    if (t < 0) return 0;
+    const k = [t, t + this.layer].filter((q) => this.cost[q]).sort((a, b) => Math.abs(this.level(a) - z) - Math.abs(this.level(b) - z))[0];
+    return k !== undefined && Math.abs(this.level(k) - z) < 2 ? this.cost[k] : 0;
+  }
+  level(k) {
+    const [x, y] = this.point(k);
+    if (k < this.layer) return this.height(x, y);
+    return this.height(x, y, this.height(x, y) - 1.5);
+  }
+  nearestWalkable(x, y, z) {
     let best = null, bd = Infinity;
     for (let i = -16; i <= 16; i++) for (let j = -16; j <= 16; j++) {
-      const k = this.index(x + i * this.cell, y + j * this.cell);
-      if (k < 0 || !this.cost[k]) continue;
-      const [px, py] = this.point(k), d = Math.hypot(px - x, py - y);
-      if (d < bd) { bd = d; best = { x: px, y: py }; }
+      const t = this.index(x + i * this.cell, y + j * this.cell);
+      if (t < 0) continue;
+      const [px, py] = this.point(t), flat = Math.hypot(px - x, py - y);
+      if (flat >= bd) continue;
+      for (const k of [t, t + this.layer]) {
+        if (!this.cost[k]) continue;
+        const h = this.level(k), d = flat + (z === undefined ? 0 : Math.abs(h - z) * 3);
+        if (d < bd) { bd = d; best = { x: px, y: py, z: h, k }; }
+      }
     }
-    return best ?? { x, y };
+    return best ?? { x, y, z: this.height(x, y, z) };
   }
 
+  // Gives the turns of the best route as [x, y, height].
   findPath(from, to) {
-    const a0 = this.nearestWalkable(from.x, from.y), z0 = this.nearestWalkable(to.x, to.y);
-    const start = this.index(a0.x, a0.y), goal = this.index(z0.x, z0.y);
-    const { nx, cost } = this, n = cost.length;
-    const best = new Float32Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1), done = new Uint8Array(n);
-    const gx = goal % nx, gy = Math.floor(goal / nx);
+    const start = this.nearestWalkable(from.x, from.y, from.z).k, goal = this.nearestWalkable(to.x, to.y, to.z).k;
+    if (start === undefined || goal === undefined) return null;
+    const { nx, cost, layer, links } = this, n = cost.length;
+    const best = (this.scratch ??= new Float32Array(n)).fill(Infinity), prev = (this.back ??= new Int32Array(n)).fill(-1), done = (this.done ??= new Uint8Array(n)).fill(0);
+    const gx = goal % layer % nx, gy = Math.floor((goal % layer) / nx);
     const heap = new Heap();
     best[start] = 0; heap.push(start, 0);
     while (heap.size) {
@@ -192,21 +262,32 @@ export class Campus {
       if (c === goal) break;
       if (done[c]) continue;
       done[c] = 1;
-      const cx = c % nx, cy = Math.floor(c / nx);
+      const deep = c >= layer ? layer : 0, cx = (c - deep) % nx, cy = Math.floor((c - deep) / nx);
+      const reach = (k, w, x, y) => { if (w < best[k]) { best[k] = w; prev[k] = c; heap.push(k, w + Math.hypot(x - gx, y - gy)); } };
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
         const x = cx + i, y = cy + j;
         if ((!i && !j) || x < 0 || y < 0 || x >= nx || y >= this.ny) continue;
-        const k = y * nx + x;
-        if (!cost[k] || done[k] || !cost[cy * nx + x] || !cost[y * nx + cx]) continue;
-        const w = best[c] + (i && j ? Math.SQRT2 : 1) * cost[k];
-        if (w < best[k]) { best[k] = w; prev[k] = c; heap.push(k, w + Math.hypot(x - gx, y - gy)); }
+        const k = deep + y * nx + x;
+        if (!cost[k] || done[k] || !cost[deep + cy * nx + x] || !cost[deep + y * nx + cx]) continue;
+        reach(k, best[c] + (i && j ? Math.SQRT2 : 1) * cost[k], x, y);
       }
+      for (const k of links.get(c) ?? []) if (cost[k] && !done[k]) reach(k, best[c] + cost[k], (k % layer) % nx, Math.floor((k % layer) / nx));
     }
     if (goal !== start && prev[goal] < 0) return null;
     const cells = [];
     for (let k = goal; k !== -1; k = prev[k]) cells.push(k);
     cells.reverse();
-    return this.straighten(cells, best).map((k) => this.point(k));
+    // Heights come from walking the route, because the middle of a square can lie just under the edge of the floor above.
+    const out = this.straighten(cells, best).map((k) => this.point(k));
+    let h = this.level(start);
+    out.forEach((p, i) => {
+      if (i) {
+        const [ax, ay] = out[i - 1], n = Math.ceil(Math.hypot(p[0] - ax, p[1] - ay) / 0.4);
+        for (let k = 1; k <= n; k++) h = this.height(ax + ((p[0] - ax) * k) / n, ay + ((p[1] - ay) * k) / n, h);
+      }
+      p[2] = h;
+    });
+    return out;
   }
 
   // Replaces zig-zags with straight lines wherever that is no worse to walk.
@@ -214,17 +295,19 @@ export class Campus {
     const out = [cells[0]];
     for (let i = 0; i < cells.length - 1;) {
       let j = i + 1;
-      while (j + 1 < cells.length && this.lineCost(cells[i], cells[j + 1]) <= best[cells[j + 1]] - best[cells[i]] + 0.3) j++;
+      while (j + 1 < cells.length && (cells[i] < this.layer) === (cells[j + 1] < this.layer) && this.lineCost(cells[i], cells[j + 1]) <= best[cells[j + 1]] - best[cells[i]] + 0.3) j++;
       out.push(cells[j]); i = j;
     }
     return out;
   }
   lineCost(a, b) {
-    const { nx, cost } = this, ax = a % nx, ay = Math.floor(a / nx), bx = b % nx, by = Math.floor(b / nx);
+    const { nx, cost, layer } = this, deep = a < layer ? 0 : layer;
+    a -= deep; b -= deep;
+    const ax = a % nx, ay = Math.floor(a / nx), bx = b % nx, by = Math.floor(b / nx);
     const len = Math.hypot(bx - ax, by - ay), steps = Math.ceil(len * 3);
     let sum = 0;
     for (let s = 1; s <= steps; s++) {
-      const t = s / steps, c = cost[Math.round(ay + (by - ay) * t) * nx + Math.round(ax + (bx - ax) * t)];
+      const t = s / steps, c = cost[deep + Math.round(ay + (by - ay) * t) * nx + Math.round(ax + (bx - ax) * t)];
       if (!c) return Infinity;
       sum += c;
     }

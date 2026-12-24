@@ -64,13 +64,16 @@ Not in the game yet, or not certain:
 
 These parts are best guesses from photos and plans, and should be checked on site:
 
-- North Spine Plaza: the shops' exact positions, and which outlets are still open.
+- Shops: positions come from NTU's official directory (December 2026). Shop fronts are generic.
 - Entrances to LT19A and LT2A.
-- Level heights where one floor sits above another. The game can only show one walkable floor at any spot, so the linkway's open upper deck cannot be walked on, and the Lee Kong Chian Lecture Theatre may really sit above the canteen.
-- The everyday covered route between the spines. The game uses the Level 2 deck.
+- The everyday covered route between the spines. The game uses Level 1.
 - South Spine: the courtyard, the stairs by the Lee Kong Chian Lecture Theatre, and the canteen's stalls and tables.
 - Small slopes and outdoor steps. The free height data has one point about every 30 m.
-- The Arc's terraces, and the halls, which are generic.
+- The Arc's terraces.
+- The outer halls: outlines, floors and positions are from map data, wall colours from Street View (2022 to 2024). Entrances, raised walkways between blocks and insides are missing, and only the outside can be visited.
+- Forest: its edges are from map data, but single trees are placed at random. The satellites see treetops, so 7 m is taken off the ground height there.
+- The Jurong Region Line: the route is from map data, but the height of the track and the look of the three stations are guesses. It is still being built.
+- The medical school crosses Nanyang Drive in Street View, but not in the map data, so the shape of that bridge is a guess.
 - The Hive has 11 towers here because its map outline shows 11. The real building has 12, and you can only visit its ground floor.
 
 ## Rebuilding the map
