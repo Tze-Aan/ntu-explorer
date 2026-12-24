@@ -33,6 +33,7 @@ These parts are best guesses from photos and plans, and should be checked on sit
 
 - North Spine Plaza: the shops' exact positions, and which outlets are still open.
 - Entrances to LT19A and LT2A.
+- Level heights where one floor sits above another. The game can only show one walkable floor at any spot, so the linkway's open upper deck cannot be walked on, and the Lee Kong Chian Lecture Theatre may really sit above the canteen.
 - The everyday covered route between the spines. The game uses the Level 2 deck.
 - South Spine: the courtyard, the stairs by the Lee Kong Chian Lecture Theatre, and the canteen's stalls and tables.
 - Small slopes and outdoor steps. The free height data has one point about every 30 m.
@@ -51,6 +52,8 @@ done
 python3 tools/fetch_terrain.py map-data
 python3 tools/build_map.py map-data
 ```
+
+The map is made only from the open data above. Photos and Street View were used to look and compare, never copied.
 
 ## Credits
 

@@ -45,9 +45,9 @@ export class Campus {
     for (const p of this.places) p.z = this.height(p.x, p.y);
 
     this.hash = new Map();
-    for (const b of data.buildings) for (const r of b.rings) this.addWalls(r);
+    for (const b of data.buildings) if (!b.over) for (const r of b.rings) this.addWalls(r);   // `over` parts bridge a road
     for (const r of [...data.walls, ...data.planters]) this.addWalls(r);
-    for (const [x, y] of data.pillars) this.addSolid({ x, y, r: 0.4 });
+    for (const [x, y] of [...data.pillars, ...data.hive.columns]) this.addSolid({ x, y, r: 0.4 });
     for (const [x, y, r] of [...data.rounds, ...data.fins]) this.addSolid({ x, y, r });
     for (const [x, y] of data.tables) this.addSolid({ x, y, r: 0.85 });
     for (const [x, y] of data.hive.towers) this.addSolid({ x, y, r: 4.4 });
@@ -78,7 +78,12 @@ export class Campus {
     const dx = f.b[0] - f.a[0], dy = f.b[1] - f.a[1];
     return f.za + (f.zb - f.za) * Math.max(0, Math.min(1, ((x - f.a[0]) * dx + (y - f.a[1]) * dy) / (dx * dx + dy * dy)));
   }
-  ceiling(x, y) { return this.floorAt(x, y)?.ceiling ?? Infinity; }
+  ceiling(x, y) {
+    const f = this.floorAt(x, y);
+    if (f) return f.ceiling ?? Infinity;
+    this.bridges ??= this.buildings.filter((b) => b.over);
+    return this.bridges.find((b) => insideRings(b.rings, x, y))?.low ?? Infinity;
+  }
 
   // One small step. You cannot climb or drop more than a step's height, so ledges act as walls.
   move(x, y, dx, dy, radius) {

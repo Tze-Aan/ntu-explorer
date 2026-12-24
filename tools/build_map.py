@@ -6,6 +6,7 @@ Height 0 is Level 1, the level that the whole campus counts from. One storey in
 the spines is taken as 4.3 m, so B5 (the ground floor of The Hive) is at -21.5.
 """
 import heapq, json, math, os, random, sys
+from shapely.ops import substring
 import numpy as np
 import shapely, shapely.affinity, shapely.ops, shapely.geometry as g
 from shapely.ops import unary_union
@@ -65,11 +66,15 @@ floors = [(q, 0, None, 'brick') for q in big(plaza_b)] + [(q, L2, None, 'deck') 
 floors += [(q, 0, STOREY - .1, 'stripe') for q in big(linkway)]
 floors += [(q, 0, STOREY - .1, 'brick') for q in big(upper)] + [(q, B2, B2 + STOREY - .1, 'brick') for q in big(arms)]
 floors += [(q, CANTEEN, CANTEEN + 5.6, 'brick') for q in big(canteen)]
+forecourt = unary_union([rect(-54, -66, -31.8, -58.6), rect(-31.8, -66, 12, -57)])
+TCT = 1.9
+floors += [(q, 0, None, 'bands') for q in big(forecourt)] + [(rect(-31.8, -51, 8.5, -42.3), TCT, None, 'brick')]
 # Stairs: outline, start point and height, end point and height, ceiling
 u = 1 / 2 ** .5
 at = lambda k, t=-155: ((k + t) * u, (t - k) * u)
 stairs = [(rect(-81, 174, -70, 190), (-81, 182), 0, (-72.4, 182), L2, None),
-          (rect(-66, -58.6, -44, -47.5), (-55, -58.6), 0, (-55, -50), L2, None)]
+          (rect(-66, -58.6, -32, -47.5), (-49, -58.6), 0, (-49, -50), L2, None),
+          (rect(-31.8, -57, 8.5, -51), (-12, -57), 0, (-12, -51.6), TCT, None)]     # the wide steps to Tan Chin Tuan LT
 stairs += [(q, at(120), 0, at(137.2), B2, STOREY - .1) for q in big(flight1)] + [(q, at(276), B2, at(297.4), CANTEEN, B2 + STOREY - .1) for q in big(flight2)]
 floors = [(q, z, c, k) for f, z, c, k in floors for q in big(f.difference(unary_union([t[0] for t in stairs])))]
 
@@ -88,6 +93,15 @@ SIGN = {'School of Mechnical and Aerospace Engineering': 'N3', 'College of Compu
         'School of Civil and Environmental Engineering': 'N1', 'S. Rajaratnam School of International Studies (S4)': 'S4', 'Nanyang Business School (S3)': 'S3',
         'School of Electrical and Electronic Engineering (S1)': 'S1', 'School of Electrical and Electronic Engineering (S2)': 'S2'}
 FLOORS = {'School of Physical and Mathematical Sciences': 5, 'Research Techno Plaza': 4}
+# Roads and paths that pass underneath a building.
+tunnels = []
+for s, p, _ in load('segment'):
+    for f in p.get('road_flags') or []:
+        if 'is_tunnel' in f['values'] and s.length > 1:
+            a, b = f.get('between') or (0, 1); c = substring(s, a, b, normalized=True)
+            if c.length > 1: tunnels.append(c.buffer(2.2 if p['class'] == 'footway' else 4.6, cap_style='square'))
+tunnels = unary_union(tunnels)
+CLEAR = 4.6                                 # headroom under a building
 found, solids, hive = [], [], None        # found: outline, name, storeys, style, base (None: ground), top
 for q, p, name in raw:
     q = g.Polygon(q.exterior, [h for h in q.interiors if g.Polygon(h).area > 60]).simplify(.35)
@@ -99,9 +113,12 @@ for q, p, name in raw:
     style = STYLE.get(name, 'hall' if hall else 'slab')
     if name and 'Pavilion' in name and 'Lake' not in name: style, fl = 'pavilion', 1
     for q in big(q.difference(unary_union([f[0] for f in floors] + [t[0] for t in stairs]).buffer(.05))):
-        solids.append(q); found.append((q, name, fl, style, None, TOP.get(name)))
+        for part in big(q.difference(tunnels)): solids.append(part); found.append((part, name, fl, style, None, TOP.get(name)))
+        for part in big(q.intersection(tunnels)): found.append((part, name, fl, style, 'over', TOP.get(name)))
 def block(q, style, base, top, name=None):
     for q in big(q): solids.append(q); found.append((q, name, 0, style, base, top))
+for i, f in enumerate(found):
+    if f[0].distance(g.Point(-11, -30)) < 1: found[i] = f[:3] + ('tct',) + f[4:]
 block(drum, 'drum', None, 21, 'Lee Wee Nam Library')
 # North Spine Plaza: shops on both sides and the round LT1 in the corner.
 block(plaza_b.intersection(rect(-200, 204, -72, 260)), 'shops', 0, 9.5)
@@ -141,6 +158,12 @@ for i in peaks:
 # Twelve in real life. The outline shows eleven, because a stair tower hides the last one.
 hive_block = unary_union([g.Point(x, y).buffer(4.4) for x, y, r in towers])
 towers = sorted(towers, key=lambda t: math.atan2(t[1] - hc.y, t[0] - hc.x))
+columns = []
+for x, y, r in towers:
+    a = math.atan2(hc.y - y, hc.x - x)
+    for o in (-.7, .7):
+        c = [round(x + 8.3 * math.cos(a + o), 1), round(y + 8.3 * math.sin(a + o), 1)]
+        if math.dist(c, (hc.x, hc.y)) > 7 and all(math.dist(c, t[:2]) > 6.5 for t in towers) and all(math.dist(c, t) > 3.5 for t in columns): columns.append(c)
 print('hive towers', len(towers), 'radii', [round(d[i]) for i in peaks])
 
 # ---- Ground ----------------------------------------------------------------
@@ -171,7 +194,7 @@ import terrain
 flush = [(q, z) for q, z, c, k in floors if z in (0, CANTEEN)] + [(hive.convex_hull.buffer(3), B5)]
 cliff = [(q, z) for q, z, c, k in floors if z not in (0, CANTEEN)] + [(t[0], min(t[2], t[4])) for t in stairs]
 # Heights known from the level numbers: x, y, height, how far the correction reaches
-KNOWN = [(-118, 190, 0, 45), (12, 40, 0, 25), (0, 0, 0, 30), (40, -40, .5, 40), (-20, -75, 0, 35), (-60, -100, 0, 35), (-60, -150, 0, 25), (-19, -113, 0, 25),
+KNOWN = [(-118, 190, 0, 45), (-10, -72, 0, 25), (14, -66, .2, 15), (12, 40, 0, 25), (0, 0, 0, 30), (40, -40, .5, 40), (-20, -75, 0, 35), (-60, -100, 0, 35), (-60, -150, 0, 25), (-19, -113, 0, 25),
          (-25, -165, -.5, 18), (20, -150, -6, 22), (60, -205, -12, 22), (110, -255, -17, 22), (150, -285, -20.4, 25), (168, -251, B5, 40), (170, -330, -20, 30),
          (50, -250, B2 - 1, 25), (130, -150, -20.5, 40), (215, -262, -21.7, 25), (40, -215, B2 - 1, 20), (10, -330, -14, 25), (80, -355, -18, 25),
          (150, -20, 1, 30), (100, 0, .5, 25), (-20, 25, 0, 40), (-118, 145, 0, 22)]
@@ -181,9 +204,11 @@ land = terrain.Terrain(SRC, (W, S, E, N), [(q, (n or 0)) for q, _, n, *_ in foun
 for q, name, fl, style, base, top in found:
     q = g.polygon.orient(q)
     around = [land.at(x, y) for x, y in q.exterior.coords]
-    low = min(around) - 1.5 if base is None else base
+    over = base == 'over'
+    if over: base = None
+    low = max(around) + CLEAR if over else min(around) - 1.5 if base is None else base
     if top is None: top = float(np.mean(around)) + max(1, fl) * (3.4 if style in ('hall', 'pavilion') else 3.8)
-    buildings.append({'name': name, 'style': style, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': SIGN.get(name),
+    buildings.append({'name': name, 'style': style, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over else SIGN.get(name), 'over': over,
                       'rings': [[[round(a, 1), round(b, 1)] for a, b in r.coords[:-1]] for r in [q.exterior, *q.interiors]]})
 
 # ---- Pillars that hold up the storeys above the covered floors --------------------
@@ -210,12 +235,16 @@ for i in range(-9, 10):
 free = area.difference(unary_union([built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), water.buffer(2), pitch, parking, plaza]))
 fp, wp = prep(free), prep(wood.buffer(1)) if not wood.is_empty else None
 trees, cells = [], {}
+# Tall conifers on the lawn by the Administration Building
+for x, y in ((-46, -92), (-44, -98), (-47, -103), (-42, -107), (-39, -94), (-45, -112)):
+    if g.Point(x, y).distance(built) > 1.5: trees.append([x, y, 1.0, 3])
 def add_tree(x, y, gap):
     k = (int(x // 9), int(y // 9))
     for i in (-1, 0, 1):
         for j in (-1, 0, 1):
             if any(math.dist((x, y), t[:2]) < gap for t in cells.get((k[0] + i, k[1] + j), [])): return
-    t = [round(x, 1), round(y, 1), round(random.uniform(.75, 1.3), 2), random.choice([0, 0, 0, 1, 1, 2])]
+    t = [round(x, 1), round(y, 1), round(random.uniform(.75, 1.3), 2), random.choice([1, 1, 1, 0] if road.distance(g.Point(x, y)) < 9 else [0, 0, 0, 1, 1, 2])]
+    if t[3] == 1: t[2] = round(t[2] * 1.25, 2)
     trees.append(t); cells.setdefault(k, []).append(t)
 for s, p, _ in lands:
     if p['class'] == 'tree' and area.contains(s): add_tree(s.x, s.y, 2)
@@ -252,7 +281,7 @@ for s, v in ((road, 5), (parking, 5), (plaza, 2), (path, 1), (opened, 1), (hive,
              (unary_union([s for s, p, _ in inf if p['class'] == 'crossing'] or [g.Point(0, 0)]).buffer(4).intersection(road), 2)): paint(im, s, v)
 grid = np.array(im)[K // 2::K, K // 2::K].copy()
 bl = Image.new('L', im.size, 0); paint(bl, solid.buffer(.9), 1); paint(bl, water, 1)
-for x, y, r in [p[:2] + [.45] for p in pillars] + fins + [t[:2] + [.9] for t in tables]: paint(bl, g.Point(x, y).buffer(1.0), 1)
+for x, y, r in [p[:2] + [.45] for p in pillars] + [c + [.45] for c in columns] + fins + [t[:2] + [.9] for t in tables]: paint(bl, g.Point(x, y).buffer(1.0), 1)
 b = np.array(bl).reshape(ny, K, nx, K).sum(axis=(1, 3)) >= 5
 grid[b] = 0
 # Edges too high to step over: check every half metre, then block the squares beside them.
@@ -331,6 +360,7 @@ for s, p, _ in load('segment'):
 def shapes(s, tol=.25):
     return [[[[round(a, 1), round(b, 1)] for a, b in r.coords[:-1]] for r in [p.exterior, *p.interiors]]
             for p in polys(s.simplify(tol)) if p.area > 2]
+edge = road.buffer(-.35); yellow = unary_union([edge.difference(edge.buffer(-.14)), edge.buffer(-.34).difference(edge.buffer(-.48))])
 dashes = []
 for s in centre:
     s = s.intersection(area)
@@ -339,11 +369,11 @@ for s in centre:
             p, q = l.interpolate(t), l.interpolate(t + 3)
             if not built.contains(p): dashes.append([round(v, 1) for v in (p.x, p.y, q.x, q.y)])
 json.dump({'bounds': [W, S, E, N], 'cell': CELL, 'grid': [rle(r) for r in grid.tolist()], 'buildings': buildings,
-           'hive': {'x': round(hc.x, 1), 'y': round(hc.y, 1), 'z': B5, 'towers': towers}, 'pillars': pillars,
+           'hive': {'x': round(hc.x, 1), 'y': round(hc.y, 1), 'z': B5, 'towers': towers, 'columns': columns}, 'pillars': pillars,
            'terrain': land.export(), 'floors': [dict(rings=rings(q), z=round(z, 2), ceiling=c, look=k) for q, z, c, k in floors],
            'stairs': [dict(rings=rings(q), a=[round(v, 2) for v in a], za=round(za, 2), b=[round(v, 2) for v in b], zb=round(zb, 2), ceiling=c) for q, a, za, b, zb, c in stairs],
            'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
-           'ground': {k: shapes(v) for k, v in dict(wood=wood, pitch=pitch, water=water, plaza=plaza, parking=parking, path=path, road=road).items()},
+           'ground': {k: shapes(v) for k, v in dict(wood=wood, pitch=pitch, water=water, plaza=plaza.difference(hive.buffer(5)), flag=plaza.intersection(hive.buffer(5)), parking=parking, path=path, road=road, yellow=yellow).items()},
            'dashes': dashes, 'strolls': strolls}, open(OUT, 'w'), separators=(',', ':'))
 print(len(buildings), 'buildings', len(pillars), 'pillars', len(trees), 'trees', len(panels), 'panels', os.path.getsize(OUT) // 1024, 'KB')
 if len(sys.argv) > 2:   # optional debug picture
