@@ -2,7 +2,7 @@
 import { TITLE, REAL_WALK_SPEED } from './config.js';
 
 const $ = (id) => document.getElementById(id);
-const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help' };
+const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help', Live: 'Halls', Play: 'Sport' };
 export const metres = (m) => (m < 1000 ? `${Math.max(5, Math.round(m / 5) * 5)} m` : `${(m / 1000).toFixed(1)} km`);
 export const realWalk = (m) => { const n = Math.max(1, Math.round(m / REAL_WALK_SPEED / 60)); return `about ${n} min${n > 1 ? 's' : ''} in real life`; };
 

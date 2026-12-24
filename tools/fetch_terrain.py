@@ -15,7 +15,7 @@ from scipy.ndimage import gaussian_filter
 SRC = sys.argv[1]
 LON0, LAT0 = 103.6812, 1.3455
 KX, KY = 111320 * math.cos(math.radians(LAT0)), 110574
-W, S, E, N, C = -330, -460, 620, 530, 5
+W, S, E, N, C = -560, -480, 1040, 1240, 5
 TILE = 'Copernicus_DSM_COG_10_N01_00_E103_00_DEM'
 
 get = lambda url: io.BytesIO(urllib.request.urlopen(url, timeout=120).read())

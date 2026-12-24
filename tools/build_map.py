@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'map-data'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'campus.json')
 LON0, LAT0 = 103.6812, 1.3455
-W, S, E, N = -310, -440, 600, 510      # edges of the playable area
+W, S, E, N = -520, -440, 1000, 1220      # edges of the playable area
 CELL = 2                                # route-finding grid size
 random.seed(7)
 STOREY = 4.3
@@ -135,9 +135,31 @@ TOP = {'School of Mechnical and Aerospace Engineering': 13, 'College of Computin
 SIGN = {'School of Mechnical and Aerospace Engineering': 'N3', 'College of Computing and Data Science': 'N4', 'Asian School of the Environment': 'N2',
         'School of Civil and Environmental Engineering': 'N1', 'S. Rajaratnam School of International Studies (S4)': 'S4', 'Nanyang Business School (S3)': 'S3',
         'School of Electrical and Electronic Engineering (S1)': 'S1', 'School of Electrical and Electronic Engineering (S2)': 'S2'}
-FLOORS = {'School of Physical and Mathematical Sciences': 5, 'Research Techno Plaza': 4}
+# Halls and the places round them, by where they stand and what they are called. Checked against Street View.
+RED_BRICK = {f'Block {i}' for i in range(41, 57)} | {'Common block'}                       # Halls 8 to 11
+TOWERS = {'Hall of Residence 7', 'Tamarind Hall', 'Saraca Hall', 'Graduate Hall 1', 'Graduate Hall 2'}
+def hall_style(name, q, fl):
+    n, x, y = name or '', q.centroid.x, q.centroid.y
+    if n in RED_BRICK: return 'redhall'
+    if n in TOWERS or n.startswith(('Blk 19', 'Blk 20', 'Blk 21', 'Block 100', 'Block 102')): return 'tower'
+    if n.startswith(('Blk 16', 'Blk 3A', 'Blk 3B', 'Blk 3C', 'Blk 3D', 'Blk 3E', 'BLK 1 ')) and q.area < 900: return 'limehall'
+    if n.startswith(('Blk 17', 'Blk 18')): return 'pinkhall'                                # Pioneer and Crescent Halls
+    if 'Reservoir' in n: return 'reservoir'
+    if n in ('Sport Hall', 'The Wave Sport Hall') or 'Swimming Complex' in n: return 'sports'
+    if x < 280: return 'hall' if n.startswith(('Blk 5', 'Blk 6', 'Blk 7')) or (y > 540 and x > -130) else 'slab'
+    if fl and fl >= 7: return 'tower'
+    if n in ('Nanyang Executive Center', 'Nanyang House', 'Campus Club House', 'Learning Vision NTU') or (x > 600 and y < -280): return 'slab'
+    return 'hall'
+FLOORS = {'Common block': 2, 'Block 49': 4, 'Campus Club House': 2, 'The Wave Sport Hall': 4, 'BLK 4 (Canteen & Library)': 4, 'School of Physical and Mathematical Sciences': 5, 'Research Techno Plaza': 4}
 # Roads and paths that pass underneath a building.
 tunnels = []
+# Nanyang Drive runs under the medical school. Street View shows it; the open map does not.
+for s, p, name in load('segment'):
+    if name == 'Nanyang Drive' and s.intersects(g.box(-310, -95, -285, -55)): tunnels += [s.intersection(g.box(-310, -96, -280, -50)).buffer(5.2, cap_style='square')]
+# The elevated Jurong Region Line, still being built. Two tracks on concrete piers, with three stations.
+tracks = [s.intersection(area) for s, p, _ in load('segment') if p['subtype'] == 'rail' and 'Jurong Region' in str(p.get('names')) and s.intersects(area)]
+tracks = [q for s in tracks for q in ([s] if s.geom_type == 'LineString' else s.geoms) if q.length > 60]
+on_rail = lambda q, name, p: name is None and p.get('class') is None and q.area > 1200 and unary_union(tracks).intersection(q).length > 60
 for s, p, _ in load('segment'):
     for f in p.get('road_flags') or []:
         if 'is_tunnel' in f['values'] and s.length > 1:
@@ -145,15 +167,17 @@ for s, p, _ in load('segment'):
             if c.length > 1: tunnels.append(c.buffer(2.2 if p['class'] == 'footway' else 4.6, cap_style='square'))
 tunnels = unary_union(tunnels)
 CLEAR = 4.6                                 # headroom under a building
+stations = []
 found, hive = [], None        # found: outline, name, storeys, style, base (None: ground), top
 for q, p, name in raw:
     q = g.Polygon(q.exterior, [h for h in q.interiors if g.Polygon(h).area > 60]).simplify(.35)
     if q.area < 12 or not area.contains(q.centroid): continue
+    if on_rail(q, name, p): stations.append(q); found.append((q, 'JRL station (under construction)', 1, 'station', 'over', None)); continue
     if name == 'The Hive': hive = q; continue
     if any(q.intersection(o).area > .5 * q.area for o in (north, plaza_b, south, admin_link)): continue
     fl = p.get('num_floors') or FLOORS.get(name) or (1 if q.area < 160 else 3)
-    hall = q.centroid.x > 280 or (name or '').startswith(('Blk 16', 'BLK 1 ')) and q.area < 900
-    style = STYLE.get(name, 'hall' if hall else 'slab')
+    style = STYLE.get(name) or hall_style(name, q, fl)
+    if style == 'reservoir': fl = 1
     if name and 'Pavilion' in name and 'Lake' not in name: style, fl = 'pavilion', 1
     for q in big(q.difference(unary_union([f[0] for f in floors] + [t[0] for t in stairs]).buffer(.05))):
         for part in big(q.difference(tunnels)): found.append((part, name, fl, style, None, TOP.get(name)))
@@ -223,7 +247,7 @@ for s, p, name in load('segment'):
     c = p.get('class')
     if c in ('footway', 'steps', 'path', 'pedestrian', 'cycleway'): paths.append(s.buffer(1.5, cap_style='square'))
     elif c in ('residential', 'unclassified', 'tertiary', 'secondary', 'motorway'):
-        roads.append(s.buffer(4)); centre.append(s)
+        roads.append(s.buffer(7 if c == 'motorway' else 4)); centre.append(s)
     elif c in ('service', 'unknown', 'track'): roads.append(s.buffer(2.6))
 built = unary_union([solid, opened])
 road = unary_union(roads).intersection(area).difference(built)
@@ -248,7 +272,27 @@ KNOWN = [(-118, 190, 0, 45), (-10, -72, 0, 25), (14, -66, .2, 15), (12, 40, 0, 2
          (50, -250, B2 - 1, 25), (130, -150, -20.5, 40), (215, -262, -21.7, 25), (40, -215, B2 - 1, 20), (10, -330, -14, 25), (80, -360, -16, 25), (4, -186, B3, 10),
          (150, -20, 1, 30), (100, 0, .5, 25), (-20, 25, 0, 40), (-118, 145, 0, 22)]
 buildings = []
-land = terrain.Terrain(SRC, (W, S, E, N), [(q, (n or 0)) for q, _, n, *_ in found], KNOWN, flush, cliff, [s for s, p, _ in load('water') if polys(s) and p['class'] != 'dam'])
+def pitched(q, z, slope=.42, eave=1.3):
+    """A tiled roof for any outline: rings drawn further and further in, each one higher."""
+    outer = g.polygon.orient(q.simplify(.8).buffer(eave, join_style='mitre')); out = []
+    if outer.geom_type != 'Polygon': return None
+    d, step = 0, 1.7
+    while True:
+        inner = q.simplify(.8).buffer(eave - d - step, join_style='mitre')
+        lo, hi = z + d * slope, z + (d + step) * slope
+        for part in polys(outer.difference(inner)):
+            out.append([[[round(x, 1), round(y, 1), round(hi if not inner.is_empty and inner.boundary.distance(g.Point(x, y)) < .05 else lo, 2)] for x, y in ring.coords[:-1]] for ring in [part.exterior, *part.interiors]])
+        if inner.is_empty: return out
+        outer = inner; d += step
+land = terrain.Terrain(SRC, (W, S, E, N), [(q, (n or 0)) for q, _, n, *_ in found], KNOWN, flush, cliff, [s for s, p, _ in load('water') if polys(s) and p['class'] != 'dam'], wood)
+
+# Railway decks: x, y, height of the deck every 12 m. The deck stays level over dips in the ground.
+from scipy.ndimage import maximum_filter1d, gaussian_filter1d
+rail = []
+for t in tracks:
+    P = [t.interpolate(d) for d in np.linspace(0, t.length, int(t.length // 12) + 1)]
+    z = gaussian_filter1d(maximum_filter1d(land.heights([q.x for q in P], [q.y for q in P]), 25), 9, mode='nearest') + 10
+    rail.append([[round(q.x, 1), round(q.y, 1), round(float(h), 1)] for q, h in zip(P, z)])
 
 for q, name, fl, style, base, top in found:
     q = g.polygon.orient(q)
@@ -256,8 +300,9 @@ for q, name, fl, style, base, top in found:
     raised = base == 'raised'; over = raised or base == 'over'
     if over: base = None
     low = .1 if raised else max(around) + CLEAR if over else min(around) - 1.5 if base is None else base
-    if top is None: top = float(np.mean(around)) + max(1, fl) * (3.4 if style in ('hall', 'pavilion') else 3.8)
-    buildings.append({'name': name, 'style': style, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
+    if style == 'station': low = min((p for t in rail for p in t), key=lambda p: math.dist(p[:2], q.centroid.coords[0]))[2] - 3; top = low + 11
+    if top is None: top = float(np.mean(around)) + (6 if style == 'reservoir' else 13 if style == 'sports' else max(1, fl) * (3.8 if style == 'slab' else 3.3))
+    buildings.append({'name': name, 'style': style, 'roof': pitched(q, top) if style in ('hall', 'redhall') and not over and q.area > 90 else None, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
                       'rings': [[[round(a, 1), round(b, 1)] for a, b in r.coords[:-1]] for r in [q.exterior, *q.interiors]]})
 
 # ---- Pillars that hold up the storeys above the covered floors --------------------
@@ -296,7 +341,7 @@ for q, z, x0, step in [(carpark_n.difference(unary_union(voids)), 0, None, None)
 # ---- Trees -------------------------------------------------------------------
 free = area.difference(unary_union([built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), water.buffer(2), pitch, parking, plaza]))
 fp, wp = prep(free), prep(wood.buffer(1)) if not wood.is_empty else None
-trees, cells = [], {}
+trees, cells, FOREST = [], {}, 7.6
 # Tall conifers on the lawn by the Administration Building
 for x, y in ((-46, -92), (-44, -98), (-47, -103), (-42, -107), (-39, -94), (-45, -112)):
     if g.Point(x, y).distance(built) > 1.5: trees.append([x, y, 1.0, 3])
@@ -310,9 +355,16 @@ def add_tree(x, y, gap):
     trees.append(t); cells.setdefault(k, []).append(t)
 for s, p, _ in lands:
     if p['class'] == 'tree' and area.contains(s): add_tree(s.x, s.y, 2)
-for _ in range(26000):
+# Forest: a tall, closed canopy, on a loose grid
+for i in range(int((E - W) / FOREST)):
+    for j in range(int((N - S) / FOREST)):
+        x, y = W + (i + random.uniform(.12, .88)) * FOREST, S + (j + random.uniform(.12, .88)) * FOREST; pt = g.Point(x, y)
+        if wp.contains(pt) and fp.contains(pt):
+            t = [round(x, 1), round(y, 1), round(random.uniform(1.15, 1.75), 2), random.choice([0, 0, 0, 0, 1])]
+            trees.append(t); cells.setdefault((int(x // 9), int(y // 9)), []).append(t)
+for _ in range(int(26000 * area.area / 864500)):
     x, y = random.uniform(W, E), random.uniform(S, N); pt = g.Point(x, y)
-    if fp.contains(pt): add_tree(x, y, 6 if wp and wp.contains(pt) else 8.8)
+    if fp.contains(pt) and not wp.contains(pt): add_tree(x, y, 8.8)
 
 # ---- Solar panels on long flat roofs -------------------------------------------
 panels = []
@@ -483,8 +535,9 @@ def stroll(a, z):                              # x, y, height of every turn
         while P[k][:2] != (x, y): k += 1
         out.append([round(x, 1), round(y, 1), round(P[k][2], 1)])
     return out, line.length
-for _ in range(30):
-    r = stroll(*random.sample(places, 2))
+while len(strolls) < 44:
+    a, z = random.sample(places, 2)
+    r = stroll(a, z) if math.dist((a['x'], a['y']), (z['x'], z['y'])) < 420 else None
     if r: strolls.append(r[0])
 a, z = (next(p for p in places if p['id'] == i) for i in ('north-spine-plaza', 'the-hive'))
 r, l_ = stroll(a, z); print('Plaza to Hive', round(l_), 'm', r)
@@ -511,8 +564,10 @@ for s, p, _ in load('segment'):
             if q.geom_type == 'LineString' and q.length > 8: covered.append([[round(x, 1), round(y, 1)] for x, y in q.simplify(.4).coords])
 def shapes(s, tol=.25):
     return [[[[round(a, 1), round(b, 1)] for a, b in r.coords[:-1]] for r in [p.exterior, *p.interiors]]
-            for p in polys(s.simplify(tol)) if p.area > 2]
+            for p in polys(s.simplify(tol)) if p.area > (.3 if tol < .1 else 2)]
 edge = road.buffer(-.35); yellow = unary_union([edge.difference(edge.buffer(-.14)), edge.buffer(-.34).difference(edge.buffer(-.48))])
+# Thin rings round whole blocks are hard to fill, so the lines are cut into 60 m pieces.
+yellow = unary_union([g.Polygon()]) if yellow.is_empty else g.MultiPolygon([q for x in range(W, E, 60) for y in range(S, N, 60) for q in polys(yellow.intersection(g.box(x, y, x + 60, y + 60)))])
 dashes = []
 for s in centre:
     s = s.intersection(area)
@@ -520,13 +575,21 @@ for s in centre:
         for t in np.arange(2, l.length - 3, 8):
             p, q = l.interpolate(t), l.interpolate(t + 3)
             if not built.contains(p): dashes.append([round(v, 1) for v in (p.x, p.y, q.x, q.y)])
-json.dump({'bounds': [W, S, E, N], 'cell': CELL, 'grid': [rle(r) for r in grid.tolist()], 'under': {str(j): rle(r) for j, r in enumerate(g2.tolist()) if any(r)},
+# Piers stand clear of roads, paths and buildings where they can.
+piers, keep_off = [], prep(unary_union([road.buffer(1.4), path.buffer(1), unary_union([f[0] for f in found if f[3] != 'station']).buffer(2)]))
+for t, line in zip(tracks, rail):
+    for d in np.arange(12, t.length, 36):
+        for shift in (0, 5, -5, 10, -10, 15, -15):
+            q = t.interpolate(d + shift)
+            if not keep_off.intersects(q): piers.append([round(q.x, 1), round(q.y, 1), round(land.at(q.x, q.y), 1), line[min(len(line) - 1, int((d + shift) / t.length * (len(line) - 1)))][2]]); break
+for x, y, *_ in piers: block_out(g.Point(x, y).buffer(1), -99, 99, .6)
+json.dump({'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, 'grid': [rle(r) for r in grid.tolist()], 'under': {str(j): rle(r) for j, r in enumerate(g2.tolist()) if any(r)},
            'links': [[j * nx + i, b * nx + a] for (j, i), out in links.items() for b, a in out], 'buildings': buildings,
            'hive': {'x': round(hc.x, 1), 'y': round(hc.y, 1), 'z': B5, 'towers': towers, 'columns': columns}, 'pillars': pillars,
            'terrain': land.export(), 'floors': [dict(rings=rings(q), z=round(z, 2), ceiling=c and round(c, 2), look=k, above=above, thin=thin) for q, z, c, k, above, thin in floors],
            'stairs': [dict(rings=rings(q), a=[round(v, 2) for v in a], za=round(za, 2), b=[round(v, 2) for v in b], zb=round(zb, 2), ceiling=c and round(c, 2), above=above) for q, a, za, b, zb, c, above in stairs],
            'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
-           'ground': {k: shapes(v) for k, v in dict(wood=wood, pitch=pitch, water=water, plaza=plaza.difference(hive.buffer(5)), flag=plaza.intersection(hive.buffer(5)), parking=parking, path=path, road=road, yellow=yellow).items()},
+           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water, plaza=plaza.difference(hive.buffer(5)), flag=plaza.intersection(hive.buffer(5)), parking=parking, path=path, road=road, yellow=yellow).items()},
            'bays': bays, 'dashes': dashes, 'strolls': strolls}, open(OUT, 'w'), separators=(',', ':'))
 print(len(buildings), 'buildings', len(pillars), 'pillars', len(trees), 'trees', len(panels), 'panels', os.path.getsize(OUT) // 1024, 'KB')
 if len(sys.argv) > 2:   # optional debug picture

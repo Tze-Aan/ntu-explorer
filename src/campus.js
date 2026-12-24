@@ -59,6 +59,7 @@ export class Campus {
     for (const [x, y, r] of [...data.rounds, ...data.fins]) this.addSolid({ x, y, r, low: 4.3, high: 22 });
     for (const [x, y, z] of data.tables) this.addSolid({ x, y, r: 0.85, low: z, high: z + 1 });
     for (const [x, y, z, a, car] of data.bays) if (car) for (const d of [-1.3, 0, 1.3]) this.addSolid({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, r: 0.95, low: z, high: z + 1.4 });
+    for (const [x, y, low, high] of data.piers) this.addSolid({ x, y, r: 1.05, low, high });
     for (const [x, y] of data.hive.towers) this.addSolid({ x, y, r: 4.4, low: data.hive.z, high: 9 });
     for (const [x, y, s] of data.trees) this.addSolid({ x, y, r: 0.35 * s });
 

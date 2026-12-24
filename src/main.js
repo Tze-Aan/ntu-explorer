@@ -171,7 +171,7 @@ async function main() {
   renderer.setAnimationLoop(frame);
   ui.ready();
   // Handy when testing from the browser console.
-  window.explorer = { player, view, route, campus, renderer, scene, camera, step, frame, go: (id) => go(campus.places.find((p) => p.id === id)), auto: () => { auto = true; ui.setAuto(true); } };
+  window.explorer = { world, player, view, route, campus, renderer, scene, camera, step, frame, go: (id) => go(campus.places.find((p) => p.id === id)), auto: () => { auto = true; ui.setAuto(true); } };
 }
 
 main().catch((e) => {
