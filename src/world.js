@@ -5,8 +5,8 @@ import { insideRings } from './campus.js';
 export const FLOOR = 3.8;       // height of one storey
 
 const COLORS = {
-  grass: '#79ab50', wood: '#5b8f41', pitch: '#5aa368', water: '#4f8f95',
-  plaza: '#c9b49c', flag: '#a5a5a1', yellow: '#e0b53c', parking: '#83878b', path: '#c08a70', road: '#5e6368',
+  grass: '#79ab50', wood: '#46732f', pitch: '#5aa368', water: '#4f8f95',
+  plaza: '#c9b49c', flag: '#a5a5a1', yellow: '#e0b53c', parking: '#83878b', path: '#c08a70', pavement: '#a3a39c', cycle: '#3f8fd6', road: '#5e6368',
 };
 const lambert = (o) => new THREE.MeshLambertMaterial(o);
 const dummy = new THREE.Object3D();
@@ -216,7 +216,7 @@ function ground(scene, campus) {
     m.renderOrder = -20 + order; scene.add(m);
   };
   const brick = brickTexture('#ffffff', '#d9cfc8', 'rgba(90,50,30,.28)');
-  ['wood', 'pitch', 'plaza', 'flag', 'parking', 'road', 'yellow', 'path', 'water'].forEach((name, i) =>
+  ['wood', 'pitch', 'plaza', 'flag', 'parking', 'road', 'yellow', 'pavement', 'path', 'cycle', 'water'].forEach((name, i) =>
     drape(campus.ground[name], COLORS[name], i + 1, name === 'wood' ? speck : ['path', 'plaza', 'flag'].includes(name) ? brick : null, ['path', 'plaza', 'flag'].includes(name) ? 2 : 8));
   drape(campus.dashes.map(([x0, y0, x1, y1]) => {
     const l = Math.hypot(x1 - x0, y1 - y0), nx = (-(y1 - y0) / l) * 0.08, ny = ((x1 - x0) / l) * 0.08;
@@ -398,10 +398,10 @@ function wallTexture(style) {
 
 const TINTS = {
   tct: ['#f4f4f1'], under: ['#d9d8d2'], lkc: ['#b08a72'], plain: ['#eceae3'],
-  slab: ['#f3f4f2', '#eceeed', '#f0f0ec'], hall: ['#f6f3ea', '#f1ece0', '#f4efe6'], redhall: ['#f3ece0'], tower: ['#eef0f0', '#e6e9ea'], limehall: ['#eef1ef'], pinkhall: ['#ecd2bd', '#efd8c6'], reservoir: ['#c9cbc6'], sports: ['#eef0ee'], station: ['#cfd1cd'], gaia: ['#ffffff'], arc: ['#f6e9de'], heritage: ['#ffffff'],
+  slab: ['#f3f4f2', '#eceeed', '#f0f0ec'], hall: ['#f6f3ea', '#f1ece0', '#f4efe6'], redhall: ['#f3ece0'], tower: ['#eef0f0', '#e6e9ea'], limehall: ['#eef1ef'], pinkhall: ['#ecd2bd', '#efd8c6'], reservoir: ['#c9cbc6'], sports: ['#eef0ee'], station: ['#cfd1cd'], fins: ['#efe3c8'], gaia: ['#ffffff'], arc: ['#f6e9de'], heritage: ['#ffffff'],
   glass: ['#e6f0f2'], grass: ['#dfeaea'], drum: ['#f3f4f2'], drumlow: ['#f1f1ee'], shops: ['#f3f1ea'], admin: ['#e4e2da'], auditorium: ['#eef3f4'], pavilion: ['#ffffff'],
 };
-const WALL = { reservoir: 'plain', station: 'plain', tct: 'plain', under: 'plain', lkc: 'lkc', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
+const WALL = { reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', under: 'plain', lkc: 'lkc', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
 const ROOF = { reservoir: '#a9aca6', sports: '#d9dcda', station: '#dfe1de', pinkhall: '#a78f80', slab: '#b9bab6', drum: '#b9bab6', drumlow: '#c4c5c0', shops: '#a9a59b', gaia: '#cfcac0', arc: '#7ba556', glass: '#8d989c', admin: '#c4c2ba', auditorium: '#8b9398', grass: '#7aad4c' };
 
 function buildings(scene, campus, kit) {
@@ -880,6 +880,7 @@ function trees(scene, campus) {
   const bark = lambert({ color: '#76604c' }), color = new THREE.Color();
   const mats = kinds.map((k) => lambert({ side: k.flat ? THREE.DoubleSide : THREE.FrontSide }));
   const trunks = kinds.map((k) => (k.limbs ? limbs(k) : new THREE.CylinderGeometry(k.thick * 0.7, k.thick, k.trunk + 1, 6).translate(0, k.trunk / 2 - 0.5, 0)));
+  const undergrowth = lambert({ color: '#3f7a30' });
   const simple = new THREE.IcosahedronGeometry(1, 0), SHAPE = [[3.4, 3, 6], [6, 2, 8.4], [1.9, 1.2, 7], [2, 8, 11]];      // half width, half height, middle
   const put = (list, geo, mat, group, pose, tint, shade) => {
     const m = new THREE.InstancedMesh(geo, mat, list.length);
@@ -897,6 +898,8 @@ function trees(scene, campus) {
       put(list, k.crown, mats[kind], q.near, null, true, true); put(list, trunks[kind], bark, q.near, null, false, true);
     });
     put(q.list, simple, mats[0], q.far, (kind, s) => { const [w, h, mid] = SHAPE[kind]; dummy.position.y += mid * s; dummy.scale.set(w * s, h * s, w * s); }, true, false);
+    const wild = q.list.filter((t) => t[4]);            // ferns and bushes on the forest floor
+    if (wild.length) put(wild, simple, undergrowth, q.near, (kind, s) => { const n = noise(dummy.position.x + dummy.position.z); dummy.position.x += Math.cos(n * 40) * 2; dummy.position.z += Math.sin(n * 40) * 2; dummy.position.y += 0.2; dummy.scale.set(0.9 + n * 0.6, 0.5 + n * 0.7, 1.1); }, false, false);
     q.near.visible = false; scene.add(q.near, q.far);
   }
   return (x, y) => {

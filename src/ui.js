@@ -106,7 +106,7 @@ export class UI {
       for (const r of rings) { r.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x - campus.west, campus.north - y)); g.closePath(); }
       g.fill('evenodd');
     };
-    for (const [k, col] of [['wood', '#98c47c'], ['pitch', '#8cc794'], ['water', '#86c8e4'], ['plaza', '#efe7d8'], ['parking', '#c6cad0'], ['road', '#ffffff'], ['path', '#f1e6d2']]) {
+    for (const [k, col] of [['wood', '#98c47c'], ['pitch', '#8cc794'], ['water', '#86c8e4'], ['plaza', '#efe7d8'], ['parking', '#c6cad0'], ['road', '#ffffff'], ['path', '#f1e6d2'], ['pavement', '#e9e4da'], ['cycle', '#8fbfe8']]) {
       for (const rings of campus.ground[k]) shape(rings, col);
     }
     for (const f of [...campus.floors, ...campus.stairs]) shape(f.rings, f.a ? '#d8a273' : f.ceiling || f.look === 'deck' ? '#f0c9a0' : '#f3dcc0');

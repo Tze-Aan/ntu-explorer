@@ -122,7 +122,7 @@ cut = unary_union([t[0] for t in stairs])
 floors = [(q, *f[1:]) for f in floors for q in big(f[0].difference(cut))]
 
 # ---- Buildings -------------------------------------------------------------
-STYLE = {'The Arc - Learning Hub North': 'arc', 'Nanyang Auditorium': 'auditorium', 'NTU Administration Building': 'admin',
+STYLE = {'BLK 4 (Canteen & Library)': 'fins', 'The Arc - Learning Hub North': 'arc', 'Nanyang Auditorium': 'auditorium', 'NTU Administration Building': 'admin',
          'Nanyang Business School at Wee Cho Yaw Plaza': 'gaia', 'School of Art, Design and Media': 'grass',
          'Chinese Heritage Centre': 'heritage', 'New Innovation Centre': 'glass', 'Lee Kong Chian School of Medicine (Yunan Campus)': 'glass'}
 # Roof heights read from the satellite surface model and photos, for the joined-up spine blocks.
@@ -251,6 +251,14 @@ for s, p, name in load('segment'):
     elif c in ('service', 'unknown', 'track'): roads.append(s.buffer(2.6))
 built = unary_union([solid, opened])
 road = unary_union(roads).intersection(area).difference(built)
+# The blue cycling path runs along the outer, forest side of Nanyang Crescent and Nanyang Drive (Street View, July 2024).
+def road_named(*names): return unary_union([s for s, p, n in load('segment') if p['subtype'] == 'road' and n in names]).intersection(area)
+loop = shapely.line_merge(road_named('Nanyang Crescent', 'Nanyang Drive').intersection(g.box(-330, 95, 545, 1200)))
+hub = g.Point(80, 560)                       # inside the loop, to tell its outer side from its inner side
+sides = [s.parallel_offset(10.5, k) for s in (loop.geoms if loop.geom_type == 'MultiLineString' else [loop]) if s.length > 40 for k in ('left', 'right')
+         if s.parallel_offset(10.5, k).interpolate(.5, normalized=True).distance(hub) > s.interpolate(.5, normalized=True).distance(hub)]
+cycle = unary_union(sides).buffer(1.2, cap_style='flat').difference(built.buffer(1)).difference(road)
+paths = [q.difference(cycle.buffer(.2)) for q in paths]
 path = unary_union(paths).intersection(area).difference(built).difference(road)
 use = load('land_use'); lands = load('land'); inf = load('infrastructure')
 pick = lambda layer, *cl: unary_union([s for s, p, _ in layer if p['class'] in cl and polys(s)] or [g.Polygon()]).intersection(area)
@@ -339,7 +347,7 @@ for q, z, x0, step in [(carpark_n.difference(unary_union(voids)), 0, None, None)
             bays.append([round(x, 1), round(y, 1), z, round(a, 2), int(random.random() < .55)])
 
 # ---- Trees -------------------------------------------------------------------
-free = area.difference(unary_union([built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), water.buffer(2), pitch, parking, plaza]))
+free = area.difference(unary_union([built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), cycle.buffer(1.5), water.buffer(2), pitch, parking, plaza]))
 fp, wp = prep(free), prep(wood.buffer(1)) if not wood.is_empty else None
 trees, cells, FOREST = [], {}, 7.6
 # Tall conifers on the lawn by the Administration Building
@@ -360,7 +368,7 @@ for i in range(int((E - W) / FOREST)):
     for j in range(int((N - S) / FOREST)):
         x, y = W + (i + random.uniform(.12, .88)) * FOREST, S + (j + random.uniform(.12, .88)) * FOREST; pt = g.Point(x, y)
         if wp.contains(pt) and fp.contains(pt):
-            t = [round(x, 1), round(y, 1), round(random.uniform(1.15, 1.75), 2), random.choice([0, 0, 0, 0, 1])]
+            t = [round(x, 1), round(y, 1), round(random.uniform(1.15, 1.75), 2), random.choice([0, 0, 0, 0, 1]), 1]      # the last 1 marks a forest tree
             trees.append(t); cells.setdefault((int(x // 9), int(y // 9)), []).append(t)
 for _ in range(int(26000 * area.area / 864500)):
     x, y = random.uniform(W, E), random.uniform(S, N); pt = g.Point(x, y)
@@ -391,7 +399,7 @@ def paint(im, s, v):
             im.paste(v, mask=m)
         else: dr.polygon(f(p.exterior), fill=v)
 im = Image.new('L', (nx * K, ny * K), 4)
-for s, v in ((road, 5), (parking, 5), (plaza, 2), (path, 2), (opened, 1), (hive, 1),
+for s, v in ((road, 5), (parking, 5), (plaza, 2), (path, 2), (cycle, 2), (opened, 1), (hive, 1),
              (unary_union([s for s, p, _ in inf if p['class'] == 'crossing'] or [g.Point(0, 0)]).buffer(4).intersection(road), 2)): paint(im, s, v)
 grid = np.array(im)[K // 2::K, K // 2::K].copy()
 # Two layers: the top surface everywhere, and the floor below it where one floor lies under another.
@@ -565,9 +573,11 @@ for s, p, _ in load('segment'):
 def shapes(s, tol=.25):
     return [[[[round(a, 1), round(b, 1)] for a, b in r.coords[:-1]] for r in [p.exterior, *p.interiors]]
             for p in polys(s.simplify(tol)) if p.area > (.3 if tol < .1 else 2)]
-edge = road.buffer(-.35); yellow = unary_union([edge.difference(edge.buffer(-.14)), edge.buffer(-.34).difference(edge.buffer(-.48))])
+edge = road.buffer(-.35); quiet = road_named('Nanyang Crescent', 'Nanyang Drive', 'Nanyang Avenue', 'Lien Ying Chow Drive').buffer(6)     # no yellow lines here
+yellow = unary_union([edge.difference(edge.buffer(-.14)), edge.buffer(-.34).difference(edge.buffer(-.48))]).difference(quiet)
 # Thin rings round whole blocks are hard to fill, so the lines are cut into 60 m pieces.
 yellow = unary_union([g.Polygon()]) if yellow.is_empty else g.MultiPolygon([q for x in range(W, E, 60) for y in range(S, N, 60) for q in polys(yellow.intersection(g.box(x, y, x + 60, y + 60)))])
+BRICK = g.box(-300, -440, 420, 430)      # red brick paths on the main campus, grey ones round the halls
 dashes = []
 for s in centre:
     s = s.intersection(area)
@@ -576,7 +586,7 @@ for s in centre:
             p, q = l.interpolate(t), l.interpolate(t + 3)
             if not built.contains(p): dashes.append([round(v, 1) for v in (p.x, p.y, q.x, q.y)])
 # Piers stand clear of roads, paths and buildings where they can.
-piers, keep_off = [], prep(unary_union([road.buffer(1.4), path.buffer(1), unary_union([f[0] for f in found if f[3] != 'station']).buffer(2)]))
+piers, keep_off = [], prep(unary_union([road.buffer(1.4), path.buffer(1), cycle.buffer(1.2), unary_union([f[0] for f in found if f[3] != 'station']).buffer(2)]))
 for t, line in zip(tracks, rail):
     for d in np.arange(12, t.length, 36):
         for shift in (0, 5, -5, 10, -10, 15, -15):
@@ -589,7 +599,7 @@ json.dump({'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, '
            'terrain': land.export(), 'floors': [dict(rings=rings(q), z=round(z, 2), ceiling=c and round(c, 2), look=k, above=above, thin=thin) for q, z, c, k, above, thin in floors],
            'stairs': [dict(rings=rings(q), a=[round(v, 2) for v in a], za=round(za, 2), b=[round(v, 2) for v in b], zb=round(zb, 2), ceiling=c and round(c, 2), above=above) for q, a, za, b, zb, c, above in stairs],
            'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
-           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water, plaza=plaza.difference(hive.buffer(5)), flag=plaza.intersection(hive.buffer(5)), parking=parking, path=path, road=road, yellow=yellow).items()},
+           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water, plaza=plaza.difference(hive.buffer(5)), flag=plaza.intersection(hive.buffer(5)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, road=road, yellow=yellow).items()},
            'bays': bays, 'dashes': dashes, 'strolls': strolls}, open(OUT, 'w'), separators=(',', ':'))
 print(len(buildings), 'buildings', len(pillars), 'pillars', len(trees), 'trees', len(panels), 'panels', os.path.getsize(OUT) // 1024, 'KB')
 if len(sys.argv) > 2:   # optional debug picture
