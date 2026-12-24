@@ -66,13 +66,18 @@ export class Swing {
     const p = this.player;
     if (!this.aloft) {
       this.lastStep = { x: p.x, y: p.y, floor: p.floor };
-      this.aloft = true; p.z += p.height; p.height = p.rise = 0;
+      this.aloft = true; this.shut = false; p.z += p.height; p.height = p.rise = 0;
       this.v.x = Math.sin(p.heading) * p.effort * RUN_SPEED; this.v.y = Math.cos(p.heading) * p.effort * RUN_SPEED;
     }
     this.v.z = up; this.to('air');
   }
   to(mode) { this.mode = mode; this.time = 0; }
-  land() { const p = this.player; p.floor = this.campus.height(p.x, p.y, p.z); this.aloft = false; this.exit = null; this.to('ground'); this.v.x = this.v.y = this.v.z = 0; this.hold = null; }
+  land() {
+    const p = this.player, way = this.campus.nearestWalkable(p.x, p.y, p.z);
+    p.floor = this.campus.height(p.x, p.y, p.z);
+    this.shut = Math.hypot(way.x - p.x, way.y - p.y) > 4;                    // in a courtyard with no way out on foot
+    this.aloft = false; this.exit = null; this.to('ground'); this.v.x = this.v.y = this.v.z = 0; this.hold = null;
+  }
 
   // want: { swing, zip, jump, run, push (0 to 1), angle (which way to go), look (which way the view faces) }
   // Returns true on the frame the player is back on the ground.
@@ -223,6 +228,8 @@ export class Swing {
     let hit = false, spot = null;
     for (const [dx, dy] of [[v.x * dt, v.y * dt], [v.x * dt, 0], [0, v.y * dt], [0, 0]]) {
       let x = Math.max(c.west + 3, Math.min(c.east - 3, p.x + dx)), y = Math.max(c.south + 3, Math.min(c.north - 3, p.y + dy));
+      const [wx, wy] = c.collide(x, y, p.z, 0.42, true);                       // keep an arm's length from the walls
+      if (Math.hypot(wx - x, wy - y) > 0.02) { x = wx; y = wy; hit = true; }
       spot = s.under(x, y, p.z);
       if (spot && spot.roof < Infinity) { [x, y] = c.collide(x, y, p.z, 0.42); spot = s.under(x, y, p.z); }     // under a roof there are walls and pillars
       if (spot) { p.x = x; p.y = y; break; }
@@ -230,7 +237,7 @@ export class Swing {
     }
     if (!spot) { p.z += 14 * dt; v.z = 0; return true; }                      // caught under an overhang: climb out over it
     const slow = Math.hypot(p.x - x0, p.y - y0) < Math.hypot(v.x, v.y) * dt * 0.2;
-    this.caught = slow && spot.roof < Infinity && want.swing ? (this.caught ?? 0) + dt : 0;
+    this.caught = slow && spot.roof < Infinity && (want.swing || want.push > 0.3) ? (this.caught ?? 0) + dt : 0;
     if (this.caught > 0.5) { p.z = spot.roof + 1; return true; }
     if (hit && this.mode !== 'roof' && (want.swing || want.push > 0.3 || this.mode === 'zip')) v.z = Math.max(v.z, 11);   // run up the wall
     p.z += v.z * dt;

@@ -75,6 +75,7 @@ async function main() {
     let [mx, my] = controls.move, angle = view.yaw, speed = controls.run ? RUN_SPEED : WALK_SPEED;
     const steering = Math.hypot(mx, my) > 0.15;
     if (steering && auto) { auto = false; ui.setAuto(false); }
+    if (auto && route.place && swing.shut && !swing.aloft) swing.takeOff(13);      // climb out of a closed courtyard
     if (auto && route.place && (swing.aloft || route.points.length > 1)) {
       const down = swing.aloft && (swing.wayDown(route.place) ?? route.place);        // first get down from a roof
       // Look a little way ahead to walk smoothly. If a corner gets in the way, follow the line itself for a moment.
