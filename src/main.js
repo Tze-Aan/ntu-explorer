@@ -27,6 +27,7 @@ async function main() {
   const player = { x: from.x, y: from.y, z: from.z, floor: from.z, height: 0, rise: 0, heading: 1.6, stride: 0, effort: 0 };
   const view = { yaw: 1.6, pitch: 0.2, far: 5.2, dist: 5.2 };
   let playing = false, auto = false, walked = 0, seconds = 0;
+  let nearest = Infinity, caught = 0, careful = 0;            // auto-walk: is the player still getting closer?
 
   // Remember where you were, so refreshing the page does not send you back to the start.
   const save = () => {
@@ -70,7 +71,11 @@ async function main() {
     const steering = Math.hypot(mx, my) > 0.15;
     if (steering && auto) { auto = false; ui.setAuto(false); }
     if (auto && route.points.length > 1) {
-      const [x, y] = route.ahead(1.6);
+      // Look a little way ahead to walk smoothly. If a corner gets in the way, follow the line itself for a moment.
+      if (route.left < nearest - 0.1 || route.left > nearest + 5) { nearest = route.left; caught = 0; } else caught += dt;
+      if (caught > 0.5) { careful = 1.2; caught = 0; }
+      careful -= dt;
+      const [x, y] = route.ahead(careful > 0 ? 0.25 : 1.6);
       angle = Math.atan2(x - player.x, y - player.y); mx = 0; my = 1; speed = controls.run ? RUN_SPEED : WALK_SPEED * 1.2;
     } else angle += Math.atan2(mx, my);
     const push = Math.min(1, Math.hypot(mx, my)), moving = push > 0.15;

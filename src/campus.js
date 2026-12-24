@@ -259,7 +259,17 @@ export class Campus {
     const cells = [];
     for (let k = goal; k !== -1; k = prev[k]) cells.push(k);
     cells.reverse();
-    return this.straighten(cells, best).map((k) => [...this.point(k), this.level(k)]);
+    // Heights come from walking the route, because the middle of a square can lie just under the edge of the floor above.
+    const out = this.straighten(cells, best).map((k) => this.point(k));
+    let h = this.level(start);
+    out.forEach((p, i) => {
+      if (i) {
+        const [ax, ay] = out[i - 1], n = Math.ceil(Math.hypot(p[0] - ax, p[1] - ay) / 0.4);
+        for (let k = 1; k <= n; k++) h = this.height(ax + ((p[0] - ax) * k) / n, ay + ((p[1] - ay) * k) / n, h);
+      }
+      p[2] = h;
+    });
+    return out;
   }
 
   // Replaces zig-zags with straight lines wherever that is no worse to walk.
