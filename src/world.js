@@ -74,7 +74,7 @@ class Kit {
     for (const { geo, color, extra, list } of this.groups.values()) {
       const m = new THREE.InstancedMesh(geo, lambert({ color, ...extra }), list.length);
       list.forEach((x, i) => m.setMatrixAt(i, x));
-      m.castShadow = !extra.transparent; m.receiveShadow = true; m.computeBoundingSphere(); this.scene.add(m);
+      m.castShadow = !extra.transparent; m.receiveShadow = true; m.computeBoundingSphere(); m.userData.tree = geo === LEAF; this.scene.add(m);
     }
   }
 }
@@ -889,7 +889,7 @@ function trees(scene, campus) {
       dummy.position.set(x, campus.land(x, y), -y); dummy.scale.setScalar(s); dummy.rotation.set(0, x * 3.1 + y, 0); pose?.(kind, s); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix);
       if (tint) m.setColorAt(i, color.set(greens[Math.abs(Math.round(x + y)) % greens.length]));
     });
-    m.castShadow = m.receiveShadow = shade; m.computeBoundingSphere(); group.add(m);
+    m.castShadow = m.receiveShadow = shade; m.computeBoundingSphere(); m.userData.tree = true; group.add(m);
   };
   for (const q of squares.values()) {
     kinds.forEach((k, kind) => {

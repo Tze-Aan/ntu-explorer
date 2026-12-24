@@ -51,6 +51,11 @@ export class Campus {
     }
 
     this.hash = new Map();
+    // A few low blocks sit in a hillside. Lift their roofs clear of the slope, so nobody can walk down into them.
+    for (const b of data.buildings) {
+      const slope = Math.max(...b.rings[0].map(([x, y]) => this.land(x, y)));
+      if (!b.over && ['hall', 'slab'].includes(b.style) && b.top < slope + 0.5) b.top = slope + 3;
+    }
     for (const b of data.buildings) if (!b.over) for (const r of b.rings) this.addWalls(r, b.low, b.top);   // `over` parts bridge a road
     for (const r of data.walls) this.addWalls(r, 4.3, 8.2);
     for (const r of data.planters) this.addWalls(r, 0, 1);
@@ -160,9 +165,10 @@ export class Campus {
   }
 
   // Pushes a circle out of anything solid and returns where it ends up.
-  collide(x, y, z, radius) {
+  collide(x, y, z, radius, wallsOnly = false) {
     for (let pass = 0; pass < 2; pass++) {
       for (const s of this.solidsNear(x, y, radius)) {
+        if (wallsOnly && s.r !== undefined) continue;
         if (s.low > z + 1.6 || s.high < z + 0.5) continue;          // above or below you
         let cx = s.x, cy = s.y, min = radius + (s.r ?? 0);
         if (s.r === undefined) {

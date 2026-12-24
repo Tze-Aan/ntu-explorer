@@ -14,16 +14,29 @@ npx serve
 
 Then open the address it prints. On Vercel, import this repository, choose the "Other" preset and leave the build settings empty.
 
+## Controls
+
+| Do this | Keyboard | Phone |
+|---|---|---|
+| Walk, run, jump | WASD, Shift, Space | Left thumb, Run |
+| Swing | Hold F | Hold Swing |
+| Zip to a roof ahead, or dash | Q | Zip |
+| Map | M | Tap the minimap |
+
+Your character is Orbie, named after the golden orb-weaver spiders of Singapore's forests. The golden silk holds on to roofs and trees. In open ground it becomes a sail and Orbie glides. Guided routes wait while you are in the air and carry on from where you land, and new places are only found on foot.
+
 ## What to edit
 
 | To change | Edit |
 |---|---|
-| The game's name, speeds, first route | `src/config.js` (and `<title>` in `index.html`) |
+| The names of the game and character, speeds, first route | `src/config.js` (and `<title>` in `index.html`) |
 | Places, their descriptions and positions | `data/places.json` |
 | Shop signs | `data/shops.json` |
 | Levels, stairs, floors and pillars | `tools/build_map.py`, then rebuild the map (below) |
 | Colours and shapes of buildings and trees | `src/world.js` |
 | Characters | `src/people.js` |
+| Swinging, zipping and gliding | `src/swing.js` |
+| How high roofs are, measured from the 3D scene at the start | `src/skyline.js` (nothing to edit when the map changes) |
 
 Positions are in metres: `x` is east and `y` is north of a point near the middle of the North Spine. `z` is height above Level 1; one level is 4.3 m.
 
