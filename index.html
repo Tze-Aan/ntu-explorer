@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NTU Explorer</title>
+<meta name="claude:search" content="A 3D browser game for exploring the NTU campus on foot. Pick a place such as The Hive or a lecture theatre and follow arrows on the ground to walk there. Low-poly, sunny look with a minimap and place cards. Also known as a campus guide game or open-world campus simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="3D view of the campus"></canvas>
+
+<section id="title">
+  <h1 data-title>NTU Explorer</h1>
+  <p>Learn your way around campus before your first class.</p>
+  <div class="row">
+    <button id="start" class="primary" disabled>Loading campus…</button>
+    <button id="roam" class="quiet" hidden>Just look around</button>
+  </div>
+  <small>Buildings and paths © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, via <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a>. A student project, not an official NTU product.</small>
+</section>
+
+<div id="hud" hidden>
+  <section id="trip" aria-live="polite">
+    <div id="trip-text"><b id="trip-name"></b><span id="trip-left"></span></div>
+    <div class="row">
+      <button id="places-open" class="primary">Where to?</button>
+      <button id="auto" aria-pressed="false">Walk for me</button>
+      <button id="stop">End route</button>
+    </div>
+  </section>
+  <canvas id="mini" width="340" height="340" role="button" tabindex="0" aria-label="Minimap. Opens the campus map"></canvas>
+  <div id="pin" hidden><span></span></div>
+  <p id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>M</kbd> map · drag to look</p>
+  <div id="stick" hidden><i></i></div>
+  <button id="run" hidden aria-pressed="false">Run</button>
+  <article id="card" hidden>
+    <small id="card-kind"></small>
+    <h2 id="card-name"></h2>
+    <p id="card-info"></p>
+    <p id="card-stats"></p>
+    <div class="row"><button id="card-next" class="primary">Pick next place</button><button id="card-close">Keep exploring</button></div>
+  </article>
+</div>
+
+<dialog id="places">
+  <header><h2>Where to?</h2><span id="found"></span><button id="places-close" aria-label="Close">Close</button></header>
+  <div class="cols">
+    <div class="list">
+      <input id="search" type="search" placeholder="Search places" aria-label="Search places" autocomplete="off">
+      <ul id="list"></ul>
+    </div>
+    <canvas id="map" aria-label="Campus map. Click a place to go there"></canvas>
+  </div>
+</dialog>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

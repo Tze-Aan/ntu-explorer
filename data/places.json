@@ -1,0 +1,17 @@
+[
+  {"id": "the-hive", "name": "The Hive", "kind": "Learn", "x": 168, "y": -251, "info": "Twelve towers of round tutorial rooms, built so that no room has a front or a back. They all open onto the shared atrium you are standing in."},
+  {"id": "north-spine-plaza", "name": "North Spine Plaza", "kind": "Eat", "x": -118, "y": 185, "info": "The main food and shops stop on this side of campus. Open map listings here include McDonald's, Subway, Starbucks and Pizza Hut."},
+  {"id": "lee-wee-nam-library", "name": "Lee Wee Nam Library", "kind": "Study", "x": -38, "y": 225, "info": "Six floors of study tables, computers and project rooms. Hygge on Level 5 has bean bags and soft music if you need a short nap."},
+  {"id": "the-arc", "name": "The Arc", "kind": "Study", "x": 25, "y": 205, "info": "Also called Learning Hub North. Six storeys with 56 smart classrooms, plus project discussion rooms you can book."},
+  {"id": "lt19a", "name": "LT19A", "kind": "Learn", "x": -68, "y": 74, "info": "A lecture theatre on the west side of the North Spine. Walk down the covered spine and look for it on the right, coming from the plaza."},
+  {"id": "lt2a", "name": "LT2A", "kind": "Learn", "x": 0, "y": 124, "info": "A lecture theatre on the east side of the North Spine, beside Academic Block North."},
+  {"id": "tan-chin-tuan-lt", "name": "Tan Chin Tuan Lecture Theatre", "kind": "Learn", "x": 14, "y": -30, "info": "A large lecture theatre at the south end of the North Spine. The sculpture The Wind and Wings stands in the open field facing it."},
+  {"id": "nanyang-auditorium", "name": "Nanyang Auditorium", "kind": "Visit", "x": -72, "y": -118, "info": "The campus concert and ceremony hall. Vibrance, a sculpture by Anthony Poon, stands outside on Level 1."},
+  {"id": "koufu-south-spine", "name": "South Spine food court", "kind": "Eat", "x": 130, "y": -318, "info": "The closest big food stop to The Hive. Open map listings here include Koufu and Chicha San Chen."},
+  {"id": "gaia", "name": "Gaia", "kind": "Visit", "x": 196, "y": -345, "info": "The business school's timber building, which NTU calls the largest wooden building in Asia. There are desks and benches in the open areas."},
+  {"id": "student-services-centre", "name": "Student Services Centre", "kind": "Help", "x": 215, "y": -40, "info": "The place to go for student admin matters. The health service is in the smaller building next door."},
+  {"id": "chinese-heritage-centre", "name": "Chinese Heritage Centre", "kind": "Visit", "x": 330, "y": -205, "info": "A national monument that was once the administration building of Nanyang University. It looks over Yunnan Garden."},
+  {"id": "nanyang-lake", "name": "Nanyang Lake", "kind": "Visit", "x": 370, "y": -110, "info": "A quiet place to walk between classes, next to Yunnan Garden."},
+  {"id": "canteen-2", "name": "Hall 2 and Canteen 2", "kind": "Eat", "x": 480, "y": 290, "info": "A hall canteen on the east side of campus. It is a long walk from the North Spine, so allow extra time before class."},
+  {"id": "adm", "name": "School of Art, Design and Media", "kind": "Visit", "x": 290, "y": 385, "info": "Known for its curved grass roof. The ADM Library inside has DVDs, old video cassettes and a fiction collection."}
+]

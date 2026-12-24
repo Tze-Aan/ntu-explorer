@@ -1,0 +1,4 @@
+map-data/
+node_modules/
+.vercel
+__pycache__/

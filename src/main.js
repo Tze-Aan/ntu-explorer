@@ -1,0 +1,175 @@
+// Starts the game and runs it: the player, the camera and the guided route.
+import * as THREE from '../vendor/three.module.min.js';
+import { START, FIRST_ROUTE, WALK_SPEED, RUN_SPEED } from './config.js';
+import { loadCampus } from './campus.js';
+import { buildWorld, CEILING } from './world.js';
+import { People, Strollers, PLAYER_OUTFIT, outfit, turn } from './people.js';
+import { Route } from './route.js';
+import { Controls } from './controls.js';
+import { UI, metres, realWalk } from './ui.js';
+
+const canvas = document.getElementById('view');
+
+async function main() {
+  const [campus] = await Promise.all([loadCampus(), document.fonts.load('700 62px Overpass').catch(() => {})]);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.shadowMap.enabled = true;
+  let sharpness = Math.min(devicePixelRatio, 2);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.2, 3000);
+  const world = buildWorld(scene, campus);
+  const people = new People(scene, [PLAYER_OUTFIT, ...campus.strolls.map((_, i) => outfit(i))]);
+  const strollers = new Strollers(campus.strolls, people, 1);
+  const route = new Route(scene, campus);
+
+  const home = campus.places.find((p) => p.id === START);
+  const from = campus.nearestWalkable(home.x + 3, home.y - 10);
+  const player = { x: from.x, y: from.y, height: 0, rise: 0, heading: 2.4, stride: 0, effort: 0 };
+  const view = { yaw: 2.4, pitch: 0.2, far: 5.2, dist: 5.2 };
+  let playing = false, auto = false, walked = 0, seconds = 0;
+
+  // Remember where you were, so refreshing the page does not send you back to the start.
+  const save = () => {
+    try { sessionStorage.setItem('explorer-trip', JSON.stringify({ x: player.x, y: player.y, yaw: view.yaw, to: route.place?.id })); } catch { /* private mode */ }
+  };
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('explorer-trip')); } catch { /* private mode */ }
+
+  const go = (place) => {
+    auto = false; walked = seconds = 0; ui.setAuto(false);
+    if (Math.hypot(place.x - player.x, place.y - player.y) < 6) { route.clear(); ui.card(place, 'You are already here.'); return; }
+    route.go(player, place);
+    document.getElementById('card').hidden = true;
+  };
+  const stop = () => { route.clear(); auto = false; ui.setAuto(false); };
+  const ui = new UI(campus, {
+    start(guided) { playing = true; ui.playing(); if (guided) go(campus.places.find((p) => p.id === FIRST_ROUTE)); canvas.focus(); },
+    go, stop, auto() { auto = !auto; ui.setAuto(auto); },
+    player: () => player, route: () => route,
+  });
+  const controls = new Controls(canvas, () => playing && ui.openPlaces());
+
+  if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+    Object.assign(player, { ...campus.nearestWalkable(saved.x, saved.y), heading: saved.yaw }); view.yaw = saved.yaw;
+    playing = true; ui.playing();
+    const to = campus.places.find((p) => p.id === saved.to);
+    if (to) go(to);
+  }
+  setInterval(() => playing && save(), 2000);
+
+  const resize = () => {
+    renderer.setPixelRatio(sharpness); renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight; camera.fov = innerWidth < innerHeight ? 72 : 60; camera.updateProjectionMatrix();
+  };
+  addEventListener('resize', resize); resize();
+
+  function movePlayer(dt) {
+    let [mx, my] = controls.move, angle = view.yaw, speed = controls.run ? RUN_SPEED : WALK_SPEED;
+    const steering = Math.hypot(mx, my) > 0.15;
+    if (steering && auto) { auto = false; ui.setAuto(false); }
+    if (auto && route.points.length > 1) {
+      const [x, y] = route.ahead(1.6);
+      angle = Math.atan2(x - player.x, y - player.y); mx = 0; my = 1; speed = controls.run ? RUN_SPEED : WALK_SPEED * 1.2;
+    } else angle += Math.atan2(mx, my);
+    const push = Math.min(1, Math.hypot(mx, my)), moving = push > 0.15;
+    if (moving) player.heading = turn(player.heading, angle, dt * 12);
+    player.effort += ((moving ? Math.min(1, (speed * push) / 8) : 0) - player.effort) * Math.min(1, dt * 10);
+    const ox = player.x, oy = player.y;
+    if (moving) {
+      const steps = Math.ceil((speed * dt) / 0.25);     // small steps, so running never skips through a wall
+      for (let i = 0; i < steps; i++) {
+        const d = (speed * push * dt) / steps;
+        [player.x, player.y] = campus.collide(player.x + Math.sin(angle) * d, player.y + Math.cos(angle) * d, 0.42);
+      }
+    }
+    const went = Math.hypot(player.x - ox, player.y - oy);
+    walked += went; if (route.place) seconds += dt;
+    player.stride += went * 1.75;
+    if (controls.jump && player.height === 0) player.rise = 5.2;
+    player.height = Math.max(0, player.height + player.rise * dt); player.rise = player.height > 0 ? player.rise - 15 * dt : 0;
+    return moving && !steering ? 'auto' : moving;
+  }
+
+  let camY = 3;
+  function moveCamera(dt, moving) {
+    const [dx, dy, dz] = controls.takeLook();
+    view.yaw += dx * 0.0052; view.pitch = Math.max(-0.12, Math.min(1.15, view.pitch + dy * 0.004));
+    view.far = Math.max(2.6, Math.min(16, view.far * 1.12 ** dz));
+    // Swing gently behind the player, unless they are looking around themselves.
+    if (moving && performance.now() - controls.lookedAt > 1200) {
+      const off = Math.cos(player.heading - view.yaw);
+      if (off > -0.6) view.yaw = turn(view.yaw, player.heading, dt * (moving === 'auto' ? 2.2 : 1.1) * Math.min(1, Math.abs(Math.sin(player.heading - view.yaw)) + 0.05));
+    }
+    const bx = -Math.sin(view.yaw), by = -Math.cos(view.yaw), flat = view.far * Math.cos(view.pitch);
+    const clear = Math.min(flat, Math.max(0.7, campus.clearDistance(player.x, player.y, bx, by, flat + 0.4) - 0.4));
+    view.dist += (clear - view.dist) * (clear < view.dist ? 1 : Math.min(1, dt * 4));
+    const x = player.x + bx * view.dist, y = player.y + by * view.dist;
+    let h = 1.55 + (view.dist / Math.max(0.2, Math.cos(view.pitch))) * Math.sin(view.pitch) + player.height * 0.5;
+    if (campus.underCover(x, y) || campus.underCover(player.x, player.y)) h = Math.min(h, CEILING - 0.5);
+    camY += (Math.max(0.4, h) - camY) * Math.min(1, dt * 12);
+    camera.position.set(x, camY, -y);
+    camera.lookAt(player.x + Math.sin(view.yaw) * 1.5, 1.5 + player.height * 0.6, -(player.y + Math.cos(view.yaw) * 1.5));
+  }
+
+  const v = new THREE.Vector3();
+  function showPin() {
+    const p = route.place;
+    if (!p) return ui.pin(false);
+    v.set(p.x, 5.5, -p.y).applyMatrix4(camera.matrixWorldInverse);
+    const behind = v.z > 0;
+    v.applyMatrix4(camera.projectionMatrix);
+    let x = (v.x * 0.5 + 0.5) * innerWidth, y = (0.5 - v.y * 0.5) * innerHeight;
+    if (behind) { x = innerWidth - x; y = innerHeight * 0.6; if (x > 0 && x < innerWidth) x = x < innerWidth / 2 ? 0 : innerWidth; }
+    const phone = innerWidth < 700;
+    x = Math.max(90, Math.min(innerWidth - 90, x)); y = Math.max(phone ? 180 : 235, Math.min(innerHeight - 90, y));
+    ui.pin(true, x, y, `${p.name} · ${metres(route.left)}`);
+  }
+
+  function discover() {
+    for (const p of campus.places) {
+      if (p !== route.place && p !== home && !ui.found.has(p.id) && Math.hypot(p.x - player.x, p.y - player.y) < 9) ui.card(p);
+    }
+  }
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = performance.now(), slow = 0, frames = 0;
+  function step(dt) {
+    strollers.update(dt);
+    if (!playing) {
+      const t = still ? 0 : performance.now() / 1000 * 0.05;       // slow flight around the spines behind the title
+      camera.position.set(30 + Math.sin(t + 2.6) * 330, 135, 60 + Math.cos(t + 2.6) * 330);
+      camera.lookAt(40, 0, 60); world.follow(40, -60);
+      people.pose(0, player.x, player.y, 0, player.heading, 0, 0); people.commit();
+      return;
+    }
+    const moving = ui.busy ? false : movePlayer(dt);
+    moveCamera(dt, moving);
+    if (route.update(player, dt)) {
+      const p = route.place; stop();
+      const game = seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
+      ui.card(p, walked > 30 ? `You walked ${metres(walked)} in ${game}. That is ${realWalk(walked)}.` : 'That was close by.');
+    }
+    people.pose(0, player.x, player.y, player.height, player.heading, player.stride, player.effort); people.commit();
+    camera.updateMatrixWorld();
+    world.follow(player.x, player.y); discover(); showPin();
+    ui.trip(route.place, route.left); ui.mini(player, view.yaw, route);
+  }
+  function frame(now) {
+    const real = (now - last) / 1000; last = now;
+    step(Math.min(0.05, Math.max(0, real)));
+    renderer.render(scene, camera);
+    // On a slow device, draw fewer pixels rather than stutter.
+    if (real < 0.5) { slow += real; frames++; }
+    if (frames === 60) { if (slow / 60 > 1 / 32 && sharpness > 0.6) { sharpness = Math.max(0.6, sharpness * 0.8); resize(); } slow = frames = 0; }
+  }
+  renderer.setAnimationLoop(frame);
+  ui.ready();
+  // Handy when testing from the browser console.
+  window.explorer = { player, view, route, campus, renderer, scene, camera, step, frame, go: (id) => go(campus.places.find((p) => p.id === id)), auto: () => { auto = true; ui.setAuto(true); } };
+}
+
+main().catch((e) => {
+  console.error(e);
+  const b = document.getElementById('start');
+  b.textContent = /webgl/i.test(e.message) ? 'This browser cannot show 3D' : 'Could not load. Refresh to try again';
+});
