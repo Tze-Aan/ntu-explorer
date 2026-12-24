@@ -462,6 +462,14 @@ for q, a, za, b, zb, *_ in stairs:                # you get on and off a stair a
         for p0, p1 in zip(r.exterior.coords, r.exterior.coords[1:]):
             e = np.subtract(p1, p0); l = math.hypot(*e)
             if l > .3 and abs(e @ d) / l > .8: block_out(g.LineString([p0, p1]), min(za, zb), max(za, zb) + 1, .75)
+# Tree trunks: routes over grass go round them.
+T = np.array([[t[0], t[1], .35 * t[2] + .55] for t in trees]); ci, cj = ((T[:, 0] - W) // CELL).astype(int), ((T[:, 1] - S) // CELL).astype(int)
+for di in (-1, 0, 1):
+    for dj in (-1, 0, 1):
+        i, j = ci + di, cj + dj; n = np.zeros(len(T), int)
+        for a in (.25, .75, 1.25, 1.75):
+            for b in (.25, .75, 1.25, 1.75): n += np.hypot(W + i * CELL + a - T[:, 0], S + j * CELL + b - T[:, 1]) < T[:, 2]
+        m = (n >= 3) & (i >= 0) & (i < nx) & (j >= 0) & (j < ny); i, j = i[m], j[m]; m = grid[j, i] == 4; grid[j[m], i[m]] = 0
 block_out(hive_block, B5, 20); block_out(water, -99, 99, 0)
 # Never let a route step off a ledge: close the upper square wherever two open neighbours differ too much.
 for gr, h in ((grid, top_h), (g2, low_h)):

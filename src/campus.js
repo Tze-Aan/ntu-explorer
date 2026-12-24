@@ -123,7 +123,7 @@ export class Campus {
     const h = this.height(x, y, z), ok = (p) => {
       if (Math.abs(this.height(p[0], p[1], h) - h) >= STEP) return false;
       const q = this.collide(p[0], p[1], h, radius);        // still touching something: a corner too tight to enter
-      return Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.1;
+      return Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.1 && !this.crosses(x, y, p[0], p[1], h);
     };
     for (const d of [[dx, dy], [dx, 0], [0, dy]]) {
       const p = this.collide(x + d[0], y + d[1], h, radius);
@@ -178,6 +178,17 @@ export class Campus {
       Math.max(this.west + 2, Math.min(this.east - 2, x)),
       Math.max(this.south + 2, Math.min(this.north - 2, y)),
     ];
+  }
+
+  // Would this small step go through a wall? Two walls that meet can otherwise push you through each other.
+  crosses(x, y, tx, ty, z) {
+    const dx = tx - x, dy = ty - y, side = (ax, ay, bx, by, px, py) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+    if (!dx && !dy) return false;
+    for (const s of this.solidsNear(x, y, 0.5)) {
+      if (s.r !== undefined || s.low > z + 1.6 || s.high < z + 0.5) continue;
+      if (side(s.ax, s.ay, s.bx, s.by, x, y) * side(s.ax, s.ay, s.bx, s.by, tx, ty) < 0 && side(x, y, tx, ty, s.ax, s.ay) * side(x, y, tx, ty, s.bx, s.by) < 0) return true;
+    }
+    return false;
   }
 
   // How far you can see from a point in one direction before a wall is in the way.
