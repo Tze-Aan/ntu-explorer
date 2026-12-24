@@ -6,7 +6,7 @@ import io, json, sys, shapely
 import urllib.parse, urllib.request, concurrent.futures as cf, xml.etree.ElementTree as ET
 import pyarrow.parquet as pq, pyarrow.compute as pc
 R='2026-12-16.0'   # Overture release; old ones are removed after a while, so update if this fails
-B=(103.6765,1.3395,103.6865,1.3510)
+B=(103.6760,1.3395,103.6930,1.3580)   # west, south, east, north: the whole campus, halls included
 theme,typ,out_dir=sys.argv[1:4]
 base='https://overturemaps-us-west-2.s3.amazonaws.com/'
 def ls(p):

@@ -5,7 +5,8 @@
     "kind": "Learn",
     "x": 168,
     "y": -251,
-    "info": "Renamed the UOB Innovation Hub in March 2026. Twelve towers of round tutorial rooms around a shared atrium. The ground floor is B5, five levels below Level 1 of the North Spine. A bridge on B2 leads into Block S3."
+    "info": "Renamed the UOB Innovation Hub in March 2026. Twelve towers of round tutorial rooms around a shared atrium. The ground floor is B5, five levels below Level 1 of the North Spine. A bridge on B2 leads into Block S3.",
+    "z": -21.5
   },
   {
     "id": "north-spine-plaza",
@@ -13,15 +14,17 @@
     "kind": "Eat",
     "x": -112,
     "y": 184,
-    "info": "Level 1 of the North Spine's food and shops, under the big canopy. The stairs at the east end go up to the Level 2 deck and the lecture theatres."
+    "info": "Level 1 of the North Spine's food and shops, under the big canopy. The stairs at the east end go up to the Level 2 deck and the lecture theatres.",
+    "z": 0
   },
   {
     "id": "lee-wee-nam-library",
     "name": "Lee Wee Nam Library",
     "kind": "Study",
-    "x": -36,
+    "x": -56,
     "y": 186,
-    "info": "The round building at the north end of the spine. Six floors of study tables, computers and project rooms, with bean bags in Hygge on Level 5."
+    "info": "The round building at the north end of the spine. Six floors of study tables, computers and project rooms, with bean bags in Hygge on Level 5.",
+    "z": 4.3
   },
   {
     "id": "the-arc",
@@ -37,7 +40,8 @@
     "kind": "Learn",
     "x": -52,
     "y": 75,
-    "info": "Off the west side of the North Spine, between Blocks N1 and N2, behind LT5 and LT6."
+    "info": "Off the west side of the North Spine, between Blocks N1 and N2, behind LT5 and LT6.",
+    "z": 4.3
   },
   {
     "id": "lt2a",
@@ -45,7 +49,8 @@
     "kind": "Learn",
     "x": -12,
     "y": 123.5,
-    "info": "Off the east side of the North Spine, between Blocks N3 and N4."
+    "info": "Off the east side of the North Spine, between Blocks N3 and N4.",
+    "z": 4.3
   },
   {
     "id": "tan-chin-tuan-lt",
@@ -67,9 +72,10 @@
     "id": "koufu-south-spine",
     "name": "South Spine canteen",
     "kind": "Eat",
-    "x": 150,
-    "y": -318,
-    "info": "Two flights of stairs below Lee Kong Chian Lecture Theatre and just across the road from The Hive. Good to know if class is in one and lunch is in the other."
+    "x": 139,
+    "y": -330,
+    "info": "Two flights of stairs below Lee Kong Chian Lecture Theatre and just across the road from The Hive. Good to know if class is in one and lunch is in the other.",
+    "z": -17.2
   },
   {
     "id": "gaia",
@@ -125,23 +131,26 @@
     "kind": "Learn",
     "x": -51,
     "y": 84,
-    "info": "Two of the lecture theatres that line the Level 2 deck. LT5 to LT8 are on the west side, LT3 and LT4 on the east side."
+    "info": "Two of the lecture theatres that line the Level 2 deck. LT5 to LT8 are on the west side, LT3 and LT4 on the east side.",
+    "z": 4.3
   },
   {
     "id": "lt1",
     "name": "LT1",
     "kind": "Learn",
     "x": -60,
-    "y": 152,
-    "info": "The big round lecture theatre in the corner between the plaza and the deck. Enter from Level 2."
+    "y": 154,
+    "info": "The big round lecture theatre in the corner between the plaza and the deck. Enter from Level 2.",
+    "z": 4.3
   },
   {
     "id": "lkc-lt",
     "name": "Lee Kong Chian Lecture Theatre",
     "kind": "Learn",
-    "x": 70,
-    "y": -286,
-    "info": "On B2 of the South Spine, at the top of the big stairs. Go down for the canteen and The Hive, or along either arm to reach the North Spine."
+    "x": 108,
+    "y": -306,
+    "info": "On B2 of the South Spine, at the top of the big stairs. Go down for the canteen and The Hive, or along either arm to reach the North Spine.",
+    "z": -8.6
   },
   {
     "id": "admin",

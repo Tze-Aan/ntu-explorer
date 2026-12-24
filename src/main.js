@@ -23,22 +23,22 @@ async function main() {
   const route = new Route(scene, campus);
 
   const home = campus.places.find((p) => p.id === START);
-  const from = campus.nearestWalkable(home.x + 3, home.y - 10);
-  const player = { x: from.x, y: from.y, z: 0, height: 0, rise: 0, heading: 2.4, stride: 0, effort: 0 };
-  player.z = campus.height(player.x, player.y);
-  const view = { yaw: 2.4, pitch: 0.2, far: 5.2, dist: 5.2 };
+  const from = campus.nearestWalkable(home.x + 3, home.y - 4, home.z);
+  const player = { x: from.x, y: from.y, z: from.z, floor: from.z, height: 0, rise: 0, heading: 1.6, stride: 0, effort: 0 };
+  const view = { yaw: 1.6, pitch: 0.2, far: 5.2, dist: 5.2 };
   let playing = false, auto = false, walked = 0, seconds = 0;
 
   // Remember where you were, so refreshing the page does not send you back to the start.
   const save = () => {
-    try { sessionStorage.setItem('explorer-trip', JSON.stringify({ x: player.x, y: player.y, yaw: view.yaw, to: route.place?.id })); } catch { /* private mode */ }
+    try { sessionStorage.setItem('explorer-trip', JSON.stringify({ x: player.x, y: player.y, z: player.floor, yaw: view.yaw, to: route.place?.id })); } catch { /* private mode */ }
   };
   let saved = null;
   try { saved = JSON.parse(sessionStorage.getItem('explorer-trip')); } catch { /* private mode */ }
 
+  const near = (p, d) => Math.hypot(p.x - player.x, p.y - player.y) < d && Math.abs(p.z - player.floor) < 2.5;
   const go = (place) => {
     auto = false; walked = seconds = 0; ui.setAuto(false);
-    if (Math.hypot(place.x - player.x, place.y - player.y) < 6) { route.clear(); ui.card(place, 'You are already here.'); return; }
+    if (near(place, 6)) { route.clear(); ui.card(place, 'You are already here.'); return; }
     route.go(player, place);
     document.getElementById('card').hidden = true;
   };
@@ -51,7 +51,8 @@ async function main() {
   const controls = new Controls(canvas, () => playing && ui.openPlaces());
 
   if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-    Object.assign(player, { ...campus.nearestWalkable(saved.x, saved.y), heading: saved.yaw }); view.yaw = saved.yaw;
+    const at = campus.nearestWalkable(saved.x, saved.y, saved.z);
+    Object.assign(player, { x: at.x, y: at.y, z: at.z, floor: at.z, heading: saved.yaw }); view.yaw = saved.yaw;
     playing = true; ui.playing();
     const to = campus.places.find((p) => p.id === saved.to);
     if (to) go(to);
@@ -80,10 +81,11 @@ async function main() {
       const steps = Math.ceil((speed * dt) / 0.25);     // small steps, so running never skips through a wall
       for (let i = 0; i < steps; i++) {
         const d = (speed * push * dt) / steps;
-        [player.x, player.y] = campus.move(player.x, player.y, Math.sin(angle) * d, Math.cos(angle) * d, 0.42);
+        [player.x, player.y] = campus.move(player.x, player.y, player.floor, Math.sin(angle) * d, Math.cos(angle) * d, 0.42);
+        player.floor = campus.height(player.x, player.y, player.floor);
       }
     }
-    player.z += (campus.height(player.x, player.y) - player.z) * Math.min(1, dt * 14);
+    player.z += (player.floor - player.z) * Math.min(1, dt * 14);
     const went = Math.hypot(player.x - ox, player.y - oy);
     walked += went; if (route.place) seconds += dt;
     player.stride += went * 1.75;
@@ -103,13 +105,13 @@ async function main() {
       if (off > -0.6) view.yaw = turn(view.yaw, player.heading, dt * (moving === 'auto' ? 2.2 : 1.1) * Math.min(1, Math.abs(Math.sin(player.heading - view.yaw)) + 0.05));
     }
     const bx = -Math.sin(view.yaw), by = -Math.cos(view.yaw), flat = view.far * Math.cos(view.pitch);
-    const clear = Math.min(flat, Math.max(0.7, campus.clearDistance(player.x, player.y, bx, by, flat + 0.4) - 0.4));
+    const clear = Math.min(flat, Math.max(0.7, campus.clearDistance(player.x, player.y, player.floor, bx, by, flat + 0.4) - 0.4));
     view.dist += (clear - view.dist) * (clear < view.dist ? 1 : Math.min(1, dt * 4));
     const x = player.x + bx * view.dist, y = player.y + by * view.dist;
     let h = player.z + 1.55 + (view.dist / Math.max(0.2, Math.cos(view.pitch))) * Math.sin(view.pitch) + player.height * 0.5;
     // Stay under the ceiling and above the ground, wherever the camera ends up.
-    h = Math.min(h, campus.ceiling(x, y) - 0.4, campus.ceiling(player.x, player.y) - 0.4);
-    h = Math.max(h, campus.height(x, y) + 0.45);
+    h = Math.min(h, campus.ceiling(x, y, player.floor + 1) - 0.4, campus.ceiling(player.x, player.y, player.floor) - 0.4);
+    h = Math.max(h, campus.height(x, y, player.floor + 1.5) + 0.45);
     camY = Math.abs(h - camY) > 12 ? h : camY + (h - camY) * Math.min(1, dt * 12);
     camera.position.set(x, camY, -y);
     camera.lookAt(player.x + Math.sin(view.yaw) * 1.5, player.z + 1.5 + player.height * 0.6, -(player.y + Math.cos(view.yaw) * 1.5));
@@ -131,7 +133,7 @@ async function main() {
 
   function discover() {
     for (const p of campus.places) {
-      if (p !== route.place && p !== home && !ui.found.has(p.id) && Math.hypot(p.x - player.x, p.y - player.y) < 9) ui.card(p);
+      if (p !== route.place && p !== home && !ui.found.has(p.id) && near(p, 9)) ui.card(p);
     }
   }
 

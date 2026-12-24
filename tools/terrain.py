@@ -42,17 +42,5 @@ class Terrain:
         return np.where(u + v < 1, a + (b - a) * u + (c - a) * v, d + (c - d) * (1 - u) + (b - d) * (1 - v))
     def at(self, x, y): return float(self.heights(x, y))
 
-    def surface(self, X, Y, floors, stairs):
-        """Height you would stand at, floors and stairs included."""
-        z = self.heights(X, Y)
-        def inside(q):
-            x0, y0, x1, y1 = q.bounds
-            box = (X >= x0) & (X <= x1) & (Y >= y0) & (Y <= y1); m = np.zeros(X.shape, bool)
-            m[box] = shapely.contains_xy(q, X[box], Y[box]); return m
-        for q, h, *_ in floors: z[inside(q)] = h
-        for q, a, za, b, zb, _ in stairs:
-            m = inside(q); d = np.subtract(b, a)
-            z[m] = za + (zb - za) * np.clip(((X[m] - a[0]) * d[0] + (Y[m] - a[1]) * d[1]) / (d @ d), 0, 1)
-        return z
     def export(self):
         return {'x': self.b[0], 'y': self.b[1], 'step': C, 'nx': self.nx, 'ny': self.ny, 'cm': np.round(self.z * 100).astype(int).ravel().tolist()}
