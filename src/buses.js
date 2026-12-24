@@ -364,7 +364,7 @@ function join(list) {                       // several shapes as one
 export class BusPanel {
   constructor(buses, on) {
     const $ = (id) => document.getElementById(id);
-    this.buses = buses; this.box = $('bus'); this.title = $('bus-title'); this.text = $('bus-text'); this.button = $('bus-do'); this.fade = $('fade');
+    this.buses = buses; this.person = null; this.box = $('bus'); this.title = $('bus-title'); this.text = $('bus-text'); this.button = $('bus-do'); this.fade = $('fade');
     this.button.onclick = () => { on(); this.button.blur(); };
   }
   say(text, seconds = 6) { this.said = text; this.until = this.buses.clock + seconds; }
@@ -379,6 +379,7 @@ export class BusPanel {
     } else if (onFoot) {
       const b = buses.openBus(player), stop = buses.stopNear(player);
       if (b) { title = b.route.name; text = `Next stop: ${this.after(b)}`; action = 'Board'; }
+      else if (this.person) { title = this.person.name; text = this.person.line; action = 'Talk'; }
       else if (stop) { title = `${stop.name} bus stop`; text = buses.due(stop).map(({ route, wait }) => `${route.name}: ${wait < 6 ? 'arriving' : wait < 55 ? `${Math.ceil(wait / 10) * 10} s` : `${Math.round(wait / 60)} min`}`).join(', '); }
       else if (said) title = said;
     } else if (said) title = said;

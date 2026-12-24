@@ -932,12 +932,15 @@ function trees(scene, campus) {
 }
 
 // ---- Shop fronts and signposts -------------------------------------------------
+const FACE = {                    // or a compass bearing in degrees
+  S: 0, N: Math.PI, E: Math.PI / 2, W: -Math.PI / 2, SE: Math.PI / 4, NW: -Math.PI * 0.75 };
+const turned = (s) => FACE[s.face] ?? Math.PI - (s.face * Math.PI) / 180;
+// Which way a shop front looks, as [east, north].
+export const facing = (s) => [Math.sin(turned(s)), -Math.cos(turned(s))];
 function shops(scene, campus) {
-  const FACE = {                    // or a compass bearing in degrees
-    S: 0, N: Math.PI, E: Math.PI / 2, W: -Math.PI / 2, SE: Math.PI / 4, NW: -Math.PI * 0.75 };
   let front = null;
   for (const s of campus.shops) {
-    const turn = FACE[s.face] ?? Math.PI - (s.face * Math.PI) / 180, nx = Math.sin(turn), ny = -Math.cos(turn), g = new THREE.Group();
+    const turn = turned(s), [nx, ny] = facing(s), g = new THREE.Group();
     const map = canvasTexture(1024, 96, (c) => {
       c.fillStyle = s.color; c.fillRect(0, 0, 1024, 96);
       c.fillStyle = '#fff'; c.font = '700 64px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.label, 512, 52, 980);

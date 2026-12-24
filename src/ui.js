@@ -1,15 +1,18 @@
 // Everything drawn on top of the 3D view: route card, minimap, place picker and place cards.
+import { status } from './time.js';
 import { settings, change, SHIRTS } from './settings.js';
 import { TITLE, HERO, REAL_WALK_SPEED, PHONE } from './config.js';
 
 const $ = (id) => document.getElementById(id);
-const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help', Live: 'Halls', Play: 'Sport' };
+const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help', Live: 'Halls', Play: 'Sport', Prof: 'Prof' };
+const SHOW = [['', 'All'], ['Eat', 'Food'], ['Study', 'Study'], ['Learn', 'Classes'], ['Prof', 'Profs']];
+const ONLY = { Eat: [['open', 'Open now'], ['halal', 'Halal certified'], ['veg', 'Vegetarian']], Study: [['open', 'Open now'], ['quiet', 'Quiet area']] };
 export const metres = (m) => (m < 1000 ? `${Math.max(5, Math.round(m / 5) * 5)} m` : `${(m / 1000).toFixed(1)} km`);
 export const realWalk = (m) => { const n = Math.max(1, Math.round(m / REAL_WALK_SPEED / 60)); return `about ${n} min${n > 1 ? 's' : ''} in real life`; };
 
 export class UI {
-  constructor(campus, on) {
-    this.campus = campus; this.on = on;
+  constructor(campus, guide, on) {
+    this.campus = campus; this.guide = guide; this.on = on; this.kind = ''; this.only = new Set();
     document.title = TITLE;
     document.querySelector('[data-title]').textContent = TITLE;
     this.paper = this.drawPaperMap();
@@ -25,14 +28,15 @@ export class UI {
     $('auto').onclick = () => on.auto();
     $('stop').onclick = () => on.stop();
     $('card-close').onclick = () => { $('card').hidden = true; };
-    $('search').oninput = () => this.fillList();
+    $('search').oninput = () => { this.fillList(); this.drawBigMap(); };
+    $('kinds').append(...SHOW.map(([k, name]) => this.chip(name, () => k === this.kind, () => { this.kind = k; this.only.clear(); this.filters(); })));
     $('search').onkeydown = (e) => { if (e.key === 'Enter') $('list').querySelector('button')?.click(); };
     $('map').onclick = (e) => {
       if (this.dragged) return;
       const r = $('map').getBoundingClientRect(), { s, ox, oy } = this.big;
       const x = (e.clientX - r.left - ox) / s + campus.west, y = campus.north - (e.clientY - r.top - oy) / s;
-      const near = campus.places.map((p) => [Math.hypot(p.x - x, p.y - y), p]).sort((a, b) => a[0] - b[0])[0];
-      if (near[0] * s < (PHONE ? 28 : 40)) this.choose(near[1]);
+      const near = this.shown.map((p) => [Math.hypot(p.x - x, p.y - y), p]).sort((a, b) => a[0] - b[0])[0];
+      if (near && near[0] * s < (PHONE ? 28 : 40)) this.choose(near[1]);
     };
     new ResizeObserver(() => { if ($('places').open) this.drawBigMap(); }).observe($('map'));
     this.mapTouch();
@@ -61,13 +65,13 @@ export class UI {
     $('title').hidden = true; $('hud').hidden = false;
     setTimeout(() => { $('keys').style.opacity = 0; }, 14000);
   }
-  get busy() { return $('places').open || $('settings').open; }
+  get busy() { return !!document.querySelector('dialog[open]'); }
 
   trip(place, left, climb = 0) {
     const on = !!place;
-    $('auto').hidden = $('stop').hidden = !on;
+    $('auto').hidden = $('stop').hidden = !on; $('classes-open').hidden = on;
     const name = on ? place.name : 'Free roaming';
-    const text = on ? `${metres(left)} to go, ${realWalk(left)}${Math.abs(climb) > 1 ? `. ${Math.abs(climb)} levels ${climb > 0 ? 'up' : 'down'}` : ''}` : `${HERO} is ready. Pick a place, or hold ${$('swing').hidden ? 'F' : 'Swing'} out in the open to fly.`;
+    const text = on ? `${metres(left)} to go, ${realWalk(left)}${Math.abs(climb) > 1 ? `. ${Math.abs(climb)} levels ${climb > 0 ? 'up' : 'down'}` : ''}` : this.on.soon() ?? `${HERO} is ready. Pick a place, or hold ${$('swing').hidden ? 'F' : 'Swing'} out in the open to fly.`;
     if ($('trip-name').textContent !== name) $('trip-name').textContent = name;
     if ($('trip-left').textContent !== text) $('trip-left').textContent = text;
   }
@@ -82,11 +86,14 @@ export class UI {
 
   // Shows a place's card, and remembers that it has been found.
   card(place, stats = '') {
-    this.found.add(place.id);
+    if (this.campus.places.some((p) => p.id === place.id)) this.found.add(place.id);
     try { localStorage.setItem('explorer-found', JSON.stringify([...this.found])); } catch { /* private mode */ }
     $('card-kind').textContent = stats ? 'You made it' : `New place found`;
     $('card-name').textContent = place.name;
-    $('card-info').textContent = place.info;
+    $('card-info').textContent = place.hours ? `${place.info} ${status(place.hours).text}.` : place.info;
+    const keeper = this.guide.keeper(place);
+    $('card-talk').hidden = !keeper; $('card-talk').onclick = () => { $('card').hidden = true; this.on.talk(place); };
+    $('card-next').classList.toggle('primary', !keeper);
     $('card-stats').textContent = stats;
     // Places found along the way get a small note, so they never cover the path.
     $('card').classList.toggle('note', !stats);
@@ -97,26 +104,39 @@ export class UI {
 
   // ---- Place picker ----
   openPlaces() {
-    $('card').hidden = true; $('search').value = '';
+    $('card').hidden = true; $('search').value = ''; this.kind = ''; this.only.clear();
     $('found').textContent = `${this.found.size} of ${this.campus.places.length} places found`;
     // On a small screen the map opens close to where you are. On a big one it shows the whole campus.
     const me = this.on.player();
     this.at = { zoom: Math.min(innerWidth, innerHeight) < 600 ? 2.2 : 1, x: me.x, y: me.y };
-    this.fillList(); $('places').showModal(); $('list').scrollTop = 0; this.drawBigMap();
+    $('places').showModal(); this.filters();
   }
   choose(place) { $('places').close(); this.on.go(place); }
   fillList() {
-    const q = $('search').value.trim().toLowerCase(), me = this.on.player();
-    const rows = this.campus.places
-      .filter((p) => `${p.name} ${KIND[p.kind]} ${p.info}`.toLowerCase().includes(q))
-      .map((p) => {
-        const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
-        b.append(p.name, s); b.onclick = () => this.choose(p); li.append(b);
-        s.textContent = Math.hypot(p.x - me.x, p.y - me.y) < 12 ? 'You are here' : KIND[p.kind];
-        return li;
-      });
-    if (!rows.length) { const p = document.createElement('p'); p.textContent = 'No match. Try "food" or "LT".'; rows.push(p); }
+    const found = this.guide.search($('search').value, this.kind, this.only, this.on.player());
+    this.shown = found.map(({ p }) => p);
+    const rows = found.map(({ p, now, far }) => {
+      const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
+      b.append(p.name, s); b.onclick = () => this.choose(p); li.append(b);
+      s.textContent = far < 12 ? 'You are here' : this.kind === 'Eat' || this.kind === 'Study' ? metres(far) : KIND[p.kind];
+      const more = [now?.text, p.halal ?? p.muslim, p.veg, p.quiet, p.role === 'prof' && `${p.code} ${p.title}`, p.role === 'stall' && 'Sample menu', p.venue && p.info].filter(Boolean);
+      if (more.length) { const d = document.createElement('small'); d.textContent = more.join(' · '); d.classList.toggle('open', !!now?.open); b.append(d); }
+      return li;
+    });
+    if (!rows.length) { const p = document.createElement('p'); p.textContent = this.only.size ? 'Nothing matches. Try fewer filters.' : 'No match. Try "chicken", "quiet" or a room such as LHS-TR+12.'; rows.push(p); }
     $('list').replaceChildren(...rows);
+  }
+
+  chip(name, on, press) {
+    const b = document.createElement('button'); b.textContent = name; b.refresh = () => b.setAttribute('aria-pressed', on()); b.refresh();
+    b.onclick = () => { press(); b.refresh(); }; return b;
+  }
+  filters() {                               // after changing what the list shows
+    const only = ONLY[this.kind] ?? [], again = () => { this.fillList(); $('list').scrollTop = 0; this.drawBigMap(); };
+    for (const b of $('kinds').children) b.refresh();
+    $('only').hidden = !only.length;
+    $('only').replaceChildren(...only.map(([k, name]) => this.chip(name, () => this.only.has(k), () => { if (!this.only.delete(k)) this.only.add(k); again(); })));
+    again();
   }
 
   // ---- Maps ----
@@ -140,7 +160,7 @@ export class UI {
     for (const [x, y, r] of campus.hive.towers) { g.beginPath(); g.arc(x - campus.west, campus.north - y, r, 0, 7); g.fill(); }
     return c;
   }
-  overlay(g, scale, route, player) {        // route, places and player, in paper map units
+  overlay(g, scale, route, player, marks = this.campus.places) {        // route, places and player, in paper map units
     const { campus } = this, px = (x) => x - campus.west, py = (y) => campus.north - y;
     if (route.points.length > 1) {
       g.strokeStyle = '#d8322a'; g.lineWidth = 5 / scale; g.lineJoin = g.lineCap = 'round'; g.beginPath();
@@ -154,7 +174,7 @@ export class UI {
       g.save(); g.translate(px(b.x), py(b.y)); g.rotate(b.heading); g.fillStyle = b.route.color; g.strokeStyle = '#fff'; g.lineWidth = 1.5 / scale;
       g.beginPath(); g.rect(-4 / scale, -9 / scale, 8 / scale, 18 / scale); g.fill(); g.stroke(); g.restore();
     }
-    for (const p of campus.places) {
+    for (const p of marks) {
       g.beginPath(); g.arc(px(p.x), py(p.y), 6 / scale, 0, 7);
       g.fillStyle = p === route.place ? '#d8322a' : '#16264f'; g.fill();
       g.strokeStyle = '#fff'; g.lineWidth = 2 / scale; g.stroke();
@@ -209,11 +229,11 @@ export class UI {
     this.big = { s, ox, oy };
     g.scale(dpr, dpr); g.fillStyle = '#b5d69b'; g.fillRect(0, 0, w, h);
     g.translate(ox, oy); g.scale(s, s); g.drawImage(this.paper, 0, 0);
-    this.overlay(g, s, this.on.route(), this.on.player());
+    this.overlay(g, s, this.on.route(), this.on.player(), this.shown);
     if (s < 0.24) return;                    // too small for names
     g.font = `700 ${13 / s}px Overpass, Arial, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round';
     const used = [];
-    for (const p of this.campus.places) {    // skip a name when it would cover another
+    for (const p of this.shown) {    // skip a name when it would cover another
       const x = p.x - this.campus.west, y = this.campus.north - p.y - 11 / s, half = g.measureText(p.name).width / 2;
       const box = [Math.max(half + 4 / s, Math.min(this.paper.width - half - 4 / s, x)), y, half];
       if (used.some((u) => Math.abs(u[0] - box[0]) < u[2] + half && Math.abs(u[1] - y) < 15 / s)) continue;

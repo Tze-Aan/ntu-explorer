@@ -23,6 +23,7 @@ Then open the address it prints. On Vercel, import this repository, choose the "
 | Swing | Hold F | Hold Swing, slide your thumb to turn |
 | Shoot up above the rooftops for a view of campus | Q | Zip |
 | Up there: pull yourself to a roof ahead, or dash | Q again | Zip again |
+| Talk to someone | E next to them | The Talk button |
 | Board a bus, press the bell, get off | E at a bus stop | The button that appears |
 | Map | M, then drag and scroll | Tap the minimap, then drag and pinch |
 
@@ -36,6 +37,14 @@ Phones get softer shadows and simpler trees in the distance, and the picture get
 
 Your character is Orbie, named after the golden orb-weaver spiders of Singapore's forests. The golden silk holds on to walls and trees ahead of him, never to a roof overhead, and a gold ring shows where it will hold next. In open ground it becomes a sail and Orbie glides. Guided routes wait while you are in the air and carry on from where you land, and new places are only found on foot.
 
+## My classes, food, study spots and people
+
+- **My classes** keeps your timetable on your own device and walks you to the next class. It knows 224 venues by the name on the timetable (`LHS-TR+12`, `LT19A`) and most blocks by unit number (`NS4-05-79`). Rooms inside buildings are not in the game, so the route ends at the block and the card says which level to go to.
+- **Where to?** can show only food or study spots, by what is open now, halal certified, vegetarian or quiet.
+- **Stall owners and profs** stand under a speech bubble. Everything they say comes from the data files. Real shops give their real hours and dietary information, without prices. The eight stalls in the South Spine canteen are samples with made-up menus and prices. The profs are made up, and their modules are real.
+
+Sources, all from December 2026: NTU's outlet directory, facilities booking list, library pages, academic calendar and module pages (each prof links to theirs).
+
 ## What to edit
 
 | To change | Edit |
@@ -43,6 +52,13 @@ Your character is Orbie, named after the golden orb-weaver spiders of Singapore'
 | The names of the game and character, speeds, first route | `src/config.js` (and `<title>` in `index.html`) |
 | Places, their descriptions and positions | `data/places.json` |
 | Shop signs | `data/shops.json` |
+| Food outlets and opening hours | `tools/build_food.py`, then run it to fetch the latest hours |
+| Sample stalls, their menus and prices | `data/stalls.json` (the sign is in `data/shops.json`) |
+| Profs and modules | `data/profs.json` |
+| Study spots and library hours | `data/study.json` |
+| Class venues and where each block is | `data/venues.json` |
+| Term dates and public holidays | `src/time.js` (add the new ones every year) |
+| What people can be asked | `src/talk.js` |
 | Bus routes and stops | `tools/build_buses.py`, then run it (below) |
 | How buses look and drive, and the captains' names | `src/buses.js` (speed and gap between buses: `src/config.js`) |
 | Levels, stairs, floors and pillars | `tools/build_map.py`, then rebuild the map (below) |
@@ -79,6 +95,8 @@ These parts are best guesses from photos and plans, and should be checked on sit
 
 - Shops: positions come from NTU's official directory (December 2026). Shop fronts are generic.
 - Entrances to LT19A and LT2A.
+- Where the food outlets outside the two spines stand. Their keepers wait near the right hall or building.
+- Which stairs or lift lead to the tutorial rooms above the North and South Spine.
 - The everyday covered route between the spines. The game uses Level 1.
 - South Spine: the courtyard, the stairs by the Lee Kong Chian Lecture Theatre, and the canteen's stalls and tables.
 - Small slopes and outdoor steps. The free height data has one point about every 30 m.
