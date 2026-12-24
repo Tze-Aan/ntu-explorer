@@ -10,8 +10,8 @@ export async function loadCampus() {
     if (!r.ok) throw new Error(`${f}.json did not load (${r.status})`);
     return r.json();
   };
-  const [data, places, shops] = await Promise.all(['campus', 'places', 'shops'].map(get));
-  return new Campus(data, places, shops);
+  const [data, places, shops, buses] = await Promise.all(['campus', 'places', 'shops', 'buses'].map(get));
+  return new Campus({ ...data, buses }, places, shops);
 }
 
 export function insideRings(rings, x, y) {

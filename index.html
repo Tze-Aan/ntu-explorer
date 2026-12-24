@@ -33,7 +33,7 @@
   </section>
   <canvas id="mini" width="340" height="340" role="button" tabindex="0" aria-label="Minimap. Opens the campus map"></canvas>
   <div id="pin" hidden><span></span></div>
-  <p id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>F</kbd> hold to swing <kbd>Q</kbd> zip <kbd>M</kbd> map · drag to look</p>
+  <p id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>F</kbd> hold to swing <kbd>Q</kbd> zip <kbd>E</kbd> bus <kbd>M</kbd> map · drag to look</p>
   <div id="stick" hidden><i></i></div>
   <button id="run" hidden aria-pressed="false">Run</button>
   <button id="swing" hidden>Swing</button>
@@ -45,6 +45,11 @@
     <p id="card-stats"></p>
     <div class="row"><button id="card-next" class="primary">Pick next place</button><button id="card-close">Keep exploring</button></div>
   </article>
+  <section id="bus" hidden aria-live="polite">
+    <div><b id="bus-title"></b><span id="bus-text"></span></div>
+    <button id="bus-do" class="primary" hidden></button>
+  </section>
+  <div id="fade"></div>
 </div>
 
 <dialog id="places">

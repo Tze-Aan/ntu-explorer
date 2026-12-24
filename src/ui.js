@@ -123,6 +123,14 @@ export class UI {
       g.strokeStyle = '#d8322a'; g.lineWidth = 5 / scale; g.lineJoin = g.lineCap = 'round'; g.beginPath();
       route.points.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](px(x), py(y))); g.stroke();
     }
+    for (const s of this.buses?.stops ?? []) {
+      g.fillStyle = '#fff'; g.fillRect(px(s.x) - 5 / scale, py(s.y) - 5 / scale, 10 / scale, 10 / scale);
+      g.fillStyle = '#2b57a7'; g.fillRect(px(s.x) - 3.5 / scale, py(s.y) - 3.5 / scale, 7 / scale, 7 / scale);
+    }
+    for (const b of this.buses?.list ?? []) if (b.shown) {
+      g.save(); g.translate(px(b.x), py(b.y)); g.rotate(b.heading); g.fillStyle = b.route.color; g.strokeStyle = '#fff'; g.lineWidth = 1.5 / scale;
+      g.beginPath(); g.rect(-4 / scale, -9 / scale, 8 / scale, 18 / scale); g.fill(); g.stroke(); g.restore();
+    }
     for (const p of campus.places) {
       g.beginPath(); g.arc(px(p.x), py(p.y), 6 / scale, 0, 7);
       g.fillStyle = p === route.place ? '#d8322a' : '#16264f'; g.fill();

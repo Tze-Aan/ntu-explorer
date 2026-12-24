@@ -84,6 +84,7 @@ export class Strollers {
       s.heading = turn(s.heading, Math.atan2(dx * s.dir, dy * s.dir), dt * 5);
       const x = a[0] + dx * l * t + dy * s.side, y = a[1] + dy * l * t - dx * s.side;
       s.z = s.z === undefined ? this.campus.height(x, y) : s.z + (this.campus.height(x, y) - s.z) * Math.min(1, dt * 9);
+      s.x = x; s.y = y;
       this.people.pose(s.i, x, y, s.z, s.heading, s.at * 2.3, 0.45);
     }
   }

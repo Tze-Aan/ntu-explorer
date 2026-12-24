@@ -55,6 +55,15 @@ kbd { display: inline-block; font: 700 13px Overpass, Arial, sans-serif; backgro
 #swing { right: 26px; bottom: 146px; width: 88px; height: 88px; }
 #zip { right: 116px; bottom: 82px; width: 66px; height: 66px; }
 
+/* Buses */
+#bus { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100% - 32px)); background: var(--paper); border-radius: 14px; padding: 12px 14px 12px 18px; display: flex; align-items: center; gap: 18px; box-shadow: 0 4px 18px rgb(22 38 79 / .22); }
+#bus div { display: grid; }
+#bus b { font-size: 18px; line-height: 1.25; }
+#bus span { color: var(--mute); font-variant-numeric: tabular-nums; }
+#bus button { flex: none; }
+#fade { position: fixed; inset: 0; background: var(--navy); opacity: 0; pointer-events: none; transition: opacity .45s; }
+#fade.on { opacity: 1; }
+
 /* Place picker */
 #places { width: min(980px, calc(100% - 24px)); height: min(700px, calc(100% - 24px)); max-width: none; max-height: none; border: 0; border-radius: 18px; padding: 18px; color: var(--navy); background: #fff; }
 #places[open] { display: flex; flex-direction: column; gap: 14px; }
@@ -80,6 +89,9 @@ kbd { display: inline-block; font: 700 13px Overpass, Arial, sans-serif; backgro
   #mini { width: 104px; height: 104px; top: 10px; right: 10px; border-width: 4px; }
   .cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 42%); }
   #card { bottom: 14px; }
+  #bus { bottom: 250px; width: calc(100% - 20px); max-width: none; justify-content: space-between; }
+  #bus b { font-size: 16px; }
+  #bus span { font-size: 15px; }
   #card.note { left: 10px; bottom: auto; top: 176px; width: min(300px, calc(100% - 20px)); }
   #card.note #card-info { display: none; }
 }
