@@ -62,16 +62,21 @@ export class Skyline {
     return Number.isNaN(t) ? this.campus.height(x, y) : t;
   }
   // Whether someone at height z would be inside a building. Floors can lie under or over one.
-  inside(x, y, z) {
-    return (this.blocks.get(`${Math.floor(x / 24)},${Math.floor(y / 24)}`) ?? []).some((b) => b.low < z + 1.6 && b.top > z + 0.5 && insideRings(b.rings, x, y));
-  }
+  inside(x, y, z) { return this.blocksAt(x, y).some((b) => b.low < z + 1.6 && b.top > z + 0.5); }
+  blocksAt(x, y) { return (this.blocks.get(`${Math.floor(x / 24)},${Math.floor(y / 24)}`) ?? []).filter((b) => insideRings(b.rings, x, y)); }
   // What is under your feet at a point if you are at height z, and how high you may rise there.
   // Gives null where something solid is in the way.
   under(x, y, z) {
     const t = this.top(x, y);
     if (z >= t - 0.8) return { floor: t, roof: Infinity };
-    const g = this.campus.height(x, y, z), cap = Math.min(t, this.campus.ceiling(x, y, z));
-    if (cap - g < 2.2 || g > z + 0.8 || this.inside(x, y, z)) return null;
+    const g = this.campus.height(x, y, z);
+    let cap = Math.min(t, this.campus.ceiling(x, y, z));
+    for (const b of this.blocksAt(x, y)) {              // a building can start above your head
+      if (b.top <= z + 0.5) continue;
+      if (b.low < z + 0.5) return null;
+      cap = Math.min(cap, b.low);
+    }
+    if (cap - g < 2.2 || g > z + 0.8) return null;
     const roof = g + Math.min(HEADROOM, cap - g - 0.4) - 1.8;
     return z > roof + 0.8 ? null : { floor: g, roof: Math.max(g, roof) };
   }

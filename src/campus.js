@@ -160,9 +160,10 @@ export class Campus {
   }
 
   // Pushes a circle out of anything solid and returns where it ends up.
-  collide(x, y, z, radius) {
+  collide(x, y, z, radius, wallsOnly = false) {
     for (let pass = 0; pass < 2; pass++) {
       for (const s of this.solidsNear(x, y, radius)) {
+        if (wallsOnly && s.r !== undefined) continue;
         if (s.low > z + 1.6 || s.high < z + 0.5) continue;          // above or below you
         let cx = s.x, cy = s.y, min = radius + (s.r ?? 0);
         if (s.r === undefined) {
