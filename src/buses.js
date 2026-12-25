@@ -4,8 +4,10 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { BUS_SPEED, BUS_EVERY } from './config.js';
 import { turn, outfit } from './people.js';
+import { settings, change } from './settings.js';
 
-const STOP_TIME = 7;                        // seconds with the doors open
+const STOP_TIME = 9;                        // seconds at a stop, with the doors open for all but the first and last
+const DOORS = [-4.3, 0.1];                  // how far back along the bus the front and back door are
 const AXLES = 6.2, DOOR = 1.1;              // metres from back to front axle, and from front axle to front door
 const HALF = { length: 5.3, width: 1.25 };
 const ROAD = 1.9;                           // the walking cost of a road, see campus.js
@@ -191,7 +193,10 @@ export class Buses {
     const glass = lambert({ color: '#9cc4d2', transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
     instanced(join([box(0.03, 1.28, L * 2, W * 0.97, 2.12, 0), box(0.03, 1.28, L * 2, -W * 0.97, 2.12, 0), box(W * 2 - 0.1, 1.25, 0.04, 0, 2.12, -L)]), glass);
     const leaf = join([box(0.07, 2.15, 1.25, -W - 0.03, 1.55, 0)]);
-    instanced(leaf, lambert({ color: '#48535c' }), -4.3); instanced(leaf, lambert({ color: '#48535c' }), 0.1);
+    for (const z of DOORS) instanced(leaf, lambert({ color: '#48535c' }), z);
+    // A green mat and a green light over each door, there only while the doors are open.
+    const green = new THREE.MeshBasicMaterial({ color: '#35c46a' });
+    for (const z of DOORS) { const m = instanced(join([box(0.9, 0.04, 1.3, -W - 0.6, 0.2, 0), box(0.08, 0.1, 1.2, -W - 0.08, 2.72, 0)]), green, z); m.castShadow = false; m.userData.light = true; }
     // Destination signs, one picture for each route.
     for (const r of this.routes) {
       const c = document.createElement('canvas'); c.width = 512; c.height = 84;
@@ -225,7 +230,7 @@ export class Buses {
   }
   drive(b, dt, player, walkers, onFoot) {
     const r = b.route, stop = r.stops[b.next];
-    b.doors += ((b.wait > 0.8 ? 1 : 0) - b.doors) * Math.min(1, dt * 5);
+    b.doors += ((b.wait > 1 && b.wait < (b.stay ?? 9) - 0.6 ? 1 : 0) - b.doors) * Math.min(1, dt * 5);
     if (b.wait > 0) {
       b.wait -= dt; b.v = 0;
       if (b.wait <= 0) b.next = (b.next + 1) % r.stops.length;
@@ -241,7 +246,7 @@ export class Buses {
     if (gap - go < 0.3) {
       // Wait a little longer when the bus in front is close, so that buses do not bunch up.
       const same = this.list.filter((o) => o !== b && o.route === r), ahead = Math.min(r.total, ...same.map((o) => wrap(o.s - b.s, r.total)));
-      b.wait = STOP_TIME + Math.max(0, Math.min(8, ((r.total / (same.length + 1)) * 0.7 - ahead) / 20));
+      b.wait = b.stay = STOP_TIME + Math.max(0, Math.min(8, ((r.total / (same.length + 1)) * 0.7 - ahead) / 20));
     }
   }
   // Clear metres in front of the bus. It gives way to other buses, and for a few seconds to people in
@@ -264,8 +269,8 @@ export class Buses {
     b.z = (b.z ?? 0) + ((zf + zr) / 2 - (b.z ?? 0)) * ease; b.pitch = (b.pitch ?? 0) + (Math.atan2(zf - zr, AXLES) - (b.pitch ?? 0)) * ease;
     this.body.position.set(b.x, b.z, -b.y); this.body.rotation.set(b.pitch, -b.heading, 0, 'YXZ');
     for (const m of this.meshes) {
-      const door = m.userData.door;
-      this.part.position.set(door === null ? 0 : -0.12 * b.doors, 0, door === null ? 0 : door + 1.2 * b.doors);
+      const { door, light } = m.userData, lit = light && b.doors > 0.6;
+      this.part.position.set(door === null || light ? 0 : -0.12 * b.doors, light && !lit ? -900 : 0, door === null ? 0 : door + (light ? 0 : 1.2 * b.doors));
       this.body.updateMatrixWorld(); m.setMatrixAt(i, this.part.matrixWorld);
     }
     const s = this.signs[i]; s.visible = true; s.position.copy(this.body.position); s.rotation.copy(this.body.rotation);
@@ -288,7 +293,7 @@ export class Buses {
 
   // ---- For the player ----
   // Keeps someone on foot from walking through a bus.
-  bump(player) {
+  bump(player, flying = false) {
     for (const b of this.list) {
       if (!b.shown || Math.abs(player.z - b.z) > 2.5) continue;
       const dx = player.x - b.x, dy = player.y - b.y, sin = Math.sin(b.heading), cos = Math.cos(b.heading), f = dx * sin + dy * cos, s = dx * cos - dy * sin;
@@ -296,17 +301,29 @@ export class Buses {
       if (inF <= 0 || inS <= 0) continue;
       const [mf, ms] = inS < inF ? [0, Math.sign(s || 1) * inS] : [Math.sign(f) * inF, 0];
       [player.x, player.y] = this.campus.collide(player.x + sin * mf + cos * ms, player.y + cos * mf - sin * ms, player.floor, 0.42);
-      player.floor = this.campus.height(player.x, player.y, player.floor);
+      if (!flying) player.floor = this.campus.height(player.x, player.y, player.floor);
     }
+  }
+  isOpen(b) { return b.wait > 0 && b.doors > 0.6 && b.route.stops[b.next].onMap; }
+  // The bus whose open door someone is walking into, going the way of angle. Nobody steps straight back into the bus they just left.
+  walkInto(player, angle) {
+    for (const b of this.list) {
+      if (!b.shown || !this.isOpen(b) || Math.abs(player.z - b.z) > 1.5) continue;
+      for (const z of DOORS) {
+        const p = this.spot(b, [-HALF.width, z]), dx = p.x - player.x, dy = p.y - player.y, d = Math.hypot(dx, dy);
+        if (d < 1 && Math.cos(angle - b.heading - Math.PI / 2) > 0.5) return b;
+      }
+    }
+    return null;
   }
   // A bus with its doors open that the player is standing beside.
   openBus(player) {
     const here = this.stopNear(player)?.routes.map((q) => q.stop) ?? [];       // anywhere by the stop will do
     let best = null, most = 5.5;
     for (const b of this.list) {
-      if (!b.shown || b.wait < 1 || !b.route.stops[b.next].onMap || Math.abs(player.z - b.z) > 2.5) continue;
+      if (!b.shown || !this.isOpen(b) || Math.abs(player.z - b.z) > 2.5) continue;
       if (here.includes(b.route.stops[b.next]) && !best) best = b;
-      for (const z of [-4.3, 0.1]) { const p = this.spot(b, [-1.6, z]), d = Math.hypot(p.x - player.x, p.y - player.y); if (d < most) { most = d; best = b; } }
+      for (const z of DOORS) { const p = this.spot(b, [-1.6, z]), d = Math.hypot(p.x - player.x, p.y - player.y); if (d < most) { most = d; best = b; } }
     }
     return best;
   }
@@ -322,7 +339,10 @@ export class Buses {
       return { route, wait };
     }).sort((a, b) => a.wait - b.wait);
   }
-  board(b, player) { this.riding = b; this.bell = false; this.boardedAt = { x: player.x, y: player.y, floor: player.floor }; b.wait = Math.max(b.wait, 2.5); }
+  board(b, player) { this.riding = b; this.bell = false; this.boardedAt = { x: player.x, y: player.y, floor: player.floor }; b.wait = Math.max(b.wait, 3.2);
+    this.seated = 0; const c = Math.cos(b.heading), s = Math.sin(b.heading), dx = player.x - b.x, dy = player.y - b.y;
+    this.from = [dx * c - dy * s, -(dx * s + dy * c)];                // where the walk to the seat begins, as seen from the bus
+  }
   // Where the player ends up after stepping out of the front door.
   leave(player) {
     const b = this.riding, p = this.spot(b, [-1.25, -4.3], 1.1), c = this.campus;
@@ -331,16 +351,24 @@ export class Buses {
     [player.x, player.y] = c.collide(at.x, at.y, at.z, 0.42);
     player.z = player.floor = c.height(player.x, player.y, at.z); player.heading = b.heading - Math.PI / 2; player.height = player.rise = player.effort = 0;
   }
-  get canLeave() { return !!this.riding && this.riding.wait > 0.3 && this.riding.route.stops[this.riding.next].onMap; }
+  get canLeave() { return !!this.riding && this.seated >= 1 && this.isOpen(this.riding); }
   // Moves the player along with the bus. Returns 'edge' where the road leaves the map.
-  carry(player) {
-    const b = this.riding, p = this.spot(b, MY_SEAT);
+  carry(player, dt = 0) {
+    const b = this.riding;
+    // First through the nearest door and down the aisle to a free seat.
+    this.seated = Math.min(1, this.seated + dt / 1.5);
+    const door = DOORS.reduce((a, z) => (Math.abs(z - this.from[1]) < Math.abs(a - this.from[1]) ? z : a)), way = [this.from, [-HALF.width - 0.3, door], [0, door], [0, MY_SEAT[1]], MY_SEAT];
+    const at = this.seated * (way.length - 1), i = Math.min(way.length - 2, Math.floor(at)), k = at - i, seat = way[i].map((v, j) => v + (way[i + 1][j] - v) * k), p = this.spot(b, seat);
     if (b.z === undefined) return 'edge';
-    Object.assign(player, { x: p.x, y: p.y, z: p.z + 0.16, floor: b.z, heading: b.heading, height: 0, rise: 0, effort: 0 });
+    Object.assign(player, { x: p.x, y: p.y, z: p.z + 0.16, floor: b.z, heading: b.heading, height: 0, rise: 0, effort: this.seated < 1 ? 0.5 : 0 });
+    if (this.seated < 1) player.stride += dt * 9;
     const [x, y] = this.point(b.route, b.s + 7);
     return this.onMap(x, y) ? null : 'edge';
   }
-  get pose() { return { pitch: this.riding.pitch, roll: 0, legs: [1.5, 1.5], arms: [0.5, 0.5] }; }
+  // Where the player looks from once seated, or null while still walking to the seat.
+  eyes(player) { return this.seated < 1 ? null : [player.x, player.y, player.z + 1.8]; }
+  // How to hold the body: sitting, or null while still walking to the seat.
+  get pose() { return this.seated < 1 ? null : { pitch: this.riding.pitch, roll: 0, arms: [[0.5, 0.5], [0.5, 0.5]], legs: [[1.5, -1.4], [1.5, -1.4]] }; }
   // Skips the part of the loop that is not on the map yet.
   skip() {
     const b = this.riding, r = b.route;
@@ -366,6 +394,7 @@ export class BusPanel {
     const $ = (id) => document.getElementById(id);
     this.buses = buses; this.person = null; this.box = $('bus'); this.title = $('bus-title'); this.text = $('bus-text'); this.button = $('bus-do'); this.fade = $('fade');
     this.button.onclick = () => { on(); this.button.blur(); };
+    this.view = $('bus-view'); this.view.onclick = () => { change({ seat: !settings.seat }); this.view.blur(); };
   }
   say(text, seconds = 6) { this.said = text; this.until = this.buses.clock + seconds; }
   update(player, onFoot) {
@@ -374,13 +403,13 @@ export class BusPanel {
     if (buses.riding) {
       const b = buses.riding, stop = buses.nextStop(b), here = b.wait > 0 && b.route.stops[b.next].onMap;
       title = here ? `${b.route.name}: ${stop.name}` : `${b.route.name}. Next stop: ${stop.name}`;
-      text = said ?? (here ? 'The doors are open.' : buses.bell ? 'Stopping at the next stop.' : `${b.captain} is driving.`);
+      text = said ?? (here && buses.isOpen(b) ? 'The doors are open. You can get off here.' : here ? 'At the stop.' : buses.bell ? 'Stopping at the next stop.' : `${b.captain} is driving.`);
       action = buses.canLeave ? 'Get off' : buses.bell ? '' : 'Press the bell';
     } else if (onFoot) {
       const b = buses.openBus(player), stop = buses.stopNear(player);
-      if (b) { title = b.route.name; text = `Next stop: ${this.after(b)}`; action = 'Board'; }
+      if (b) { title = `${b.route.name}: doors open`; text = `Walk in at a green mat. Next stop: ${this.after(b)}`; action = 'Board'; }
       else if (this.person) { title = this.person.name; text = this.person.line; action = 'Talk'; }
-      else if (stop) { title = `${stop.name} bus stop`; text = buses.due(stop).map(({ route, wait }) => `${route.name}: ${wait < 6 ? 'arriving' : wait < 55 ? `${Math.ceil(wait / 10) * 10} s` : `${Math.round(wait / 60)} min`}`).join(', '); }
+      else if (stop) { title = `${stop.name} bus stop`; text = buses.due(stop).map(({ route, wait }) => `${route.name}: ${wait < 6 ? 'arriving' : wait < 55 ? `${Math.ceil(wait / 10) * 10} s` : `${Math.round(wait / 60)} min`}`).join(', '); text += '. Wait here and walk in when the doors open.'; }
       else if (said) title = said;
     } else if (said) title = said;
     this.box.hidden = !title; this.box.classList.toggle('say', !action && !buses.riding);        // nothing to tap: it can sit at the top, out of the way
@@ -391,6 +420,7 @@ export class BusPanel {
     if (this.text.textContent !== text) this.text.textContent = text;
     if (this.button.textContent !== label) this.button.textContent = label;
     this.button.hidden = !action;
+    this.view.hidden = !buses.riding; this.view.textContent = settings.seat ? 'See the bus' : 'Sit inside';
   }
   after(b) { const { stops } = b.route; for (let i = 1; i <= stops.length; i++) { const p = stops[(b.next + i) % stops.length]; if (p.onMap) return p.name; } return ''; }
 }

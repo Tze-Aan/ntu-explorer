@@ -162,21 +162,46 @@ function addCurved(out, rings, height) {
   for (const t of tris) put(t.map((i) => [pts[i].x, pts[i].y]));
 }
 // Upright walls round an outline. low and high are heights or functions of position.
-function addWalls(out, rings, low, high, tint, { bay = 4, storey = FLOOR, from = null, ends = null } = {}) {
+// doors: tells where someone walks through the wall, and at what height, so that an opening is left there.
+function addWalls(out, rings, low, high, tint, { bay = 4, storey = FLOOR, from = null, ends = null, doors = null } = {}) {
   const at = (h, p) => (typeof h === 'function' ? h(p[0], p[1]) : h);
   for (const r of rings) r.forEach((p, i) => {
     const q = r[(i + 1) % r.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
     if (len < 0.05) return;
-    const u = len < 2.5 ? len / bay : Math.max(1, Math.round(len / bay)), k = out.pos.length / 3;
-    for (const [c, uu] of [[p, 0], [q, u]]) {
-      const l = at(low, c), h = at(high, c), zero = from ?? h, foot = land(c[0], c[1]);       // storeys line up with the roof
-      out.rise.push(l - foot, h - foot);
-      out.pos.push(c[0], l, -c[1], c[0], h, -c[1]);
-      out.uv.push(uu, (l - zero) / storey, uu, (h - zero) / storey);
-      for (let s = 0; s < 2; s++) { out.nor.push(dy / len, 0, dx / len); const t = ends && len < 15 && len > 5 ? ends : tint; out.col.push(t.r, t.g, t.b); }
+    const u = len < 2.5 ? len / bay : Math.max(1, Math.round(len / bay)), along = (t) => [p[0] + dx * t, p[1] + dy * t];
+    const panel = (t0, t1, low, high) => {
+      const k = out.pos.length / 3;
+      for (const [c, uu] of [[along(t0), u * t0], [along(t1), u * t1]]) {
+        const l = at(low, c), h = at(high, c), zero = from ?? at(top, c), foot = land(c[0], c[1]);       // storeys line up with the roof
+        out.rise.push(l - foot, h - foot);
+        out.pos.push(c[0], l, -c[1], c[0], h, -c[1]);
+        out.uv.push(uu, (l - zero) / storey, uu, (h - zero) / storey);
+        for (let s = 0; s < 2; s++) { out.nor.push(dy / len, 0, dx / len); const t = ends && len < 15 && len > 5 ? ends : tint; out.col.push(t.r, t.g, t.b); }
+      }
+      out.idx.push(k, k + 2, k + 1, k + 2, k + 3, k + 1);
+    };
+    const top = high, gaps = doors ? openings(along, len, dx / len, dy / len, (c) => at(low, c), (c) => at(high, c), doors) : [];
+    let t = 0;
+    for (const [t0, t1, sill] of gaps) {
+      if (t0 > t) panel(t, t0, low, high);
+      panel(t0, t1, low, sill); panel(t0, t1, sill + DOOR, high); t = t1;
     }
-    out.idx.push(k, k + 2, k + 1, k + 2, k + 3, k + 1);
+    if (t < 1) panel(t, 1, low, high);
   });
+}
+
+const DOOR = 3;                               // how high an opening in a wall is
+// The parts of a wall that people walk through: [from, to, height of the floor], with 0 and 1 as the ends of the wall.
+function openings(along, len, ux, uy, low, high, campus) {
+  const n = Math.ceil(len / 0.5), found = [];
+  const levels = (x, y) => [campus.land(x, y), ...campus.floorsAt(x, y).map((f) => campus.heightOn(f, x, y))].filter((h) => campus.costAt(x, y, h) && Math.abs(campus.height(x, y, h) - h) < 0.3);
+  for (let i = 0; i < n; i++) {
+    const c = along((i + 0.5) / n), a = [c[0] - uy * 0.8, c[1] + ux * 0.8], b = [c[0] + uy * 0.8, c[1] - ux * 0.8], there = levels(...b);
+    const h = levels(...a).find((h) => h > low(c) + 0.2 && h < high(c) - 2 && there.some((g) => Math.abs(g - h) < 0.9)), last = found.at(-1);
+    if (h === undefined) continue;
+    if (last && last[1] === i / n && Math.abs(last[2] - h) < 0.9) { last[1] = (i + 1) / n; last[2] = Math.min(last[2], h); } else found.push([i / n, (i + 1) / n, h]);
+  }
+  return found.filter(([a, b]) => (b - a) * len > 0.9);
 }
 
 // ---- The hill ----------------------------------------------------------------
@@ -316,12 +341,12 @@ function floors(scene, campus, kit) {
   for (const f of every) {
     if (f.z !== undefined) addFlat(tops[f.look] ??= bucket(), f.rings, f.z, true, null, looks[f.look][1]);
     const under = (x, y) => campus.land(x, y) - 1.5;
-    addWalls(sides, f.rings, f.thin ? () => f.z - 0.55 : under, (x, y) => (f.z ?? slopeAt(f, x, y)) - 0.01, white, { bay: 3 });
+    addWalls(sides, f.rings, f.thin ? () => f.z - 0.55 : under, (x, y) => (f.z ?? slopeAt(f, x, y)) - 0.01, white, { bay: 3, doors: campus });
     if (f.ceiling == null) continue;
     const link = f.above === 'link', top = link ? f.ceiling + 0.5 : f.above === 'low' ? f.ceiling + 0.6 : TOP;
     addFlat(ceil[link ? 'blue' : 'plain'], f.rings, f.ceiling, false, null, 4);
     if (f.above === 'deck') continue;
-    addWalls(link ? parapets : over, f.rings, f.ceiling, top + (link ? 1 : 0.9), white);
+    addWalls(link ? parapets : over, f.rings, f.ceiling, top + (link ? 1 : 0.9), white, { doors: campus });
     addFlat(roof, f.rings, top, true, new THREE.Color('#b9bab6'));
   }
   for (const [k, b] of Object.entries(tops)) scene.add(toMesh(b, lambert({ map: looks[k][0], emissive: '#ffffff', emissiveMap: looks[k][0], emissiveIntensity: 0.1 })));

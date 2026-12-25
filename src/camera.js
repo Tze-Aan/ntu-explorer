@@ -19,8 +19,9 @@ export class Follow {
   // Call after the player jumps to another place, so the camera does not fly across campus.
   cut() { this.snap = true; this.view.dist = 1; this.spin = 0; }
 
+  // eyes: on a bus, where the player's eyes are if the view is from the seat, as [x, y, height].
   // way: 'foot', 'air', 'roof' or 'bus'. moving: how hard the player is moving, 0 to 1. guided: walking by itself.
-  update(dt, way, moving, guided, speed, [dx, dy, dz], wide) {
+  update(dt, way, moving, guided, speed, [dx, dy, dz], wide, eyes = null) {
     const { view, player: p } = this;
     // Dragging, slightly smoothed, because a finger moves in little steps.
     this.todo[0] += dx * 0.0052 * settings.turn; this.todo[1] += dy * 0.004 * settings.turn;
@@ -91,6 +92,12 @@ export class Follow {
     this.down = (this.down ?? 0) + ((this.show > 0 && this.card ? 1.25 : 0) - (this.down ?? 0)) * ease(3, dt);
     const ahead = 1.5 * Math.min(1, view.dist / 3);
     this.camera.lookAt(this.x - sx * ahead, this.eye + 1.5 - this.down, -(this.y - sy * ahead));
+    this.seated = eyes || this.seated > 0.01 ? (this.seated ?? 0) + ((eyes ? 1 : 0) - (this.seated ?? 0)) * (still ? 1 : ease(6, dt)) : 0;
+    if (eyes) {                                  // look out from the seat
+      const [ex, ey, ez] = eyes, c = this.camera.position, k = this.seated > 0.97 ? 1 : this.seated, tilt = Math.sin(0.3 - view.pitch) * 4;
+      c.set(c.x + (ex - c.x) * k, c.y + (ez - c.y) * k, c.z + (-ey - c.z) * k);
+      this.camera.lookAt(c.x - sx * 4, c.y + tilt * k - (1 - k) * 2, c.z + sy * 4);
+    }
 
     const fov = still || way !== 'air' ? wide : wide + Math.max(this.high * 8, Math.min(9, (speed - 10) * 0.7));
     if (Math.abs(this.camera.fov - fov) > 0.02) { this.camera.fov += (fov - this.camera.fov) * ease(2.2, dt); this.camera.updateProjectionMatrix(); }
