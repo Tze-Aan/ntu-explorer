@@ -6,7 +6,7 @@ Every entry was read by eye from satellite views and street photos and typed in 
 Units are metres, x east and y north, the same as in build_map.py. Angles are in degrees,
 anticlockwise from east.
 """
-import math
+import json, math, os
 import shapely, shapely.affinity, shapely.geometry as g
 from shapely.ops import unary_union
 
@@ -20,9 +20,13 @@ P, box = g.Polygon, g.box
 # ---- Not buildings: courts, pools, steps and covered walks that the map calls buildings ----
 DROP = [(803, 303), (784, 308), (822, 298), (875, 283), (870, 323), (858, 328), (860, 287), (847, 290), (910, 529), (741, 501), (765, 500),
         (375, 273), (-306, 475), (-276, 525), (-270, 486), (-291, 578), (-132, -81), (58, -25), (-60, 274), (-245, -418), (-238, -389), (246, -96), (860, 478), (396, -160),
-        (899, 315), (884, 319), (890, 279), (772, 423), (-428, 518), (-343, 514), (479, 1052)]
+        (899, 315), (884, 319), (890, 279), (772, 423), (-428, 518), (-343, 514), (479, 1052), (453, 620), (452, 749)]
 def dropped(q): return any(q.contains(g.Point(p)) or q.distance(g.Point(p)) < 1 for p in DROP)
 
+HALLS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'halls.json')))      # name boards, porches, palms and parking at the halls
+HALL_CLEAR = unary_union([g.Point(b[2], b[3]).buffer(5) for b in HALLS['boards']] + [g.Point(b[1], b[2]).buffer(9) for b in HALLS['porches']] + [g.Point(x, y).buffer(r) for x, y, r in HALLS['clear']] + [g.LineString([b[:2], b[2:4]]).buffer(4) for b in HALLS['bays']])
+RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9)                                 # the brick road between Halls 3 and 16
+PAVERS = unary_union([g.Point(b[1], b[2]).buffer(27) for b in HALLS['porches']])
 # ---- Yards inside buildings, open to the sky ----
 YARDS = [P([(-244, -74), (-206, -74), (-203, -102), (-241, -108)]),                      # Biological Sciences: a lawn with a round pavilion
          P([(72.6, 115), (72.6, 160), (87, 160), (87, 141), (133, 141), (133, 90), (118, 90), (118, 115)]),      # Academic Block North
@@ -39,8 +43,8 @@ def opened(q):
 
 # ---- What the roofs are made of: where, for which styles, tiled or flat, colour ----
 H, T = ('hall', 'redhall', 'office', 'brownhall'), ('tower',)
-ROOFS = [(box(600, 125, 716, 356), H, 'tile', '#75665b'), (box(716, 280, 765, 345), H, 'tile', '#75665b'),                                     # Hall 2
-         (box(440, -195, 613, -88), H, 'flat', '#d6d4cb'),                                  # Hall 4
+ROOFS = [(box(-40, 440, 140, 660), ('limehall',), 'tile', '#a8654c'), (box(600, 125, 716, 356), H, 'tile', '#75665b'), (box(716, 280, 765, 345), H, 'tile', '#75665b'),                                     # Hall 2
+         (box(440, -195, 613, -88), H, 'flat', '#e6e8e8'),                                  # Hall 4
          (box(613, -190, 765, -60), H, 'flat', '#8f8f9c'),        # Hall 5
          (box(590, 600, 612, 640), T, 'tile', '#74483c'), (box(520, 560, 720, 700), T, 'tile', '#74483c'), (box(850, 590, 930, 640), T, 'tile', '#74483c'),      # Nanyang Heights, Nanyang View and the Meadows
          (box(440, 1035, 510, 1080), H, 'flat', '#e2e0d9'),
