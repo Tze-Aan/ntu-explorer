@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { insideRings } from './campus.js';
 import { cutIntoTiles } from './tiles.js';
 import { PHONE } from './config.js';
-import { dress, skyDome, seeThrough, tick, SUN, HAZE } from './looks.js';
+import { dress, skyDome, seeThrough, tick, SUN, HAZE, toned } from './looks.js';
 
 export const FLOOR = 3.8;       // height of one storey
 
@@ -17,7 +17,7 @@ const dummy = new THREE.Object3D();
 const BLOCK = new THREE.BoxGeometry(1, 1, 1);
 
 export function buildWorld(scene, campus) {
-  scene.fog = new THREE.Fog(HAZE, 170, 780);
+  scene.fog = new THREE.Fog(toned(HAZE), 170, 780);
   scene.add(skyDome(), new THREE.HemisphereLight('#d6e5f5', '#b0a78c', 2.05));
   const sun = new THREE.DirectionalLight('#ffe8c2', 3.5);
   sun.castShadow = true;

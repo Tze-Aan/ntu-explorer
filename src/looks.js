@@ -16,6 +16,13 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
     return mix(color * to / peak, vec3(to), 1.0 - 1.0 / (0.18 * (peak - to) + 1.0));
   }`);
 export const TONE = THREE.CustomToneMapping;
+// The same sum for one colour. Fog is mixed in after this step, so it needs a colour that has already been through it.
+export function toned(hex) {
+  const c = new THREE.Color(hex), knee = 0.62, room = 1 - knee, peak = Math.max(c.r, c.g, c.b);
+  if (peak < knee) return c;
+  const to = 1 - (room * room) / (peak + room - knee);
+  return c.multiplyScalar(to / peak).lerp(new THREE.Color(to, to, to), 1 - 1 / (0.18 * (peak - to) + 1));
+}
 
 const vec = (hex) => { const c = new THREE.Color(hex); return `vec3(${[c.r, c.g, c.b].map((v) => v.toFixed(4)).join(', ')})`; };
 
