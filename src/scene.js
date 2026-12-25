@@ -92,7 +92,7 @@ export class Scene {
     }
     add('news', 'Heard any news?', () => {
       const who = this.group.find((s) => life.news(s, this.known)?.secret) ?? this.group.find((s) => life.news(s, this.known)) ?? lead, n = life.news(who, this.known);
-      this.tell(who, n ? n.text : pick(life.students.nonews).replace('{place}', life.busiest(lead.node)));
+      this.tell(who, n ? n.text : (Math.random() < 0.6 && life.shows.hint(this.player)?.replace('Live now:', 'There is a show on right now!')) || pick(life.students.nonews).replace('{place}', life.busiest(lead.node)));
       if (n) { this.told.add(n.id); if (n.secret) this.on.secrets.hear(n.id); }
     });
     add('where', 'Where are you heading?', () => {

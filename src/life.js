@@ -14,15 +14,15 @@ const spread = (a, b) => a + Math.random() * (b - a);
 const near = (a, b, d) => Math.abs(a.x - b.x) < d && Math.abs(a.y - b.y) < d && Math.abs(a.z - b.z) < 2.5 && Math.hypot(a.x - b.x, a.y - b.y) < d;
 const store = (key, value) => { try { if (value === undefined) return JSON.parse(localStorage.getItem(key)); localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } return null; };
 
-export async function loadLife(campus, guide) {
+export async function loadLife(campus, guide, shows) {
   const get = async (f) => { const r = await fetch(new URL(`../data/${f}.json`, import.meta.url)); if (!r.ok) throw new Error(`${f}.json did not load (${r.status})`); return r.json(); };
   const [students, talk, walks] = await Promise.all(['students', 'chatter', 'walks'].map(get));
-  return new Life(campus, guide, students, talk, walks);
+  return new Life(campus, guide, shows, students, talk, walks);
 }
 
 export class Life {
-  constructor(campus, guide, students, talk, walks) {
-    Object.assign(this, { campus, guide, students, talk }); this.clock = 0; this.recent = []; this.weather = null;
+  constructor(campus, guide, shows, students, talk, walks) {
+    Object.assign(this, { campus, guide, shows, students, talk }); this.clock = 0; this.recent = []; this.weather = null;
     this.met = new Set(store('explorer-met') ?? []);
     this.build(walks.map === fingerprint(campus) ? walks.walks : this.oldWalks());
     this.list = students.names.map((name, i) => {
@@ -46,7 +46,9 @@ export class Life {
       if (place && !nodes.has(id)) nodes.set(id, { id, place, links: [], circles: null, prof: place.role === 'prof' ? this.guide.keeper(place) : null });
       return nodes.get(id);
     };
-    for (const { a, b, pts } of walks) {
+    // Nobody walks across a stage.
+    const clear = ({ pts }) => !this.shows.stages.some((s) => pts.some((p, i) => { const q = pts[i - 1] ?? p, dx = p[0] - q[0], dy = p[1] - q[1], t = Math.max(0, Math.min(1, ((s.x - q[0]) * dx + (s.y - q[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.abs(p[2] - s.z) < 3 && Math.hypot(q[0] + dx * t - s.x, q[1] + dy * t - s.y) < 6; }));
+    for (const { a, b, pts } of walks.filter(clear)) {
       const from = node(a), to = node(b);
       if (!from || !to) continue;
       const len = [0]; for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
@@ -79,7 +81,7 @@ export class Life {
     for (const ground of [1.4, 2.3]) for (let r = 3.5; r < (out.length ? 13 : 24) && out.length < 3; r += 1.6) for (let a = 0; a < 9 && out.length < 3; a++) {
       const cx = x + Math.sin(a * 2.4 + r) * r, cy = y + Math.cos(a * 2.4 + r) * r, cost = campus.costAt(cx, cy, z);
       if (node.id === START && Math.hypot(cx - x - 3, cy - y + 4) < 4.5) continue;            // where the player begins
-      if (!cost || cost > ground || cost === ROAD || out.some((c) => Math.hypot(c.x - cx, c.y - cy) < 5.5) || this.guide.keepers.some((k) => Math.hypot(k.x - cx, k.y - cy) < 3.2 && Math.abs(k.z - z) < 3)) continue;
+      if (!cost || cost > ground || cost === ROAD || out.some((c) => Math.hypot(c.x - cx, c.y - cy) < 5.5) || this.shows.stages.some((s) => Math.hypot(s.x - cx, s.y - cy) < 11) || this.guide.keepers.some((k) => Math.hypot(k.x - cx, k.y - cy) < 3.2 && Math.abs(k.z - z) < 3)) continue;
       const h = campus.stroll(x, y, z, cx, cy);
       if (h === null) continue;
       const seats = Array.from({ length: SEATS }, (_, k) => { const t = (k / SEATS) * Math.PI * 2 + a; return { x: cx + Math.sin(t) * CIRCLE, y: cy + Math.cos(t) * CIRCLE, z: h }; });

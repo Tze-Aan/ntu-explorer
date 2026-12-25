@@ -23,6 +23,7 @@ const PARTS = [
   { geo: new THREE.TorusGeometry(0.036, 0.007, 5, 8, Math.PI).rotateZ(Math.PI), color: 'face', at: [0, 1.575, -0.168] },
   { geo: new THREE.BoxGeometry(0.33, 0.42, 0.17), color: 'bag', at: [0, 1.17, 0.22] },
 ];
+const ARM = PARTS.findIndex((p) => p.color === 'skin' && p.swing), TORSO = PARTS.findIndex((p) => p.color === 'top'), LOWER = new THREE.Matrix4().makeTranslation(...PARTS[TORSO].at.map((v) => -v));
 
 export class People {
   constructor(scene, outfits) {
@@ -42,6 +43,7 @@ export class People {
 
   // heading 0 is north, turning clockwise. effort is 0 when still and 1 at a run.
   // act, if given, sets the body for moves other than walking: { pitch, roll, arms: [right, left], legs: [right, left] }.
+  // It can also have out: [right, left], how far the arms are lifted sideways, and only: 'legs', for someone inside a costume.
   pose(i, x, y, height, heading, stride, effort, act) {
     this.at[i] = height < -500 ? [0, -1e6] : [x, y];              // far below the ground means not there
     this.body.position.set(x, height + Math.abs(Math.sin(stride)) * 0.05 * effort, -y);
@@ -50,12 +52,17 @@ export class People {
     PARTS.forEach((p, k) => {
       if (p.color === 'bag' && this.bare[i]) return;                 // stays zero, so it is not drawn
       this.part.position.set(...p.at);
-      const limb = act && p.swing && (p.color === 'legs' || p.color === 'shoes' ? act.legs : act.arms)[p.at[0] > 0 ? 0 : 1];
-      this.part.rotation.set(limb ?? (p.swing ?? 0) * Math.sin(stride) * 0.95 * effort, 0, p.lean ?? 0);
+      const leg = p.color === 'legs' || p.color === 'shoes';
+      if (act?.only === 'legs' && !leg) { this.meshes[k].userData.poses.fill(0, i * 16, i * 16 + 16); return; }
+      const limb = act && p.swing && (leg ? act.legs : act.arms)[p.at[0] > 0 ? 0 : 1];
+      this.part.rotation.set(limb ?? (p.swing ?? 0) * Math.sin(stride) * 0.95 * effort, 0, (p.lean ?? 0) + (act?.out && p.lean ? Math.sign(p.lean) * act.out[p.lean > 0 ? 0 : 1] : 0));
       this.part.updateMatrixWorld();
       this.part.matrixWorld.toArray(this.meshes[k].userData.poses, i * 16);
     });
   }
+  // Where someone's arm (0 is the right one) or body is, to put things in their hands or on them.
+  limb(i, side, m) { return m.fromArray(this.meshes[ARM + side].userData.poses, i * 16); }
+  torso(i, m) { return m.fromArray(this.meshes[TORSO].userData.poses, i * 16).multiply(LOWER); }
   watch(x, y) { this.from = [x, y]; }             // where the player is
   // Call once everyone is posed. Only the people close enough to see are drawn.
   commit() {

@@ -4,7 +4,7 @@ import { settings, change, SHIRTS } from './settings.js';
 import { TITLE, HERO, REAL_WALK_SPEED, PHONE } from './config.js';
 
 const $ = (id) => document.getElementById(id);
-const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help', Live: 'Halls', Play: 'Sport', Prof: 'Prof' };
+const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help', Live: 'Halls', Play: 'Sport', Prof: 'Prof', Show: 'Shows' };
 const SHOW = [['', 'All'], ['Eat', 'Food'], ['Study', 'Study'], ['Learn', 'Classes'], ['Prof', 'Profs'], ['Help', 'Help']];
 const ONLY = { Eat: [['open', 'Open now'], ['halal', 'Halal certified'], ['veg', 'Vegetarian']], Study: [['open', 'Open now'], ['quiet', 'Quiet area']] };
 export const metres = (m) => (m < 1000 ? `${Math.max(5, Math.round(m / 5) * 5)} m` : `${(m / 1000).toFixed(1)} km`);
@@ -99,10 +99,11 @@ export class UI {
     $('card-next').classList.toggle('primary', !keeper);
     $('card-stats').textContent = stats;
     // Places found along the way get a small note, so they never cover the path.
-    $('card').classList.toggle('note', !stats);
+    const small = !stats || place.role === 'stage';           // do not cover the show either
+    $('card').classList.toggle('note', small);
     $('card').hidden = true; void $('card').offsetWidth; $('card').hidden = false;
     clearTimeout(this.cardTimer);
-    if (!stats) this.cardTimer = setTimeout(() => { $('card').hidden = true; }, 9000);
+    if (small) this.cardTimer = setTimeout(() => { $('card').hidden = true; }, 9000);
   }
 
   // A small thing to find, now found.
@@ -183,6 +184,10 @@ export class UI {
     for (const b of this.buses?.list ?? []) if (b.shown) {
       g.save(); g.translate(px(b.x), py(b.y)); g.rotate(b.heading); g.fillStyle = b.route.color; g.strokeStyle = '#fff'; g.lineWidth = 1.5 / scale;
       g.beginPath(); g.rect(-4 / scale, -9 / scale, 8 / scale, 18 / scale); g.fill(); g.stroke(); g.restore();
+    }
+    for (const s of this.shows?.programme().on ?? []) {              // a yellow music note where a show is on
+      g.save(); g.translate(px(s.stage.x), py(s.stage.y)); g.scale(1 / scale, 1 / scale); g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fillStyle = '#f2b51d'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#16264f'; g.beginPath(); g.ellipse(-2, 4, 3.2, 2.5, 0, 0, 7); g.fill(); g.fillRect(0, -6, 1.8, 10); g.fillRect(0, -6, 5, 2.6); g.restore();
     }
     for (const p of marks) {
       g.beginPath(); g.arc(px(p.x), py(p.y), 6 / scale, 0, 7);

@@ -24,6 +24,7 @@ Then open the address it prints. On Vercel, import this repository, choose the "
 | Shoot up above the rooftops for a view of campus | Q | Zip |
 | Up there: pull yourself to a roof ahead, or dash | Q again | Zip again |
 | Talk to someone, or join a conversation | E next to them, then Enter and 1 to 5 | The Talk or Join in button |
+| See who performs where and when, cheer at a show | E at a show | What's on, then the Cheer button |
 | Board a bus, press the bell, get off | E at a bus stop | The button that appears |
 | Map | M, then drag and scroll | Tap the minimap, then drag and pinch |
 
@@ -55,6 +56,12 @@ Profs have their name and module over their heads, such as `[MH1810] Prof Cal Cu
 
 Sources, all from December 2026: NTU's outlet directory, facilities booking list, library pages, academic calendars and module pages (each prof links to theirs). The clinic's hours come from [NTU](https://www.ntu.edu.sg/life-at-ntu/health-safety-and-emergency/health-care), the gym from [NTU](https://ntu.edu.sg/life-at-ntu/recreational-spaces-facilities/sports-recreation-centre/sports-facilities/north-hill-gym), ATMs and toilets from OpenStreetMap, and the prayer rooms from a [community list](https://www.musollahsg.com/ntu.html) without a date.
 
+## Performances
+
+Twelve groups perform on four stages, and the audience claps along. Every stage has a new act every 3 minutes, and the stages take turns, so there is always something on. **What's on** lists what is playing and what comes next, and walks you there. The schedule follows the real clock, so everyone sees the same show at the same moment. See all twelve to complete the list.
+
+The groups, their names and their members are made up, on purpose. The kinds of groups are kinds that NTU has (its [arts and culture clubs](https://www.ntu.edu.sg/life-at-ntu/student-life/find-your-tribe/arts-culture/arts---culture-clubs) and the Cultural Activities Club's yearly reports). Dikir barat is our own addition. The North Spine canopy is where the [2026 Welcome Week](https://www.ntususg.org/welcome-week) had 15-minute performances at lunchtime, and club reports also name the South Spine concourse, the green space at the North Spine and the walkway by Nanyang Auditorium. Exactly where each stage stands, and how often there are shows, is made up for the game. The music is made by code, and none of it is an existing song.
+
 ## What to edit
 
 | To change | Edit |
@@ -70,6 +77,10 @@ Sources, all from December 2026: NTU's outlet directory, facilities booking list
 | Study spots and library hours | `data/study.json` |
 | Clinic, gym, ATMs, toilets and prayer rooms | `data/services.json` |
 | Everyday words the search understands | `SAME` at the top of `src/guide.js` |
+| Names of the performing groups, and where the stages are | `data/shows.json` |
+| How often there are shows | `SLOT` at the top of `src/shows.js` |
+| How each group moves, what they wear and carry | `src/acts.js` |
+| The music at the shows | `src/music.js` |
 | Sounds | `src/sound.js` (made by code, nothing to download) |
 | Picture and words shown when the link is shared | `icons/share.jpg` and the `og:` lines in `index.html` |
 | Class venues and where each block is | `data/venues.json` |
