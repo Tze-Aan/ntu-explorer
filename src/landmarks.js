@@ -1,0 +1,231 @@
+// The places that make NTU look like NTU, each drawn by hand: the glass roof over the
+// plaza, the library's ring, the sports ground, the unfinished train stations and more.
+// Everything was drawn from scratch by looking at satellite views and street photos.
+// Numbers are metres on the map: x east, y north.
+import * as THREE from '../vendor/three.module.min.js';
+
+const WHITE = '#eceeed', PALE = '#dedcd4';
+const turnTo = (a) => (a * Math.PI) / 180;
+
+export function landmarks(campus, t) {
+  plazaRoof(campus, t);
+  libraryRing(campus, t);
+  heritageGround(campus, t);
+  lakePavilion(campus, t);
+  adminWalk(campus, t);
+  gardens(campus, t);
+  sportsCentre(campus, t);
+  education(campus, t);
+  stations(campus, t);
+}
+
+// ---- North Spine ----------------------------------------------------------------
+// A flat, see-through roof with a white grid, high above the plaza, on columns that branch like trees.
+function plazaRoof(campus, { scene, kit, toMesh, bucket, addFlat, lambert, canvasTexture }) {
+  const Z = 17.4, glass = bucket(), CELL = 2.6;
+  const parts = [[-60, 116, -23.5, 214], [-91, 178, -60, 214]];
+  for (const [x0, y0, x1, y1] of parts) addFlat(glass, [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]], Z, true, null, CELL * 4);
+  const grid = canvasTexture(256, 256, (g) => {
+    g.clearRect(0, 0, 256, 256); g.fillStyle = 'rgba(206,220,226,.34)'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = 'rgba(240,242,241,.95)'; for (let i = 0; i < 4; i++) { g.fillRect(i * 64, 0, 7, 256); g.fillRect(0, i * 64, 256, 7); }
+  }, true);
+  const roof = toMesh(glass, new THREE.MeshLambertMaterial({ map: grid, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+  roof.receiveShadow = false; scene.add(roof);
+  for (const [x0, y0, x1, y1] of parts) {                     // the steel frame under the glass
+    for (let y = y0; y <= y1 + 0.1; y += (y1 - y0) / Math.round((y1 - y0) / 10.4)) kit.bar(WHITE, [x0, y, Z - 0.4], [x1, y, Z - 0.4], 0.24, null, 0.5);
+    for (let x = x0; x <= x1 + 0.1; x += (x1 - x0) / Math.round((x1 - x0) / 10.4)) kit.bar(WHITE, [x, y0, Z - 0.4], [x, y1, Z - 0.4], 0.24, null, 0.5);
+  }
+  const tree = (x, y, foot) => {
+    kit.bar(WHITE, [x, y, foot], [x, y, foot + (Z - foot) * 0.52], 0.5);
+    for (const [dx, dy] of [[4.4, 4.4], [-4.4, 4.4], [4.4, -4.4], [-4.4, -4.4]]) kit.bar(WHITE, [x, y, foot + (Z - foot) * 0.48], [x + dx, y + dy, Z - 0.5], 0.24);
+  };
+  for (const y of [126, 146, 168, 195, 208]) for (const x of [-43.4, -30.9]) tree(x, y, 4.3);
+  for (const x of [-88, -77]) for (const y of [174.6, 192.2]) tree(x, y, campus.land(x, y));
+  // White flat roofs on both sides of the open lane to the west, and a square one where it meets the plaza.
+  for (const [x, y, w, d, h] of [[-124, 190.6, 26, 3.2, 5.2], [-124, 177.2, 26, 3.6, 5.2], [-99.3, 184, 16, 9.4, 6.4]]) {
+    kit.box(WHITE, x, y, h, w, d, 0.35);
+    for (const u of [-w / 2 + 1, w / 2 - 1]) for (const v of [-d / 2 + 0.5, d / 2 - 0.5]) kit.box(WHITE, x + u, y + v, campus.land(x + u, y + v), 0.28, 0.28, h - campus.land(x + u, y + v));
+  }
+}
+
+// Lee Wee Nam Library: a ring of white and dark spokes round a smaller round roof.
+function libraryRing(campus, { kit, CYL }) {
+  const x = -38, y = 222, Z = 21.9, n = 56;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+    if (s < -0.12) continue;                                   // the south side is joined to the spine
+    kit.bar('#f0f1ee', [x + c * 15, y + s * 15, Z + 0.5], [x + c * 32, y + s * 32, Z + 0.1], 1.5, null, 0.5);
+    kit.bar('#4a5660', [x + Math.cos(a + 0.056) * 15.5, y + Math.sin(a + 0.056) * 15.5, Z + 0.15], [x + Math.cos(a + 0.056) * 31.5, y + Math.sin(a + 0.056) * 31.5, Z - 0.1], 1.4, null, 0.3);
+  }
+  for (let i = 0; i < 40; i++) {
+    const a = -0.13 + (i / 40) * (Math.PI + 0.26), b = -0.13 + ((i + 1) / 40) * (Math.PI + 0.26);
+    kit.bar('#f3f4f1', [x + Math.cos(a) * 32.8, y + Math.sin(a) * 32.8, Z + 0.4], [x + Math.cos(b) * 32.8, y + Math.sin(b) * 32.8, Z + 0.4], 1.5, null, 0.9);
+  }
+  kit.add(CYL, '#c9c4bb', x, y, Z + 0.7, 13.4, 1.6, 13.4); kit.add(CYL, '#eff0ed', x, y, Z + 0.35, 14.4, 1.2, 14.4);
+}
+
+// ---- Yunnan Garden, the lake and the Chinese Heritage Centre -------------------------
+function heritageGround(campus, { scene, kit, canvasTexture, bush }) {
+  // The university motto, set in white characters on the lawn.
+  const words = '自强不息力求上进', from = [313, -258], to = [379, -203], turn = Math.atan2(to[1] - from[1], to[0] - from[0]);
+  [...words].forEach((w, i) => {
+    const k = (i + (i > 3 ? 0.7 : 0)) / 7.7, x = from[0] + (to[0] - from[0]) * k, y = from[1] + (to[1] - from[1]) * k;
+    const map = canvasTexture(128, 128, (g) => { g.clearRect(0, 0, 128, 128); g.fillStyle = '#ffffff'; g.font = '700 112px "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "WenQuanYi Zen Hei", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, 64, 68); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map, alphaTest: 0.4 }));
+    m.position.set(x, Math.max(...[[0, 0], [2, 2], [-2, 2], [2, -2], [-2, -2]].map(([a, b]) => campus.land(x + a, y + b))) + 0.1, -y); m.rotation.y = turn; scene.add(m);
+  });
+  // White lines along the ridges and hips of the slate roof.
+  const b = campus.buildings.find((q) => q.style === 'heritage'); if (!b) return;
+  const a = turnTo(39.6), at = (u, v, h) => [312.2 + u * Math.cos(a) - v * Math.sin(a), -187.5 + u * Math.sin(a) + v * Math.cos(a), h];
+  for (const [u0, u1] of [[-50, -13], [13, 50]]) { kit.bar('#eceae2', at(u0, 0, b.top + 5.2), at(u1, 0, b.top + 5.2), 0.5, null, 0.5); for (const u of [u0, u1]) kit.bar('#eceae2', at(u, -4, b.top + 3.2), at(u, 4, b.top + 3.2), 0.5, null, 0.5); }
+  for (let i = 0; i < 16; i++) { const u = -46 + i * 6.1; if (Math.abs(u) > 12) { const [x, y] = at(u, -14, 0); bush(kit, x, y, campus.land(x, y), 1, i); } }
+}
+// A round, pale gold roof on slim columns, standing over the edge of the lake.
+function lakePavilion(campus, { kit, CYL }) {
+  const x = 397, y = -161, foot = Math.max(campus.land(388, -168), campus.land(x, y)) + 0.35;
+  kit.add(CYL, '#c8bfae', x, y, foot - 0.6, 12, 1.3, 12);
+  kit.add(CYL, '#d8cda0', x, y, foot + 5, 12.6, 0.35, 12.6); kit.add(CYL, '#efe9d2', x, y, foot + 4.8, 12.8, 0.2, 12.8);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; kit.add(CYL, '#e9e6dc', x + Math.cos(a) * 10.6, y + Math.sin(a) * 10.6, foot + 2.4, 0.2, 4.9, 0.2); }
+}
+
+// ---- Round the Administration Building and the School of Biological Sciences -----------
+function adminWalk(campus, { kit, CYL }) {
+  // The big round white canopy where the walkways meet
+  const x = -51, y = -111, z = campus.height(x, y);
+  kit.add(CYL, '#f1f0ea', x, y, 5.6, 10.6, 0.4, 10.6); kit.add(CYL, WHITE, x, y, (z + 5.6) / 2, 0.55, 5.6 - z, 0.55); kit.add(CYL, PALE, x, y, 5.95, 1.8, 0.35, 1.8);
+  // The glass dome of the Nanyang Executive Centre
+  const nec = campus.buildings.find((b) => b.name === 'Nanyang Executive Center');
+  if (nec) { kit.add(CYL, '#e9e6dd', 729, 652, nec.top + 2, 11.5, 5, 11.5); kit.add(DOME, '#7fa3ad', 729, 652, nec.top + 4.5, 10, 5, 10); }
+  // Round canopies on the covered walk by the Student Services Centre
+  for (const [cx, cy, r] of [[217, 81, 5.5], [244, -116, 5]]) { const f = campus.height(cx, cy); kit.add(CYL, '#f1f0ea', cx, cy, f + 4, r, 0.3, r); kit.add(CYL, WHITE, cx, cy, f + 2, 0.3, 4, 0.3); }
+  // The round pavilion on the lawn of the School of Biological Sciences
+  const f = campus.land(-222, -90); kit.add(CYL, '#d9cfbf', -222, -90, f + 0.05, 10.2, 0.3, 10.2); kit.add(CYL, '#efe9de', -222, -90, f + 4.4, 8.4, 0.5, 8.4);
+  for (let i = 0; i < 10; i++) { const a = i * 0.628; kit.add(CYL, WHITE, -222 + Math.cos(a) * 7.6, -90 + Math.sin(a) * 7.6, f + 2.2, 0.2, 4.4, 0.2); }
+  // The brown canopy of leaf-like plates in the yard of Academic Block North
+  const base = campus.land(102, 129), h = 2.6;
+  for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) {
+    const u = 102 + i * 5 + (j % 2 ? 2.5 : 0), v = 128.5 + j * 4.6;
+    if (((u - 102) / 17) ** 2 + ((v - 128.5) / 12.5) ** 2 > 1) continue;
+    kit.add(CYL, (i + j) % 2 ? '#a5694c' : '#b27a5a', u, v, h + ((i + j) % 2 ? 0.25 : 0), 3.3, 0.2, 3.3);
+    if ((i + j) % 2) kit.box('#2f3846', u, v, h + 0.4, 3.6, 3.6, 0.08, 0.6); else kit.box('#7d5a48', u, v, base, 0.3, 0.3, h - base);
+  }
+}
+// Plants on the lower roofs in the middle of the long blocks.
+function gardens(campus, { kit, bush, box }) {
+  for (const b of campus.buildings) {
+    if (b.colour !== '#8a7a68') continue;
+    const m = box(b.rings[0]), at = (u, v) => [m.x + u * Math.cos(m.a) - v * Math.sin(m.a), m.y + u * Math.sin(m.a) + v * Math.cos(m.a)];
+    for (const u of [m.l - 2, m.l - 4.4]) for (const s of [-1, 1]) for (const v of [-1, 1]) bush(kit, ...at(s * u, v * (m.w - 1.4)), b.top + 0.3, 1.4, Math.round(u + s + v));
+    for (let u = -m.l + 12; u < m.l - 8; u += 9) kit.box('#c9c0b2', ...at(u, 0), b.top, 1.2, 1.2, 0.5, m.a);
+  }
+}
+
+// ---- Sports and Recreation Centre -----------------------------------------------------
+// Tents with peaks: a square of white cloth pulled up in the middle.
+function tent(kit, x, y, w, d, foot, high, turn) {
+  const c = Math.cos(turn), s = Math.sin(turn), at = (u, v, h) => [x + u * c - v * s, y + u * s + v * c, h];
+  for (const u of [-w / 2, w / 2]) for (const v of [-d / 2, d / 2]) kit.bar('#d6d9d8', at(u, v, foot), at(u, v, high), 0.16);
+  kit.add(CONE, '#f4f3ee', x, y, high + 0.9, w * 0.72, 1.8, d * 0.72, turn);
+}
+const DOME = new THREE.SphereGeometry(1, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+const CONE = new THREE.CylinderGeometry(0.16, 1, 1, 4, 1, true).rotateY(Math.PI / 4).scale(0.98, 1, 0.98);
+function sportsCentre(campus, { kit }) {
+  courtThings(campus, kit);
+  const a = turnTo(75.6), at = (x, y) => campus.land(x, y);
+  for (let i = 0; i < 9; i++) { const u = (i - 4) * 5.2, x = 768.5 + u * Math.cos(a), y = 409 + u * Math.sin(a); tent(kit, x, y, 5, 8.5, at(x, y), at(x, y) + 3.6, a); }
+  for (let i = 0; i < 3; i++) { const x = 744 + i * 6, y = 388 - i * 1.6; tent(kit, x, y, 6, 8, at(x, y), at(x, y) + 3.6, a); }
+  for (const s of [-1, 1]) goal(kit, 830 + s * 50 * 0.282, 425 + s * 50 * 0.959, at(830 + s * 50 * 0.282, 425 + s * 50 * 0.959), turnTo(73.6), 7.3);
+}
+function goal(kit, x, y, z, turn, wide, high = 2.4) {        // turn: the direction of the pitch
+  const p = (v, h, u = 0) => [x + u * Math.cos(turn) - v * Math.sin(turn), y + u * Math.sin(turn) + v * Math.cos(turn), z + h];
+  kit.bar('#f7f7f5', p(-wide / 2, 0), p(-wide / 2, high), 0.12); kit.bar('#f7f7f5', p(wide / 2, 0), p(wide / 2, high), 0.12); kit.bar('#f7f7f5', p(-wide / 2, high), p(wide / 2, high), 0.12);
+}
+
+// ---- National Institute of Education -----------------------------------------------------
+function education(campus, { scene, kit, toMesh, bucket, lambert }) {
+  // A white tent with four peaks over the courts
+  const x0 = -320.5, x1 = -265.5, y0 = 541, y1 = 577, foot = campus.land(-293, 559), N = 44, M = 30, cloth = bucket();
+  const peaks = [[-303, 550], [-282, 550], [-303, 566], [-282, 566]];
+  const high = (x, y) => foot + 5.4 + Math.max(...peaks.map(([px, py]) => 6.2 * Math.exp(-Math.hypot(x - px, (y - py) * 1.15) / 4.6)));
+  for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const x = x0 + ((x1 - x0) * i) / N, y = y0 + ((y1 - y0) * j) / M; cloth.pos.push(x, high(x, y), -y); cloth.uv.push(0, 0); }
+  for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const k = j * (N + 1) + i; cloth.idx.push(k, k + 1, k + N + 1, k + 1, k + N + 2, k + N + 1); }
+  scene.add(toMesh(cloth, lambert({ color: '#f5f3ec', side: THREE.DoubleSide, emissive: '#f5f3ec', emissiveIntensity: 0.15 }), { cast: true }));
+  for (const [x, y] of peaks) kit.bar(WHITE, [x, y, foot], [x, y, foot + 11.8], 0.35);
+  for (const x of [x0, (x0 + x1) / 2, x1]) for (const y of [y0, y1]) kit.bar(WHITE, [x, y, foot], [x, y, foot + 5.6], 0.28);
+}
+
+// ---- The Jurong Region Line ----------------------------------------------------------------
+// Two stations have part of their curved grey roof. The one on Nanyang Crescent is still a pit.
+function stations(campus, { scene, kit, toMesh, bucket, lambert }) {
+  for (const [x, y, long, wide, turn] of [[601, 899, 100, 27, 61], [-291, -272, 92, 28, -69]]) {
+    const b = campus.buildings.filter((q) => q.style === 'station').sort((p, q) => Math.hypot(p.rings[0][0][0] - x, p.rings[0][0][1] - y) - Math.hypot(q.rings[0][0][0] - x, q.rings[0][0][1] - y))[0];
+    if (!b) continue;
+    const a = turnTo(turn), at = (u, v, h) => [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a), h], roof = bucket(), deck = b.top;
+    const arch = (v) => deck + 7.6 + 3.4 * (1 - (v / (wide / 2)) ** 2);
+    for (const [u0, u1, up] of [[-long / 2, long * 0.14, 0], [long * 0.14, long / 2, 0.8]]) for (let i = 0; i < 14; i++) {
+      const v0 = (i / 14 - 0.5) * wide, v1 = ((i + 1) / 14 - 0.5) * wide, k = roof.pos.length / 3;
+      for (const [u, v] of [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]) { const p = at(u, v, arch(v) + up); roof.pos.push(p[0], p[2], -p[1]); roof.uv.push(u / 4, v / 4); }
+      roof.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+    scene.add(toMesh(roof, lambert({ color: '#979ca0', side: THREE.DoubleSide }), { cast: true }));
+    for (let u = -long / 2 + 3; u < long / 2; u += 10.5) for (const s of [-1, 1]) kit.bar('#c4c7c6', at(u, s * (wide / 2 - 1), deck), at(u, s * (wide / 2 - 1), deck + 7.9), 0.5);
+  }
+  // The pit: concrete walls and beams across it, and white hoardings round it.
+  const [east, north] = [Math.cos(turnTo(26)), Math.sin(turnTo(26))], z = (x, y) => campus.land(x, y);
+  for (const [x, y, n] of [[-84, 312, 5], [-62, 322, 5], [-46, 331, 5], [2, 353, 6]]) for (let i = 0; i < n; i++) {
+    const cx = x + i * 3.4 * east, cy = y + i * 3.4 * north, h = z(cx, cy) + 0.3;
+    kit.bar('#ddd6c8', [cx + 9 * north, cy - 9 * east, h], [cx - 9 * north, cy + 9 * east, h], 1.1, null, 0.8);
+  }
+  for (const rings of campus.ground.dirt ?? []) rings[0].forEach((p, i) => {
+    const q = rings[0][(i + 1) % rings[0].length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 6));
+    for (let k = 0; k < n; k++) { const x = p[0] + ((q[0] - p[0]) * (k + 0.5)) / n, y = p[1] + ((q[1] - p[1]) * (k + 0.5)) / n; kit.box('#e6e8e6', x, y, z(x, y) - 0.6, l / n, 0.12, 3, Math.atan2(q[1] - p[1], q[0] - p[0])); }
+  });
+  for (const [x, y, c] of [[-20, 345, '#e0a92c'], [30, 372, '#c8482e']]) {     // cranes
+    const g = z(x, y); kit.box(c, x, y, g, 4.4, 3, 2.6, 0.5); kit.bar(c, [x, y, g + 2], [x + 14, y + 9, g + 26], 0.6); kit.bar('#3a3f42', [x + 14, y + 9, g + 26], [x + 14, y + 9, g + 8], 0.08);
+  }
+}
+
+// ---- Tracks, courts and pitches --------------------------------------------------------------
+// drape lays a flat shape on the hill. Called while the ground is being built.
+export function sportsGround(campus, drape) {
+  const strips = (line, wide = 0.1) => line.slice(1).flatMap((q, i) => {
+    const p = line[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 0.05) return [];
+    const nx = (-(q[1] - p[1]) / l) * wide, ny = ((q[0] - p[0]) / l) * wide;
+    return [[[[p[0] - nx, p[1] - ny], [q[0] - nx, q[1] - ny], [q[0] + nx, q[1] + ny], [p[0] + nx, p[1] + ny]]]];
+  });
+  const by = new Map(), put = (color, order, shape) => { const k = `${order}${color}`; if (!by.has(k)) by.set(k, [color, order, []]); by.get(k)[2].push(...shape); };
+  const TURF = ['#2f7a4c', '#356b48'];                       // lies on top of its red border
+  for (const [color, shape] of campus.pads) put(color, TURF.includes(color) ? 12 : 11, shape);
+  put('#8f4a3c', 11, campus.track); put('#8f4a3c', 12, campus.trackEnd);
+  const white = campus.lanes.flatMap((l) => strips(l, 0.06)).concat(campus.lines.flatMap((l) => strips(l)));
+  for (const [x, y, long, wide, deg, sport, inside] of campus.courts) {
+    const a = turnTo(deg), at = (u, v) => [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)], L = long / 2, W = wide / 2;
+    const box = (u0, v0, u1, v1) => [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], ring = (r) => [...r, r[0]];
+    const arc = (cu, r, from, to, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const b = turnTo(from + ((to - from) * i) / n); return at(cu + r * Math.cos(b), r * Math.sin(b)); });
+    const line = (...pts) => white.push(...strips(pts, 0.05)), red = inside === '#2b4268' ? '#9c4b40' : null;
+    put(inside, 13, [[box(-L, -W, L, W)]]); line(...ring(box(-L, -W, L, W)));
+    if (sport === 'basket' || sport === 'half') for (const s of sport === 'half' ? [1] : [-1, 1]) {
+      const key = box(s * L, -2.45, s * (L - 5.8), 2.45), r = Math.min(6.7, W - 0.7);
+      if (red) put(red, 14, [[s > 0 ? key.reverse() : key]]);
+      line(...ring(key)); line(...arc(s * (L - 1.5), r, s > 0 ? 90 : -90, s > 0 ? 270 : 90));
+      if (sport === 'basket') { line(at(0, -W), at(0, W)); line(...arc(0, 1.8, 0, 360)); if (red) put(red, 14, [[arc(0, 1.8, 0, 337)]]); }
+    }
+    if (sport === 'tennis') { for (const v of [-0.375 * wide, 0.375 * wide]) line(at(-L, v), at(L, v)); for (const u of [-0.27 * long, 0.27 * long]) line(at(u, -0.375 * wide), at(u, 0.375 * wide)); line(at(-0.27 * long, 0), at(0.27 * long, 0)); }
+    if (sport === 'futsal') { line(at(0, -W), at(0, W)); line(...arc(0, 3, 0, 360)); line(...arc(-L, 6, -90, 90)); line(...arc(L, 6, 90, 270)); }
+  }
+  for (const [color, order, shapes] of by.values()) drape(shapes, color, order);
+  drape(white, '#f1f1ea', 16);
+}
+// Nets, hoops and goals, which stand on the courts.
+function courtThings(campus, kit) {
+  for (const [x, y, long, wide, deg, sport] of campus.courts) {
+    const a = turnTo(deg), z = campus.land(x, y), at = (u, v) => [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)];
+    if (sport === 'tennis') { kit.box('#2c3a3a', ...at(0, 0), z, 0.05, wide + 1.4, 0.9, a, { transparent: true, opacity: 0.6 }); kit.box('#f4f4f0', ...at(0, 0), z + 0.9, 0.07, wide + 1.4, 0.07, a); }
+    if (sport === 'futsal') for (const s of [-1, 1]) goal(kit, ...at(s * long / 2, 0), z, a, 3, 2);
+    if (sport === 'basket' || sport === 'half') for (const s of sport === 'half' ? [1] : [-1, 1]) {
+      const [px, py] = at(s * (long / 2 + 0.7), 0), [bx, by] = at(s * (long / 2 - 0.9), 0), [hx, hy] = at(s * (long / 2 - 1.3), 0);
+      kit.bar('#3c5a86', [px, py, z], [px, py, z + 3.2], 0.2); kit.bar('#3c5a86', [px, py, z + 3.1], [bx, by, z + 3.3], 0.14);
+      kit.box('#f2f3f1', bx, by, z + 2.9, 0.06, 1.8, 1.05, a); kit.box('#d0552e', hx, hy, z + 3.02, 0.46, 0.46, 0.05, a);
+    }
+  }
+}

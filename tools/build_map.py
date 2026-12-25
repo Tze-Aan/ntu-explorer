@@ -12,6 +12,8 @@ import shapely, shapely.affinity, shapely.ops, shapely.geometry as g
 from shapely.ops import unary_union
 from shapely.prepared import prep
 from PIL import Image, ImageDraw
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shapes as real
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'map-data'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'campus.json')
@@ -171,17 +173,23 @@ stations = []
 found, hive = [], None        # found: outline, name, storeys, style, base (None: ground), top
 for q, p, name in raw:
     q = g.Polygon(q.exterior, [h for h in q.interiors if g.Polygon(h).area > 60]).simplify(.35)
-    if q.area < 12 or not area.contains(q.centroid): continue
-    if on_rail(q, name, p): stations.append(q); found.append((q, 'JRL station (under construction)', 1, 'station', 'over', None)); continue
+    if q.area < 12 or not area.contains(q.centroid) or real.dropped(q): continue
+    if on_rail(q, name, p):
+        stations.append(q)
+        if not q.intersects(real.PIT): found.append((q, 'JRL station (under construction)', 1, 'station', 'over', None))
+        continue
     if name == 'The Hive': hive = q; continue
     if any(q.intersection(o).area > .5 * q.area for o in (north, plaza_b, south, admin_link)): continue
     fl = p.get('num_floors') or FLOORS.get(name) or (1 if q.area < 160 else 3)
     style = STYLE.get(name) or hall_style(name, q, fl)
     if style == 'reservoir': fl = 1
     if name and 'Pavilion' in name and 'Lake' not in name: style, fl = 'pavilion', 1
-    for q in big(q.difference(unary_union([f[0] for f in floors] + [t[0] for t in stairs]).buffer(.05))):
+    for q in big(real.opened(q).difference(unary_union([f[0] for f in floors] + [t[0] for t in stairs]).buffer(.05))):
         for part in big(q.difference(tunnels)): found.append((part, name, fl, style, None, TOP.get(name)))
         for part in big(q.intersection(tunnels)): found.append((part, name, fl, style, 'over', TOP.get(name)))
+# The viaduct stops where the station at Nanyang Crescent is still an open pit.
+tracks = [q for c in [t.difference(real.GAP) for t in tracks] for q in ([c] if c.geom_type == 'LineString' else c.geoms) if q.length > 40]
+for q, style in real.EXTRA: found.append((q, None, 1, style, None, None))
 def block(q, style, base, top, name=None):
     for q in big(q): found.append((q, name, 0, style, base, top))
 for i, f in enumerate(found):
@@ -238,19 +246,33 @@ for x, y, r in towers:
         if math.dist(c, (hc.x, hc.y)) > 7 and all(math.dist(c, t[:2]) > 6.5 for t in towers) and all(math.dist(c, t) > 3.5 for t in columns): columns.append(c)
 print('hive towers', len(towers), 'radii', [round(d[i]) for i in peaks])
 
+# Long twin blocks: the middle is one storey lower. The block's name goes on its high part.
+low_middle, whole = [], {}
+for i, f in enumerate(found):
+    halves = real.twin(f[0]) if f[4] is None and f[3] == 'slab' else None
+    if not halves: continue
+    whole[i] = f[0]; found[i] = (halves[0],) + f[1:]
+    low_middle += [(p, None, f[2], 'slab', None, f[5] - STOREY) for p in big(halves[1])]
+def pieces():                                # a block cut in two by its low middle becomes two buildings
+    for i, f in enumerate(found):
+        for k, q in enumerate(sorted(big(f[0]), key=lambda q: -q.area)): yield (q, *f[1:]), whole.get(i) if k == 0 else None, i in whole
+parts = list(pieces()); found = [f for f, *_ in parts]; whole = {id(f): w for f, w, _ in parts if w}; halves = {id(f) for f, _, t in parts if t}; second = {id(f) for f, w, t in parts if t and not w}
+found += low_middle; middles = {id(f) for f in low_middle}
+
 # ---- Ground ----------------------------------------------------------------
 solid = unary_union([f[0] for f in found if f[4] not in ('over', 'raised')] + wall + [hive_block] + [g.Point(x, y).buffer(r) for x, y, r in rounds])
 opened = unary_union([f[0] for f in floors] + [t[0] for t in stairs])
-roads, paths, centre = [], [], []
+roads, motorways, paths, centre = [], [], [], []
 for s, p, name in load('segment'):
     if p['subtype'] != 'road': continue
     c = p.get('class')
     if c in ('footway', 'steps', 'path', 'pedestrian', 'cycleway'): paths.append(s.buffer(1.5, cap_style='square'))
     elif c in ('residential', 'unclassified', 'tertiary', 'secondary', 'motorway'):
-        roads.append(s.buffer(7 if c == 'motorway' else 4)); centre.append(s)
+        (motorways if c == 'motorway' else roads).append(s.buffer(7 if c == 'motorway' else 4)); centre.append(s)
     elif c in ('service', 'unknown', 'track'): roads.append(s.buffer(2.6))
 built = unary_union([solid, opened])
-road = unary_union(roads).intersection(area).difference(built)
+motorway = unary_union(motorways).intersection(area).difference(built)
+road = unary_union(roads + motorways).intersection(area).difference(built)
 # The blue cycling path runs along the outer, forest side of Nanyang Crescent and Nanyang Drive (Street View, July 2024).
 def road_named(*names): return unary_union([s for s, p, n in load('segment') if p['subtype'] == 'road' and n in names]).intersection(area)
 loop = shapely.line_merge(road_named('Nanyang Crescent', 'Nanyang Drive').intersection(g.box(-330, 95, 545, 1200)))
@@ -262,12 +284,20 @@ paths = [q.difference(cycle.buffer(.2)) for q in paths]
 path = unary_union(paths).intersection(area).difference(built).difference(road)
 use = load('land_use'); lands = load('land'); inf = load('infrastructure')
 pick = lambda layer, *cl: unary_union([s for s, p, _ in layer if p['class'] in cl and polys(s)] or [g.Polygon()]).intersection(area)
-pool = shapely.affinity.rotate(rect(22, -52, 62, -42), 45)      # reflecting pool by Tan Chin Tuan LT
-water = unary_union([pool] + [s for s, p, _ in load('water') if polys(s) and p['class'] not in ('dam',)]).intersection(area)
-pitch = pick(use, 'pitch').difference(built)
+pool = real.POOL
+swim = unary_union(real.SWIM)
+water = unary_union([pool, real.CHC_POOL, swim] + [s for s, p, _ in load('water') if polys(s) and p['class'] not in ('dam',) and not s.intersects(swim) and not any(s.intersects(g.Point(p)) for p in ((845, 10), (775, 58)))]).intersection(area)
+trail = unary_union([p for p in polys(water) if p.bounds[1] > 600 and p.area > 400 and p.length ** 2 / p.area > 90])       # drawn as water in the open map, an earth trail in photos
+water = water.difference(trail).union(real.POND)
+pitch = pick(use, 'pitch').difference(unary_union([built, real.track_out, *[q for _, q in real.PADS]]).buffer(3)).union(real.field)
 parking = pick(inf, 'parking').difference(built).difference(road)
-plaza = unary_union([hive.buffer(5), pool.buffer(5), pick(use, 'pedestrian', 'plaza')]).intersection(area).difference(built).difference(road)
-wood = pick(lands, 'wood', 'forest').difference(built)
+bands = unary_union(real.BANDS).difference(built).difference(road).difference(water)
+pads = [(c, q.difference(built).difference(road)) for c, q in real.PADS]
+sporty = unary_union([q for _, q in real.PADS] + [real.track_out])
+plaza = unary_union([hive.buffer(5), real.CHC_YARD, *real.ROUND, real.NORTH_HILL, *real.SWIM_DECK, pick(use, 'pedestrian', 'plaza')]).difference(bands).difference(water).intersection(area).difference(built).difference(road)
+dirt = real.PIT.difference(built).difference(road.buffer(3)).difference(path.buffer(1.5))
+works = unary_union([t.buffer(15, cap_style='flat') for t in tracks]).intersection(real.WORKS).union(trail).difference(unary_union([built, path, plaza]).buffer(.5)).difference(road.buffer(2)).difference(cycle)
+wood = pick(lands, 'wood', 'forest').difference(built).difference(dirt).difference(works)
 
 # ---- Terrain -------------------------------------------------------------------
 import terrain
@@ -280,19 +310,50 @@ KNOWN = [(-118, 190, 0, 45), (-10, -72, 0, 25), (14, -66, .2, 15), (12, 40, 0, 2
          (50, -250, B2 - 1, 25), (130, -150, -20.5, 40), (215, -262, -21.7, 25), (40, -215, B2 - 1, 20), (10, -330, -14, 25), (80, -360, -16, 25), (4, -186, B3, 10),
          (150, -20, 1, 30), (100, 0, .5, 25), (-20, 25, 0, 40), (-118, 145, 0, 22)]
 buildings = []
-def pitched(q, z, slope=.42, eave=1.3):
-    """A tiled roof for any outline: rings drawn further and further in, each one higher."""
-    outer = g.polygon.orient(q.simplify(.8).buffer(eave, join_style='mitre')); out = []
-    if outer.geom_type != 'Polygon': return None
-    d, step = 0, 1.7
-    while True:
-        inner = q.simplify(.8).buffer(eave - d - step, join_style='mitre')
-        lo, hi = z + d * slope, z + (d + step) * slope
-        for part in polys(outer.difference(inner)):
-            out.append([[[round(x, 1), round(y, 1), round(hi if not inner.is_empty and inner.boundary.distance(g.Point(x, y)) < .05 else lo, 2)] for x, y in ring.coords[:-1]] for ring in [part.exterior, *part.interiors]])
-        if inner.is_empty: return out
-        outer = inner; d += step
+def pitched(q, z, slope=.42, eave=1.3, deepest=9):
+    """A tiled roof for any outline: one flat face for every wall, rising to a ridge in the middle.
+
+    The outline is drawn further and further in. The strip that each wall sweeps over becomes its face."""
+    q = g.polygon.orient(q.simplify(.8))
+    mitre = lambda d: polys(q.buffer(eave - d, join_style='mitre', mitre_limit=8).simplify(.02))
+    walls = []                                                              # inward direction and offset of every wall
+    for r in [q.exterior, *q.interiors]:
+        for a, b in zip(r.coords, r.coords[1:]):
+            l = math.dist(a, b)
+            if l > .01: n = (-(b[1] - a[1]) / l, (b[0] - a[0]) / l); walls.append((n, n[0] * a[0] + n[1] * a[1] - eave))
+    faces, step, d = {}, .4, 0
+    while d < deepest:
+        rings_, inner = mitre(d), unary_union(mitre(d + step))
+        if not rings_: break
+        for part in rings_:
+            part = g.polygon.orient(part)
+            for r in [part.exterior, *part.interiors]:
+                c = [p for p, o in zip(r.coords, r.coords[1:]) if math.dist(p, o) > .005]; n = len(c)
+                if n < 3: continue
+                N = [(lambda e, l: (-e[1] / l, e[0] / l))(np.subtract(c[(i + 1) % n], c[i]), math.dist(c[(i + 1) % n], c[i])) for i in range(n)]
+                def moved(i):                                               # where a corner is after one step
+                    a, b = N[i - 1], N[i]; k = 1 + a[0] * b[0] + a[1] * b[1]
+                    return (c[i][0] + step * (a[0] + b[0]) / max(k, .15), c[i][1] + step * (a[1] + b[1]) / max(k, .15))
+                for i in range(n):
+                    j = (i + 1) % n; a, b, e, f = c[i], c[j], moved(j), moved(i)
+                    if (e[0] - f[0]) * (b[0] - a[0]) + (e[1] - f[1]) * (b[1] - a[1]) <= 0:      # the wall ends in a point here
+                        x = g.LineString([a, f]).intersection(g.LineString([b, e])); strip = g.Polygon([a, b, x.coords[0]]) if x.geom_type == 'Point' else g.Polygon([a, b, np.add(np.add(a, b), np.multiply(N[i], 2 * step)) / 2])
+                    else: strip = g.Polygon([a, b, e, f])
+                    if strip.area < 1e-4: continue
+                    m = np.add(a, b) / 2
+                    k = min(range(len(walls)), key=lambda w: (1 - walls[w][0][0] * N[i][0] - walls[w][0][1] * N[i][1]) * 50 + abs(walls[w][0][0] * m[0] + walls[w][0][1] * m[1] - walls[w][1] - d))
+                    faces.setdefault(k, []).append(strip.buffer(0).intersection(part))
+        d += step
+    out = []
+    for k, strips in faces.items():
+        (nx_, ny_), c = walls[k]
+        for f in polys(unary_union([s.buffer(.03, join_style='mitre') for s in strips]).buffer(-.02).simplify(.12)):
+            if f.area > .3: out.append([[[round(x, 1), round(y, 1), round(z + max(0, nx_ * x + ny_ * y - c) * slope, 2)] for x, y in r.coords[:-1]] for r in [f.exterior, *f.interiors] if g.Polygon(r).area > .3])
+    for f in mitre(d):                                                      # very wide buildings end in a flat top
+        out.append([[[round(x, 1), round(y, 1), round(z + d * slope, 2)] for x, y in r.coords[:-1]] for r in [f.exterior, *f.interiors]])
+    return out
 land = terrain.Terrain(SRC, (W, S, E, N), [(q, (n or 0)) for q, _, n, *_ in found], KNOWN, flush, cliff, [s for s, p, _ in load('water') if polys(s) and p['class'] != 'dam'], wood)
+for q in [real.track_out, *real.SWIM_DECK, *[p for _, p in real.PADS]] + [p for p in polys(pitch) if p.area > 900]: land.level(q)      # sports grounds are flat
 
 # Railway decks: x, y, height of the deck every 12 m. The deck stays level over dips in the ground.
 from scipy.ndimage import maximum_filter1d, gaussian_filter1d
@@ -302,15 +363,18 @@ for t in tracks:
     z = gaussian_filter1d(maximum_filter1d(land.heights([q.x for q in P], [q.y for q in P]), 25), 9, mode='nearest') + 10
     rail.append([[round(q.x, 1), round(q.y, 1), round(float(h), 1)] for q, h in zip(P, z)])
 
-for q, name, fl, style, base, top in found:
-    q = g.polygon.orient(q)
+for f in found:
+    q, name, fl, style, base, top = f; key = id(f); q = g.polygon.orient(q)
     around = [land.at(x, y) for x, y in q.exterior.coords]
     raised = base == 'raised'; over = raised or base == 'over'
     if over: base = None
     low = .1 if raised else max(around) + CLEAR if over else min(around) - 1.5 if base is None else base
-    if style == 'station': low = min((p for t in rail for p in t), key=lambda p: math.dist(p[:2], q.centroid.coords[0]))[2] - 3; top = low + 11
+    if style == 'station': low = min((p for t in rail for p in t), key=lambda p: math.dist(p[:2], q.centroid.coords[0]))[2] - 3; top = low + 3.4
     if top is None: top = float(np.mean(around)) + (6 if style == 'reservoir' else 13 if style == 'sports' else max(1, fl) * (3.8 if style == 'slab' else 3.3))
-    buildings.append({'name': name, 'style': style, 'roof': pitched(q, top) if style in ('hall', 'redhall') and not over and q.area > 90 else None, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
+    kind, colour = real.roof(q, style)
+    if key in middles: colour = '#8a7a68'
+    m = list(whole[key].minimum_rotated_rectangle.exterior.coords) if key in whole else None
+    buildings.append({'name': name, 'style': style, 'colour': colour, 'around': m and [[round(v, 1) for v in p] for p in m[:4]], 'roof': pitched(q, top) if kind == 'tile' and not over and q.area > 60 else None, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over or key in second else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
                       'rings': [[[round(a, 1), round(b, 1)] for a, b in r.coords[:-1]] for r in [q.exterior, *q.interiors]]})
 
 # ---- Pillars that hold up the storeys above the covered floors --------------------
@@ -347,7 +411,7 @@ for q, z, x0, step in [(carpark_n.difference(unary_union(voids)), 0, None, None)
             bays.append([round(x, 1), round(y, 1), z, round(a, 2), int(random.random() < .55)])
 
 # ---- Trees -------------------------------------------------------------------
-free = area.difference(unary_union([built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), cycle.buffer(1.5), water.buffer(2), pitch, parking, plaza]))
+free = area.difference(unary_union([built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), cycle.buffer(1.5), water.buffer(2), pitch, parking, plaza, bands, sporty.buffer(5), dirt, works, motorway.buffer(5), real.box(-323, 538, -263, 580), *real.LAWN, unary_union([t.buffer(6) for t in tracks] + [s.buffer(3) for s in stations if not s.intersects(real.PIT)])]))
 fp, wp = prep(free), prep(wood.buffer(1)) if not wood.is_empty else None
 trees, cells, FOREST = [], {}, 7.6
 # Tall conifers on the lawn by the Administration Building
@@ -361,6 +425,9 @@ def add_tree(x, y, gap):
     t = [round(x, 1), round(y, 1), round(random.uniform(.75, 1.3), 2), random.choice([1, 1, 1, 0] if road.distance(g.Point(x, y)) < 9 else [0, 0, 0, 1, 1, 2])]
     if t[3] == 1: t[2] = round(t[2] * 1.25, 2)
     trees.append(t); cells.setdefault(k, []).append(t)
+for v in holes:                              # tall trees between the wings of the South Spine
+    L = max(math.dist(a, b) for a, b in zip(v.exterior.coords, v.exterior.coords[1:]))
+    for t_ in np.arange(-L / 2 + 3, L / 2 - 2, 6): trees.append([round(v.centroid.x + t_ * u, 1), round(v.centroid.y + t_ * u, 1), round(random.uniform(1.3, 1.6), 2), 0])
 for s, p, _ in lands:
     if p['class'] == 'tree' and area.contains(s): add_tree(s.x, s.y, 2)
 # Forest: a tall, closed canopy, on a loose grid
@@ -374,18 +441,21 @@ for _ in range(int(26000 * area.area / 864500)):
     x, y = random.uniform(W, E), random.uniform(S, N); pt = g.Point(x, y)
     if fp.contains(pt) and not wp.contains(pt): add_tree(x, y, 8.8)
 
+for _ in range(9000):                        # Yunnan Garden is nearly a forest
+    x, y = random.uniform(262, 500), random.uniform(-438, -195)
+    if fp.contains(g.Point(x, y)): add_tree(x, y, 6)
+
 # ---- Solar panels on long flat roofs -------------------------------------------
 panels = []
-for b in buildings:
-    q = g.Polygon(b['rings'][0], b['rings'][1:])
-    if b['style'] not in ('slab', 'gaia') or q.area < 1500: continue
-    c = list(q.minimum_rotated_rectangle.exterior.coords)
-    k = max((0, 1), key=lambda i: math.dist(c[i], c[i + 1])); a = math.atan2(c[k + 1][1] - c[k][1], c[k + 1][0] - c[k][0])
-    inner = prep(q.buffer(-5)); L = math.dist(c[k], c[k + 1]); m = q.centroid
-    for u in np.arange(-L / 2, L / 2, 9):
-        for v in (-4.5, 4.5):
-            pt = g.Point(m.x + u * math.cos(a) - v * math.sin(a), m.y + u * math.sin(a) + v * math.cos(a))
-            if inner.contains(pt): panels.append([round(pt.x, 1), round(pt.y, 1), round(a, 2), b['top']])
+for b, f in zip(buildings, found):
+    if id(f) in middles or b['over']: continue
+    panels += [[x, y, a, b['top'], l, w] for x, y, a, l, w in real.solar(g.Polygon(b['rings'][0], b['rings'][1:]), b['style'], bool(b['roof']), 7 if id(f) in halves else 0)]
+for q, z, c, k, above, _ in floors:         # the wings of the South Spine
+    if above in ('storeys', 'low'): panels += [[x, y, a, 5.3 if above == 'storeys' else round(c + .7, 1), l, w] for x, y, a, l, w in real.solar(q, 'slab', False)]
+for b in bars:                               # the flat roofs at the top of the North Spine
+    x = (b['x0'] + b['x1'] + (-3.4 if b['x1'] > b['x0'] else 3.4)) / 2
+    for y in np.arange(b['y0'] + 9, b['y1'] - 8, 15):
+        if all(abs(y - t) > 11 for t in b['towers']): panels.append([round(x, 1), float(y), round(math.pi / 2, 3), 19.4, 13.6, 9.5])
 
 # ---- Walking grid: 0 blocked, 1 covered walkway or deck, 2 open path or plaza, 4 grass, 5 road --
 nx, ny = (E - W) // CELL, (N - S) // CELL; K = 4
@@ -399,7 +469,7 @@ def paint(im, s, v):
             im.paste(v, mask=m)
         else: dr.polygon(f(p.exterior), fill=v)
 im = Image.new('L', (nx * K, ny * K), 4)
-for s, v in ((road, 5), (parking, 5), (plaza, 2), (path, 2), (cycle, 2), (opened, 1), (hive, 1),
+for s, v in ((road, 5), (parking, 5), (plaza, 2), (path, 2), (bands, 2), (sporty.difference(real.field), 2), (cycle, 2), (opened, 1), (hive, 1),
              (unary_union([s for s, p, _ in inf if p['class'] == 'crossing'] or [g.Point(0, 0)]).buffer(4).intersection(road), 2)): paint(im, s, v)
 grid = np.array(im)[K // 2::K, K // 2::K].copy()
 # Two layers: the top surface everywhere, and the floor below it where one floor lies under another.
@@ -470,7 +540,7 @@ for di in (-1, 0, 1):
         for a in (.25, .75, 1.25, 1.75):
             for b in (.25, .75, 1.25, 1.75): n += np.hypot(W + i * CELL + a - T[:, 0], S + j * CELL + b - T[:, 1]) < T[:, 2]
         m = (n >= 3) & (i >= 0) & (i < nx) & (j >= 0) & (j < ny); i, j = i[m], j[m]; m = grid[j, i] == 4; grid[j[m], i[m]] = 0
-block_out(hive_block, B5, 20); block_out(water, -99, 99, 0)
+block_out(hive_block, B5, 20); block_out(water, -99, 99, 0); block_out(dirt, -99, 99, 0)
 # Never let a route step off a ledge: close the upper square wherever two open neighbours differ too much.
 for gr, h in ((grid, top_h), (g2, low_h)):
     shut = np.zeros(gr.shape, bool); open_ = gr > 0
@@ -578,10 +648,11 @@ for s, p, _ in load('segment'):
         l = shapely.ops.substring(s, a, b_, normalized=True).intersection(area.buffer(-5)).difference(built.buffer(1.2))
         for q in ([l] if l.geom_type == 'LineString' else getattr(l, 'geoms', [])):
             if q.geom_type == 'LineString' and q.length > 8: covered.append([[round(x, 1), round(y, 1)] for x, y in q.simplify(.4).coords])
+covered += [[list(p) for p in l] for l in real.COVERED]
 def shapes(s, tol=.25):
     return [[[[round(a, 1), round(b, 1)] for a, b in r.coords[:-1]] for r in [p.exterior, *p.interiors]]
             for p in polys(s.simplify(tol)) if p.area > (.3 if tol < .1 else 2)]
-edge = road.buffer(-.35); quiet = road_named('Nanyang Crescent', 'Nanyang Drive', 'Nanyang Avenue', 'Lien Ying Chow Drive').buffer(6)     # no yellow lines here
+edge = road.buffer(-.35); quiet = motorway.buffer(1).union(road_named('Nanyang Crescent', 'Nanyang Drive', 'Nanyang Avenue', 'Lien Ying Chow Drive').buffer(6))     # no yellow lines here
 yellow = unary_union([edge.difference(edge.buffer(-.14)), edge.buffer(-.34).difference(edge.buffer(-.48))]).difference(quiet)
 # Thin rings round whole blocks are hard to fill, so the lines are cut into 60 m pieces.
 yellow = unary_union([g.Polygon()]) if yellow.is_empty else g.MultiPolygon([q for x in range(W, E, 60) for y in range(S, N, 60) for q in polys(yellow.intersection(g.box(x, y, x + 60, y + 60)))])
@@ -607,8 +678,9 @@ json.dump({'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, '
            'terrain': land.export(), 'floors': [dict(rings=rings(q), z=round(z, 2), ceiling=c and round(c, 2), look=k, above=above, thin=thin) for q, z, c, k, above, thin in floors],
            'stairs': [dict(rings=rings(q), a=[round(v, 2) for v in a], za=round(za, 2), b=[round(v, 2) for v in b], zb=round(zb, 2), ceiling=c and round(c, 2), above=above) for q, a, za, b, zb, c, above in stairs],
            'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
-           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water, plaza=plaza.difference(hive.buffer(5)), flag=plaza.intersection(hive.buffer(5)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, road=road, yellow=yellow).items()},
-           'bays': bays, 'dashes': dashes, 'strolls': strolls}, open(OUT, 'w'), separators=(',', ':'))
+           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water.difference(swim), swim=swim, plaza=plaza.difference(hive.buffer(5)), flag=plaza.intersection(hive.buffer(5)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, road=road.difference(motorway), motorway=motorway, yellow=yellow, bands=bands, dirt=dirt, works=works).items()},
+           'pads': [[c, shapes(q)] for c, q in pads], 'track': shapes(real.track_out.difference(real.field)), 'trackEnd': shapes(real.D_AREA), 'lanes': [[[round(v, 1) for v in p] for p in l] for l in real.LANES], 'lines': [[[round(v, 1) for v in p] for p in l] for l in real.LINES],
+           'courts': real.COURTS, 'bays': bays, 'dashes': dashes, 'strolls': strolls}, open(OUT, 'w'), separators=(',', ':'))
 print(len(buildings), 'buildings', len(pillars), 'pillars', len(trees), 'trees', len(panels), 'panels', os.path.getsize(OUT) // 1024, 'KB')
 if len(sys.argv) > 2:   # optional debug picture
     col = np.array([[60, 60, 60], [90, 140, 255], [230, 200, 150], [0, 0, 0], [140, 200, 120], [170, 170, 170]], 'uint8')[grid][::-1]
