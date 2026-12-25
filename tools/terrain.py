@@ -37,7 +37,13 @@ class Terrain:
             z = (h - .12) * (1 - t) + z * t
         for q, h in cliff:                                # raised or sunken floors: keep the ground below them
             z = np.minimum(z, h - .5 + np.maximum(0, away(q, 90) - 6) * .8)
-        self.z = z
+        self.z = z; self.X, self.Y = X, Y
+
+    def level(self, q, reach=8):
+        """Makes the ground inside an outline flat, with a gentle slope round it."""
+        pts = shapely.points(self.X, self.Y); away = shapely.distance(q, pts); inside = away < 1
+        if not inside.any(): return
+        t = np.clip((away - C * 1.5) / reach, 0, 1); self.z = self.z[inside].mean() * (1 - t) + self.z * t
 
     def heights(self, x, y):
         """Height on the triangles that the game draws."""

@@ -78,7 +78,9 @@ The groups, their names and their members are made up, on purpose. The kinds of 
 | Bus routes and stops | `tools/build_buses.py`, then run it (below) |
 | How buses look and drive, and the captains' names | `src/buses.js` (speed and gap between buses: `src/config.js`) |
 | Levels, stairs, floors and pillars | `tools/build_map.py`, then rebuild the map (below) |
+| Corrections to the open map: courtyards, roofs, solar panels, sports grounds, hedges and site fences | `tools/shapes.py`, then rebuild the map (below) |
 | Colours and shapes of buildings and trees | `src/world.js` |
+| Landmarks drawn by hand: plaza roof, library ring, Yunnan Garden, sports centre, train stations | `src/landmarks.js` |
 | Sun, sky, clouds, and how concrete, glass, leaves, grass and water look | `src/looks.js` |
 | Touch and keyboard controls | `src/controls.js` (button positions: `style.css`) |
 | Orbie: his shape, moves and the NUT shirt | `src/hero.js` (shirt colours: `src/settings.js`) |
@@ -120,7 +122,9 @@ These parts are best guesses from photos and plans, and should be checked on sit
 - South Spine: the courtyard, the stairs by the Lee Kong Chian Lecture Theatre, and the canteen's stalls and tables.
 - Small slopes and outdoor steps. The free height data has one point about every 30 m.
 - The Arc's terraces.
-- The outer halls: outlines, floors and positions are from map data, wall colours from Street View (2022 to 2024). Entrances, raised walkways between blocks and insides are missing, and only the outside can be visited.
+- Zebra crossings come from map data. Their yellow blocks, striped poles and black and white kerbs follow the usual pattern seen in Street View, not each crossing. Street lamps stand at even gaps.
+- Building sites for the new train line look as they did in July 2024 (Street View) and in Google Earth. They change often.
+- The outer halls: outlines, floors and positions are from map data, wall colours and coloured panels from Street View (2022 to 2024). Entrances, raised walkways between blocks and insides are missing, and only the outside can be visited.
 - Forest: its edges are from map data, but single trees are placed at random. The satellites see treetops, so 7 m is taken off the ground height there.
 - Surface textures are drawn by code, not taken from photos. The drawings on the Hive's stair towers, the roof units and the pool in the art school's yard are only roughly like the real ones.
 - The Jurong Region Line: the route is from map data, but the height of the track and the look of the three stations are guesses. It is still being built.
