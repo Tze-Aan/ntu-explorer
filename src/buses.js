@@ -233,7 +233,7 @@ export class Buses {
     }
     const gap = wrap(stop.s - b.s, r.total);
     let top = Math.min(r.limit[Math.floor(wrap(b.s, r.total) / 4) % r.limit.length], Math.sqrt(2 * 2.2 * Math.max(0, gap - 0.15)) + 0.25);
-    const room = b.shown ? this.roomAhead(b, player, walkers, onFoot) : Infinity;
+    const room = b.shown ? this.roomAhead(b, dt, player, walkers, onFoot) : Infinity;
     if (room < 40) top = Math.min(top, room < 1 ? 0 : Math.sqrt(2 * 3 * (room - 1)));
     b.v = top > b.v ? Math.min(top, b.v + 1.9 * dt) : Math.max(top, b.v - 7 * dt);
     const go = Math.min(gap, b.v * dt);
@@ -246,13 +246,13 @@ export class Buses {
   }
   // Clear metres in front of the bus. It gives way to other buses, and for a few seconds to people in
   // the way. After that it nudges past, so nobody can block a bus for good.
-  roomAhead(b, player, walkers, onFoot) {
+  roomAhead(b, dt, player, walkers, onFoot) {
     const sin = Math.sin(b.heading), cos = Math.cos(b.heading); let room = Infinity, people = Infinity;
     const look = (x, y, wide) => { const dx = x - b.x, dy = y - b.y, f = dx * sin + dy * cos - HALF.length, side = Math.abs(dx * cos - dy * sin); return f > -1 && f < 40 && side < wide ? Math.max(0, f) : Infinity; };
     for (const o of this.list) if (o !== b && o.shown && Math.cos(o.heading - b.heading) > 0.4 && Math.abs(o.z - b.z) < 3) room = Math.min(room, look(o.x, o.y, 2.2) - HALF.length - 1.5);
     if (onFoot && Math.abs(player.z - b.z) < 2) people = look(player.x, player.y, 1.6) - 0.8;
     for (const w of walkers) if (w.x !== undefined && Math.abs(w.z - b.z) < 2) people = Math.min(people, look(w.x, w.y, 1.7) - 0.8);
-    if (people < 3 && b.v < 0.5) b.stuck += 1 / 60; else if (people > 12) b.stuck = 0;
+    if (people < 3 && b.v < 0.5) b.stuck += dt; else if (people > 12) b.stuck = 0;
     return Math.max(0, Math.min(room, b.stuck > 3 ? Math.max(3, people) : people));
   }
   place(b, dt) {
@@ -383,7 +383,7 @@ export class BusPanel {
       else if (stop) { title = `${stop.name} bus stop`; text = buses.due(stop).map(({ route, wait }) => `${route.name}: ${wait < 6 ? 'arriving' : wait < 55 ? `${Math.ceil(wait / 10) * 10} s` : `${Math.round(wait / 60)} min`}`).join(', '); }
       else if (said) title = said;
     } else if (said) title = said;
-    this.box.hidden = !title;
+    this.box.hidden = !title; this.box.classList.toggle('say', !action && !buses.riding);        // nothing to tap: it can sit at the top, out of the way
     document.body.classList.toggle('riding', !!buses.riding);           // nothing to steer on a bus
     if (!title) return;
     const label = action && !touch ? `${action} (E)` : action;

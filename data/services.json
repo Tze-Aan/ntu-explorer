@@ -1,0 +1,12 @@
+{"checked":"December 2026","list":[
+  {"id":"clinic","name":"Campus clinic (Raffles Medical)","pos":[156,-3],"info":"Doctors and a dentist in the University Health Service building, 36 Nanyang Avenue. Last registration is 30 minutes before closing. The dentist is by appointment.","hours":{"term":[[[510,1260]],[[570,720]],[],[]]}},
+  {"id":"north-hill-gym","name":"North Hill Gym","pos":[762,979],"info":"Fitness gym on Level 3 of Block 19A, Binjai Hall.","hours":{"term":[[[450,1320]],[[450,1320]],[[450,1320]],[[450,1320]]]}},
+  {"id":"atm-south-spine","name":"ATMs, South Spine","pos":[87,-302,-8.6],"info":"OCBC and DBS, near Lee Kong Chian Lecture Theatre. Position from OpenStreetMap."},
+  {"id":"atm-hall-2","name":"ATMs, Hall 2","pos":[484,304],"info":"OCBC and POSB, near Canteen 2. Position from OpenStreetMap."},
+  {"id":"toilets-north-spine","name":"Toilets, North Spine Plaza","pos":[-127,209,0],"info":"Position from OpenStreetMap. Most blocks have more toilets inside."},
+  {"id":"toilets-auditorium","name":"Toilets, Nanyang Auditorium","pos":[-159,-180],"info":"On the west side of the auditorium. Position from OpenStreetMap."},
+  {"id":"toilets-gaia","name":"Toilets, Gaia","pos":[227,-385],"info":"Wheelchair accessible. Position from OpenStreetMap."},
+  {"id":"toilets-pioneer","name":"Toilets, Pioneer and Crescent Halls","pos":[787,84],"info":"On the ground floor, wheelchair accessible. Position from OpenStreetMap."},
+  {"id":"prayer-men","name":"Prayer room for men, Block N3","pos":[2,150,4.3],"info":"Musollah at N3-03A-M2, Level 3 of the North Spine. From a community list, so check before you rely on it."},
+  {"id":"prayer-women","name":"Prayer room for women, Block N2","pos":[-149,126],"info":"Musollah at N2-02A-S2, Level 2 of the North Spine, near lift NS2-2. You need card access. From a community list, so check before you rely on it."}
+]}

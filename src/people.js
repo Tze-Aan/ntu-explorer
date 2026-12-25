@@ -1,6 +1,7 @@
 // Draws everyone on campus except the player (see hero.js), from a few shared shapes.
 import * as THREE from '../vendor/three.module.min.js';
 import { PHONE } from './config.js';
+import { fadeNear } from './looks.js';
 
 const SIGHT = 220;                         // people further than this from the player are too small to see
 const cap = (r, l) => new THREE.CapsuleGeometry(r, l, PHONE ? 3 : 4, PHONE ? 8 : 10);
@@ -26,7 +27,7 @@ const PARTS = [
 export class People {
   constructor(scene, outfits) {
     this.meshes = PARTS.map((p) => {
-      const m = new THREE.InstancedMesh(p.geo, new THREE.MeshLambertMaterial(), outfits.length);
+      const m = new THREE.InstancedMesh(p.geo, fadeNear(new THREE.MeshLambertMaterial()), outfits.length);
       m.castShadow = p.color !== 'face'; m.frustumCulled = false;
       outfits.forEach((o, i) => m.setColorAt(i, new THREE.Color(o[p.color] ?? '#221a17')));
       m.userData = { poses: new Float32Array(outfits.length * 16), colors: m.instanceColor.array.slice() };

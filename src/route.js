@@ -31,7 +31,7 @@ export class Route {
   replan(from) {
     const pts = this.campus.findPath(from, this.place);
     if (!pts) { this.points = []; this.mesh.visible = false; return false; }
-    this.points = pts; this.next = 1; this.t = 0;
+    this.points = pts; this.next = 1; this.t = this.off = 0;
     this.tail = [0];
     for (let i = pts.length - 1; i > 0; i--) this.tail.unshift(this.tail[0] + dist(pts[i], pts[i - 1]));
     this.left = this.total = this.tail[0];
@@ -86,7 +86,7 @@ export class Route {
       const d = Math.abs(player.z - (a[2] + (b[2] - a[2]) * t)) * 0.7 + Math.hypot(me[0] - a[0] - (b[0] - a[0]) * t, me[1] - a[1] - (b[1] - a[1]) * t);
       if (d < best - 0.01) { best = d; this.left = this.tail[i] + l * (1 - t); off = i; this.t = t; }
     }
-    this.next = off;
+    this.next = off; this.off = best;
     this.wait = (this.wait ?? 0) - dt;
     if (best > 14 && this.wait <= 0) { this.wait = 1.5; this.replan(player); }
     return false;

@@ -56,17 +56,19 @@ export class Follow {
     const far = this.show > 0 ? (this.card ? 4 : 3.4) : way === 'foot' ? view.far : way === 'roof' ? view.far * 1.2 : way === 'bus' ? Math.max(14, view.far) : Math.max(7.5, view.far * 1.45) + Math.min(2, speed * 0.07) + this.high * 5;
     this.back += (far - this.back) * ease(2.6, dt);
     const sx = -Math.sin(view.yaw), sy = -Math.cos(view.yaw), room = way === 'foot' ? this.roomOnFoot(sx, sy) : this.roomInAir(sx, sy);
-    view.dist += (room - view.dist) * (this.snap ? 1 : ease(room < view.dist ? 11 : 2.6, dt));
+    view.dist += (room - view.dist) * (this.snap || (way === 'foot' && this.ledge && room < view.dist) ? 1 : ease(room < view.dist ? 11 : 2.6, dt));
     // It trails a little behind the player's exact spot, which hides bumps against walls and corners.
     const near = this.snap || Math.hypot(p.x - this.x, p.y - this.y) > 12 ? 1 : ease(way === 'air' ? 13 : 24, dt);
     this.x = near === 1 ? p.x : this.x + (p.x - this.x) * near; this.y = near === 1 ? p.y : this.y + (p.y - this.y) * near;
-    const flat = view.dist * Math.cos(view.pitch), x = this.x + sx * flat, y = this.y + sy * flat, feet = p.z + p.height * 0.6;
+    const flat = view.dist * Math.cos(view.pitch), feet = p.z + p.height * 0.6;
 
+    let x = this.x + sx * flat, y = this.y + sy * flat;
     // Height: over the player's shoulder, under any ceiling, and above whatever is underneath.
     let h = feet + 1.6 + view.dist * Math.sin(view.pitch + (way === 'foot' ? 0 : 0.05));
     if (way === 'foot') {
       h = Math.min(h, this.campus.ceiling(x, y, p.floor + 1) - 0.4, this.campus.ceiling(p.x, p.y, p.floor) - 0.4);
-      h = Math.max(h, this.campus.height(x, y, p.floor + 1.5) + 0.45);
+      const under = this.campus.height(x, y, p.floor + 1.5);
+      if (!this.ledge || under < p.floor + 1.2) h = Math.max(h, under + 0.45);        // but never up onto the floor above
     } else {
       const top = Math.max(...[[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].map(([a, b]) => this.skyline.top(x + a, y + b)));
       if (top < p.z + 4) h = Math.max(h, top + 0.6);
@@ -79,7 +81,13 @@ export class Follow {
     this.base = this.snap ? p.z : this.base + (p.z - this.base) * ease(this.lag, dt);
     this.eye = this.snap ? feet : this.eye + (feet - this.eye) * ease(this.rising ? 24 : way === 'air' ? 11 : 16, dt);
     this.snap = false;
-    this.camera.position.set(x, this.base + this.lift, -y);
+    // Never inside a wall, not even for a moment: come closer at once until the view is free.
+    let z = this.base + this.lift, free = 1;
+    const blocked = (k) => [0, 0.35, -0.35].some((s) => this.skyline.solid(this.x + sx * flat * k + sy * s, this.y + sy * flat * k - sx * s, z));
+    while (free > 0.1 && blocked(free)) free -= 0.08;
+    if (free <= 0.1) z = Math.max(z, this.skyline.top(x, y) + 0.6);           // shooting up from a roof: look over its edge instead
+    else if (free < 1) { x = this.x + sx * flat * free; y = this.y + sy * flat * free; view.dist *= free; }
+    this.camera.position.set(x, z, -y);
     this.down = (this.down ?? 0) + ((this.show > 0 && this.card ? 1.25 : 0) - (this.down ?? 0)) * ease(3, dt);
     const ahead = 1.5 * Math.min(1, view.dist / 3);
     this.camera.lookAt(this.x - sx * ahead, this.eye + 1.5 - this.down, -(this.y - sy * ahead));
@@ -89,7 +97,10 @@ export class Follow {
   }
   roomOnFoot(sx, sy) {
     const { player: p, back } = this, flat = back * Math.cos(this.view.pitch);
-    return Math.min(back, Math.max(0.7, this.campus.clearDistance(p.x, p.y, p.floor, sx, sy, flat + 0.4) - 0.4) / Math.max(0.2, Math.cos(this.view.pitch)));
+    let clear = this.campus.clearDistance(p.x, p.y, p.floor, sx, sy, flat + 0.4), was = p.floor, least = 0.7; this.ledge = false;
+    // On a floor dug into the hill, the earth at its edge is a wall too.
+    for (let d = 0.2; d < clear; d += 0.3) { const g = this.campus.height(p.x + sx * d, p.y + sy * d, was + 1.5); if (g - was > 1.2) { clear = d; least = 0.2; this.ledge = true; break; } was = g; }
+    return Math.min(back, Math.max(least, clear - 0.4) / Math.max(0.2, Math.cos(this.view.pitch)));
   }
   roomInAir(sx, sy) {
     const { player: p, skyline: s, back } = this, cos = Math.cos(this.view.pitch), rise = Math.sin(this.view.pitch + 0.05);

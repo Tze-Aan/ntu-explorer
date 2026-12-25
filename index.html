@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <title>NTU Explorer</title>
 <meta name="claude:search" content="A 3D browser game for exploring the NTU campus on foot. Pick a place such as The Hive or a lecture theatre and follow arrows on the ground to walk there. Low-poly, sunny look with a minimap and place cards. Also known as a campus guide game or open-world campus simulator.">
+<meta name="description" content="Learn your way around the NTU campus before your first class: walk, swing and ride the bus through a 3D campus.">
+<!-- The picture and words shown when someone shares the link. Social apps need the full address here. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="NTU Explorer">
+<meta property="og:description" content="Learn your way around the NTU campus before your first class. Walk, swing and ride the bus in your browser.">
+<meta property="og:url" content="https://ntu-explorer.vercel.app/">
+<meta property="og:image" content="https://ntu-explorer.vercel.app/icons/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Orbie gliding over the NTU campus on golden silk">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#16264f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,9 +23,31 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;900&display=swap">
 <link rel="stylesheet" href="style.css">
+<!-- Everything the game needs, asked for at once instead of one after the other. -->
+<link rel="preload" href="vendor/fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/campus.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="modulepreload" href="src/config.js">
+<link rel="modulepreload" href="src/campus.js">
+<link rel="modulepreload" href="src/world.js">
+<link rel="modulepreload" href="src/looks.js">
+<link rel="modulepreload" href="src/tiles.js">
+<link rel="modulepreload" href="src/people.js">
+<link rel="modulepreload" href="src/route.js">
+<link rel="modulepreload" href="src/controls.js">
+<link rel="modulepreload" href="src/ui.js">
+<link rel="modulepreload" href="src/settings.js">
+<link rel="modulepreload" href="src/time.js">
+<link rel="modulepreload" href="src/skyline.js">
+<link rel="modulepreload" href="src/swing.js">
+<link rel="modulepreload" href="src/hero.js">
+<link rel="modulepreload" href="src/camera.js">
+<link rel="modulepreload" href="src/buses.js">
+<link rel="modulepreload" href="src/guide.js">
+<link rel="modulepreload" href="src/classes.js">
+<link rel="modulepreload" href="src/talk.js">
+<link rel="modulepreload" href="src/sound.js">
 </head>
 <body>
 <canvas id="view" aria-label="3D view of the campus"></canvas>
@@ -25,6 +59,7 @@
     <button id="start" class="primary" disabled>Loading campus…</button>
     <button id="roam" class="quiet" hidden>Just look around</button>
   </div>
+  <div id="loading" role="progressbar" aria-label="Loading the campus" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
   <small>Buildings and paths © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, via <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a>. Heights from Copernicus and SRTM. A student project, not an official NTU product.</small>
 </section>
 
@@ -105,6 +140,7 @@
   <label for="turn">Camera turning speed</label>
   <div class="slide"><span>Slow</span><input id="turn" type="range" min="0.4" max="2.5" step="0.1"><span>Fast</span></div>
   <label class="tick"><input id="follow" type="checkbox"> Camera follows behind by itself</label>
+  <label class="tick"><input id="sound" type="checkbox"> Sound</label>
   <b>Shirt</b>
   <div id="shirts" class="row"></div>
   <button id="full" hidden>Full screen</button>
