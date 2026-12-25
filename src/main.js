@@ -17,9 +17,11 @@ import { Classes } from './classes.js';
 import { Talk } from './talk.js';
 import { SHADOWS, TONE } from './looks.js';
 import { Sound } from './sound.js';
+import { loadShows, Programme } from './shows.js';
 
 const canvas = document.getElementById('view');
 
+const TITLE_VIEW = { x: 90, y: 170, z: 0 };                     // what the camera circles behind the title
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // The loading bar. Waits a moment too, so that the browser gets to draw it.
@@ -43,11 +45,13 @@ async function main() {
   const world = await buildWorld(scene, campus, (share) => loading(0.42 + share * 0.38));
   await loading(0.82);
   const buses = new Buses(scene, campus);
-  const guide = await loadGuide(campus);
+  const [guide, shows] = await Promise.all([loadGuide(campus), loadShows(campus)]);
+  guide.all.push(...shows.places);
   await loading(0.9);
   const skyline = new Skyline(renderer, scene, campus);        // measured before anything that moves is added
-  const people = new People(scene, [...campus.strolls.map((_, i) => outfit(i)), ...buses.crew, ...guide.outfits()]);
+  const people = new People(scene, [...campus.strolls.map((_, i) => outfit(i)), ...buses.crew, ...guide.outfits(), ...shows.outfits()]);
   buses.seat(people, campus.strolls.length); guide.seat(scene, people, campus.strolls.length + buses.crew.length);
+  shows.seat(scene, people, campus.strolls.length + buses.crew.length + guide.keepers.length);
   const strollers = new Strollers(campus.strolls, people, 0, campus);
   const route = new Route(scene, campus);
 
@@ -57,7 +61,7 @@ async function main() {
   const view = { yaw: 1.6, pitch: 0.2, far: 5.2, dist: 5.2 };
   const swing = new Swing(scene, campus, skyline, player);
   const hero = new Hero(scene), follow = new Follow(camera, campus, skyline, player, view);
-  let playing = false, auto = false, walked = 0, seconds = 0, swung = 0, rode = 0, onFoot = 0;
+  let playing = false, playedFor = 0, auto = false, walked = 0, seconds = 0, swung = 0, rode = 0, onFoot = 0;
   let nearest = Infinity, caught = 0, careful = 0, tries = 0;            // auto-walk: is the player still getting closer?
 
   // Remember where you were, so refreshing the page does not send you back to the start.
@@ -89,19 +93,20 @@ async function main() {
       auto = !auto; ui.setAuto(auto);
       if (auto && route.place && !swing.aloft && !buses.riding && route.off > 1.5) { const was = onFoot; route.replan(player); onFoot = was || route.total; }      // you wandered off the line
     },
-    player: () => player, route: () => route, talk: talkTo, soon: () => soon,
+    player: () => player, route: () => route, talk: talkTo, soon: () => soon ?? (playedFor > 25 ? shows.hint(player) : null),
   });
-  const sound = new Sound();
+  const sound = new Sound(); shows.hear(sound);
+  new Programme(shows, { go, metres, player: () => player });
   const classes = new Classes(guide, { go, player: () => player });
   let soon = classes.soon();
   setInterval(() => { soon = classes.soon(); }, 5000);
-  ui.buses = buses;
+  ui.buses = buses; ui.shows = shows;
   const useBus = () => {                         // board, get off, or press the bell
     if (!playing || skipping) return;
     if (buses.canLeave) getOff();
     else if (buses.riding) { buses.bell = true; sound.bell(); panel.say('Ding! Stopping at the next stop.'); } else {
       const b = !swing.aloft && buses.openBus(player);
-      if (!b) { if (panel.person) talkTo(panel.person.target); return; }
+      if (!b) { if (panel.person?.cheer) shows.cheer(); else if (panel.person) talkTo(panel.person.target); return; }
       buses.board(b, player); auto = false; ui.setAuto(false);
       panel.say(`${b.captain}: Welcome aboard! Hold on tight.`);
     }
@@ -232,6 +237,7 @@ async function main() {
   let last = performance.now(), slow = 0, frames = 0, before = 0, settled = false, odd = false;
   function step(dt) {
     strollers.update(dt); guide.update(dt, player, talk.open ? talk.with : null);
+    shows.update(dt, playing ? player : TITLE_VIEW, playing && !swing.aloft && !buses.riding);
     buses.update(dt, player, strollers.list, playing && !swing.aloft && !buses.riding);
     if (!playing) {
       const t = still ? 0 : performance.now() / 1000 * 0.05;       // slow flight around the spines behind the title
@@ -240,24 +246,26 @@ async function main() {
       hero.update(dt, player, null); people.watch(90, 170); people.commit();
       return;
     }
-    let moving = false;
+    let moving = false; playedFor += dt;
+    if (shows.news) { panel.say(shows.news, 5); shows.news = null; }
     if (buses.riding) ride(dt);
     else { if (!ui.busy) moving = movePlayer(dt); if (!swing.aloft) buses.bump(player); }
-    const act = buses.riding ? { pitch: buses.pose.pitch, roll: 0, arms: [[0.5, 0.5], [0.5, 0.5]], legs: [[1.5, -1.4], [1.5, -1.4]] } : swing.pose();
+    const act = buses.riding ? { pitch: buses.pose.pitch, roll: 0, arms: [[0.5, 0.5], [0.5, 0.5]], legs: [[1.5, -1.4], [1.5, -1.4]] } : swing.pose() ?? (moving ? null : shows.cheering);
     hero.update(dt, player, act); swing.show(dt, hero);
     moveCamera(dt, moving); talk.look(dt, camera, player, campus);
     if (route.update(player, dt, swing.aloft || !!buses.riding)) {
       const p = wanted = route.place; stop(); sound.arrive();
       const game = seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
       ui.card(p, rode > 30 ? `You came by campus bus, in ${game}. Walking the route is ${metres(onFoot)}, ${realWalk(onFoot)}.` : swung > 30 ? `You swung over in ${game}. Walking the route is ${metres(onFoot)}, ${realWalk(onFoot)}.` : walked > 30 ? `You walked ${metres(walked)} in ${game}. That is ${realWalk(walked)}.` : 'That was close by.');
-      if (!swing.aloft && !buses.riding && innerHeight > 500) follow.faceFront(6, innerWidth < innerHeight);
+      if (p.face !== undefined && !swing.aloft && !buses.riding) { player.heading = view.yaw = p.face; follow.cut(); }         // look at the stage
+      else if (!swing.aloft && !buses.riding && innerHeight > 500) follow.faceFront(6, innerWidth < innerHeight);
     }
     people.watch(player.x, player.y); people.commit();
     document.getElementById('swing').classList.toggle('off', !swing.aloft && swing.covered());
     camera.updateMatrixWorld();
     world.follow(player.x, player.y, swing.aloft ? campus.height(player.x, player.y, player.z) : player.z, swing.high); world.leaves(view.dist); world.nearest(talk.open ? 0.5 : Math.max(0.5, Math.min(2.4, view.dist * 0.5))); if (!still) world.tick(performance.now() / 1000); discover(); showPin();
     const k = !swing.aloft && !buses.riding && guide.near(player, wanted);
-    panel.person = k ? { target: k.target, name: k.target.role === 'food' ? `Staff at ${k.target.name}` : k.target.name, line: k.target.role === 'prof' ? `Teaches ${k.target.code}, ${k.target.title}` : k.target.role === 'stall' ? 'Sample menu and prices' : k.target.what } : null;
+    panel.person = k ? { target: k.target, name: k.target.role === 'food' ? `Staff at ${k.target.name}` : k.target.name, line: k.target.role === 'prof' ? `Teaches ${k.target.code}, ${k.target.title}` : k.target.role === 'stall' ? 'Sample menu and prices' : k.target.what } : shows.panel;
     ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route); panel.update(player, !swing.aloft); sound.update(dt, player, swing, buses.riding);
   }
   function frame(now) {
@@ -291,7 +299,7 @@ async function main() {
   }, 3000);
   ui.ready();
   // Handy when testing from the browser console.
-  window.explorer = { sound, hero, follow, buses, panel, useBus, world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, guide, classes, talkTo, go: (id) => go(guide.find(id)), auto: () => { auto = true; ui.setAuto(true); } };
+  window.explorer = { shows, sound, hero, follow, buses, panel, useBus, world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, guide, classes, talkTo, go: (id) => go(guide.find(id)), auto: () => { auto = true; ui.setAuto(true); } };
 }
 
 main().catch((e) => {
