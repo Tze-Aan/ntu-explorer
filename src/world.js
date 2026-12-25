@@ -3,21 +3,23 @@ import * as THREE from '../vendor/three.module.min.js';
 import { insideRings } from './campus.js';
 import { cutIntoTiles } from './tiles.js';
 import { PHONE } from './config.js';
+import { dress, skyDome, seeThrough, tick, SUN, HAZE, toned } from './looks.js';
 
 export const FLOOR = 3.8;       // height of one storey
 
 const COLORS = {
-  grass: '#79ab50', wood: '#46732f', pitch: '#5aa368', water: '#4f8f95',
+  grass: '#86a558', wood: '#56713a', pitch: '#6aa062', water: '#4b7f80',
   plaza: '#c9b49c', flag: '#a5a5a1', yellow: '#e0b53c', parking: '#83878b', path: '#c08a70', pavement: '#a3a39c', cycle: '#3f8fd6', road: '#5e6368',
 };
-const lambert = (o) => new THREE.MeshLambertMaterial(o);
+// look: how the surface is weathered, see looks.js
+const lambert = (o, look = 'thing', rise) => dress(new THREE.MeshLambertMaterial(o), look, rise);
 const dummy = new THREE.Object3D();
 const BLOCK = new THREE.BoxGeometry(1, 1, 1);
 
 export function buildWorld(scene, campus) {
-  scene.fog = new THREE.Fog('#d3e6f0', 170, 780);
-  scene.add(sky(), new THREE.HemisphereLight('#f2f6fa', '#c5bda6', 2.25));
-  const sun = new THREE.DirectionalLight('#fff0d4', 2.5);
+  scene.fog = new THREE.Fog(toned(HAZE), 170, 780);
+  scene.add(skyDome(), new THREE.HemisphereLight('#d6e5f5', '#b0a78c', 2.05));
+  const sun = new THREE.DirectionalLight('#ffe8c2', 3.5);
   sun.castShadow = true;
   const detail = PHONE ? 1024 : 2048;
   sun.shadow.mapSize.set(detail, detail);
@@ -25,7 +27,9 @@ export function buildWorld(scene, campus) {
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.07;
   scene.add(sun, sun.target);
 
+  land = (x, y) => campus.land(x, y);
   const kit = new Kit(scene);
+  artSchoolYard(campus, kit);
   ground(scene, campus);
   floors(scene, campus, kit);
   buildings(scene, campus, kit);
@@ -36,7 +40,7 @@ export function buildWorld(scene, campus) {
   carParks(campus, kit);
   hive(scene, campus.hive, kit);
   railway(campus, kit);
-  const forest = trees(scene, campus);
+  const forest = trees(scene, campus), blades = tufts(scene, campus);
   shops(scene, campus);
   for (const p of campus.places) scene.add(signpost(p, campus));
   const SEATS = { r: '#c5352c', g: '#5d6468', n: '#6fae5b' };
@@ -46,17 +50,19 @@ export function buildWorld(scene, campus) {
 
   return {
     // Trees between the camera and the player fade out, so leaves never fill the screen.
-    leaves(distance) { SEE_THROUGH.value = distance; },
+    leaves: seeThrough,
+    // Clouds and water move with the clock.
+    tick,
     // The sun's shadow only covers the area around the player, so it moves with them.
     // high: 0 on the ground, 1 far above the roofs, where the haze lifts and shadows reach further.
     follow(x, y, z, high = 0) {
       scene.fog.near = 170 + high * 330; scene.fog.far = 780 + high * 720;
-      forest(x, y, scene.fog.far - 20);
+      forest(x, y, scene.fog.far - 20); blades(x, y, high);
       const wide = 80 + Math.round(high * 12) * 10, cam = sun.shadow.camera;
       if (cam.right !== wide) { cam.left = cam.bottom = -wide; cam.right = cam.top = wide; cam.updateProjectionMatrix(); }
       const s = ((wide * 2) / detail) * 8, sx = Math.round(x / s) * s, sz = Math.round(-y / s) * s, sy = Math.round(z);
       sun.target.position.set(sx, sy, sz);
-      sun.position.set(sx + 140, sy + 300, sz + 150);
+      sun.position.copy(SUN).multiplyScalar(360).add(sun.target.position);
     },
   };
 }
@@ -82,7 +88,7 @@ class Kit {
   }
   build() {
     for (const { geo, color, extra, list } of this.groups.values()) {
-      const m = new THREE.InstancedMesh(geo, lambert({ color, ...extra }), list.length);
+      const m = new THREE.InstancedMesh(geo, lambert({ color, ...extra }, geo === LEAF ? 'leaf' : 'thing'), list.length);
       list.forEach((x, i) => m.setMatrixAt(i, x));
       m.castShadow = !extra.transparent; m.receiveShadow = true; m.computeBoundingSphere(); m.userData.tree = geo === LEAF; this.scene.add(m);
     }
@@ -100,32 +106,15 @@ function canvasTexture(w, h, draw, repeat = false) {
 }
 const noise = (n) => { const v = Math.sin(n * 127.1) * 43758.5; return v - Math.floor(v); };
 
-function sky() {
-  const tex = canvasTexture(4, 256, (g) => {
-    const f = g.createLinearGradient(0, 0, 0, 256);
-    f.addColorStop(0, '#3a8fd4'); f.addColorStop(0.36, '#8ac4ea'); f.addColorStop(0.5, '#d3e6f0'); f.addColorStop(1, '#d3e6f0');
-    g.fillStyle = f; g.fillRect(0, 0, 4, 256);
-  });
-  const m = new THREE.Mesh(new THREE.SphereGeometry(1500, 24, 16), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false }));
-  m.renderOrder = -30;
-  const cloud = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false }), 110);
-  for (let i = 0; i < 110; i++) {
-    const g = Math.floor(i / 5), a = g * 2.4, r = 700 + (g % 4) * 130;
-    dummy.position.set(Math.cos(a) * r + (i % 5) * 34, 230 + (g % 3) * 60 + (i % 2) * 7, Math.sin(a) * r);
-    dummy.scale.set(38 - (i % 3) * 8, 11 + (i % 2) * 5, 24); dummy.rotation.set(0, 0, 0); dummy.updateMatrix();
-    cloud.setMatrixAt(i, dummy.matrix);
-  }
-  const all = new THREE.Group(); all.add(m, cloud);
-  return all;
-}
-
 // ---- Flat shapes and walls -------------------------------------------------
-const bucket = () => ({ pos: [], nor: [], uv: [], col: [], idx: [] });
+const bucket = () => ({ pos: [], nor: [], uv: [], col: [], idx: [], rise: [] });
+let land = () => 0;             // height of the hill, set when building starts
 function toMesh(b, material, { cast = false, receive = true } = {}) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
   if (b.col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+  if (b.rise?.length) g.setAttribute('rise', new THREE.Float32BufferAttribute(b.rise, 1));       // metres above the ground
   g.setIndex(b.idx);
   if (b.nor.length) g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3)); else g.computeVertexNormals();
   const m = new THREE.Mesh(g, material);
@@ -147,6 +136,26 @@ function addFlat(out, rings, height, up, color, scale = 4) {
   }
   for (const [a, b, c] of tris) out.idx.push(base + a, base + (up ? b : c), base + (up ? c : b));
 }
+// The same for curved roofs: big triangles are halved until they follow the curve.
+const LONG = 5;
+const halve = (r) => r.flatMap((p, i) => {
+  const cut = (a, b) => (Math.hypot(b[0] - a[0], b[1] - a[1]) > LONG ? [...cut(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), ...cut([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b)] : [a]);
+  return cut(p, r[(i + 1) % r.length]);
+});
+function addCurved(out, rings, height) {
+  const { pts, tris } = triangles(rings), e = 0.5;
+  const put = (t) => {
+    const l = t.map((p, i) => Math.hypot(t[(i + 1) % 3][0] - p[0], t[(i + 1) % 3][1] - p[1])), i = l.indexOf(Math.max(...l));
+    if (l[i] > LONG) { const a = t[i], b = t[(i + 1) % 3], c = t[(i + 2) % 3], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; put([a, m, c]); put([m, b, c]); return; }
+    const k = out.pos.length / 3;
+    for (const [x, y] of t) {
+      const n = new THREE.Vector3(height(x - e, y) - height(x + e, y), 2 * e, height(x, y + e) - height(x, y - e)).normalize();
+      out.pos.push(x, height(x, y), -y); out.nor.push(n.x, n.y, n.z); out.uv.push(x / 8, y / 8);
+    }
+    out.idx.push(k, k + 1, k + 2);
+  };
+  for (const t of tris) put(t.map((i) => [pts[i].x, pts[i].y]));
+}
 // Upright walls round an outline. low and high are heights or functions of position.
 function addWalls(out, rings, low, high, tint, { bay = 4, storey = FLOOR, from = null, ends = null } = {}) {
   const at = (h, p) => (typeof h === 'function' ? h(p[0], p[1]) : h);
@@ -155,7 +164,8 @@ function addWalls(out, rings, low, high, tint, { bay = 4, storey = FLOOR, from =
     if (len < 0.05) return;
     const u = len < 2.5 ? len / bay : Math.max(1, Math.round(len / bay)), k = out.pos.length / 3;
     for (const [c, uu] of [[p, 0], [q, u]]) {
-      const l = at(low, c), h = at(high, c), zero = from ?? h;       // storeys line up with the roof
+      const l = at(low, c), h = at(high, c), zero = from ?? h, foot = land(c[0], c[1]);       // storeys line up with the roof
+      out.rise.push(l - foot, h - foot);
       out.pos.push(c[0], l, -c[1], c[0], h, -c[1]);
       out.uv.push(uu, (l - zero) / storey, uu, (h - zero) / storey);
       for (let s = 0; s < 2; s++) { out.nor.push(dy / len, 0, dx / len); const t = ends && len < 15 && len > 5 ? ends : tint; out.col.push(t.r, t.g, t.b); }
@@ -182,10 +192,10 @@ function ground(scene, campus) {
     b.pos.push(x, far ? -20 : z(c(i, t.nx), c(j, t.ny)), -y); b.uv.push(x / 8, y / 8);
     if (i && j) { const n = xs.length, d = j * n + i, l = d - 1, dn = d - n, dl = dn - 1; b.idx.push(dl, dn, l, dn, d, l); }
   }));
-  scene.add(toMesh(b, lambert({ color: COLORS.grass, map: speck })));
+  scene.add(toMesh(b, lambert({ color: COLORS.grass, map: speck }, 'grass')));
 
   // Roads, paths and so on are cut along the same triangles as the hill, so they lie exactly on it.
-  const drape = (shapes, color, order, map, scale = 8) => {
+  const drape = (shapes, color, order, map, scale = 8, look = 'paving') => {
     const out = { pos: [], uv: [], idx: [], nor: [], col: [] };
     for (const rings of shapes) {
       const { pts, tris } = triangles(rings);
@@ -222,12 +232,20 @@ function ground(scene, campus) {
       }
     }
     if (!out.idx.length) return;
-    const m = toMesh(out, lambert({ color, map: map ?? null, polygonOffset: true, polygonOffsetFactor: -order * 0.5, polygonOffsetUnits: -order * 4 }));
+    const m = toMesh(out, lambert({ color, map: map ?? null, polygonOffset: true, polygonOffsetFactor: -order * 0.5, polygonOffsetUnits: -order * 4 }, look));
     m.renderOrder = -20 + order; scene.add(m);
   };
+  const kerbs = [];                         // pale kerbstones along every road
+  for (const rings of campus.ground.road) for (const r of rings) r.forEach((p, i) => {
+    const q = r[(i + 1) % r.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (l < 0.05) return;
+    const nx = (-(q[1] - p[1]) / l) * 0.13, ny = ((q[0] - p[0]) / l) * 0.13;
+    kerbs.push([[[p[0] - nx, p[1] - ny], [q[0] - nx, q[1] - ny], [q[0] + nx, q[1] + ny], [p[0] + nx, p[1] + ny]]]);
+  });
+  drape(kerbs, '#c9c6bb', 12);
   const brick = brickTexture('#ffffff', '#d9cfc8', 'rgba(90,50,30,.28)');
   ['wood', 'pitch', 'plaza', 'flag', 'parking', 'road', 'yellow', 'pavement', 'path', 'cycle', 'water'].forEach((name, i) =>
-    drape(campus.ground[name], COLORS[name], i + 1, name === 'wood' ? speck : ['path', 'plaza', 'flag'].includes(name) ? brick : null, ['path', 'plaza', 'flag'].includes(name) ? 2 : 8));
+    drape(campus.ground[name], COLORS[name], i + 1, name === 'wood' ? speck : ['path', 'plaza', 'flag'].includes(name) ? brick : null, ['path', 'plaza', 'flag'].includes(name) ? 2 : 8, { wood: 'grass', pitch: 'grass', water: 'water' }[name]));
   drape(campus.dashes.map(([x0, y0, x1, y1]) => {
     const l = Math.hypot(x1 - x0, y1 - y0), nx = (-(y1 - y0) / l) * 0.08, ny = ((x1 - x0) / l) * 0.08;
     return [[[x0 - nx, y0 - ny], [x1 - nx, y1 - ny], [x1 + nx, y1 + ny], [x0 + nx, y0 + ny]]];
@@ -281,9 +299,9 @@ function floors(scene, campus, kit) {
     addFlat(roof, f.rings, top, true, new THREE.Color('#b9bab6'));
   }
   for (const [k, b] of Object.entries(tops)) scene.add(toMesh(b, lambert({ map: looks[k][0], emissive: '#ffffff', emissiveMap: looks[k][0], emissiveIntensity: 0.1 })));
-  scene.add(toMesh(sides, lambert({ vertexColors: true, side: THREE.DoubleSide }), { cast: true }));
-  scene.add(toMesh(over, lambert({ map: wallTexture('slab'), vertexColors: true, side: THREE.DoubleSide }), { cast: true }));
-  scene.add(toMesh(parapets, lambert({ vertexColors: true, side: THREE.DoubleSide }), { cast: true }));
+  scene.add(toMesh(sides, lambert({ vertexColors: true, side: THREE.DoubleSide }, 'wall'), { cast: true }));
+  scene.add(toMesh(over, lambert({ map: wallTexture('slab'), vertexColors: true, side: THREE.DoubleSide }, 'wall', true), { cast: true }));
+  scene.add(toMesh(parapets, lambert({ vertexColors: true, side: THREE.DoubleSide }, 'wall'), { cast: true }));
   scene.add(toMesh(roof, lambert({ vertexColors: true }), { cast: true }));
   const slats = canvasTexture(128, 128, (g) => {
     g.fillStyle = '#d9d8d2'; g.fillRect(0, 0, 128, 128);
@@ -415,9 +433,9 @@ const WALL = { reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', 
 const ROOF = { reservoir: '#a9aca6', sports: '#d9dcda', station: '#dfe1de', pinkhall: '#a78f80', slab: '#b9bab6', drum: '#b9bab6', drumlow: '#c4c5c0', shops: '#a9a59b', gaia: '#cfcac0', arc: '#7ba556', glass: '#8d989c', admin: '#c4c2ba', auditorium: '#8b9398', grass: '#7aad4c' };
 
 function buildings(scene, campus, kit) {
-  const walls = {}, tops = bucket(), pitched = {};
+  const walls = {}, tops = bucket(), lawn = bucket(), pitched = {};
   campus.buildings.forEach((b, n) => {
-    const { style, rings } = b, tint = new THREE.Color(TINTS[style][n % TINTS[style].length]);
+    const style = b.style, rings = style === 'grass' ? b.rings.map(halve) : b.rings, tint = new THREE.Color(TINTS[style][n % TINTS[style].length]);
     const size = area(rings[0]);
     if (style === 'pavilion') return pavilion(kit, rings[0], b.ground, pitched);
     let top = b.top;
@@ -433,7 +451,9 @@ function buildings(scene, campus, kit) {
     if (b.name === 'The Wave Sport Hall') waveRoof(kit, rings[0], b.top);
     if (b.roof && !neat) tiledRoof(pitched['#9c4f3c'] ??= bucket(), b.roof);
     else if (hip) hipRoof(pitched[style === 'heritage' ? '#3f7f62' : '#9c4f3c'] ??= bucket(), rings[0], b.top, style === 'heritage' ? 5 : 4.5, 1.4);
-    else addFlat(tops, rings, top, true, new THREE.Color(ROOF[style] ?? '#b9bab6'));
+    else if (style === 'grass') { addCurved(lawn, rings, top); lawnEdge(kit, rings[0], top); } else addFlat(tops, rings, top, true, new THREE.Color(ROOF[style] ?? '#b9bab6'));
+    if (['slab', 'tower', 'drum'].includes(style) && size > 260 && !b.over) rooftop(kit, rings, top, campus.panels, n);
+    if (style === 'gaia') timberFins(kit, rings[0], b);
     if (b.over) {                                // the underside, with beams and lamps
       addFlat(tops, rings, b.low, false, new THREE.Color('#d8d6cc'));
       const m = box(rings[0]), c = Math.cos(m.a), s = Math.sin(m.a);
@@ -458,10 +478,11 @@ function buildings(scene, campus, kit) {
     if (b.sign) stairCores(scene, kit, rings[0], b);
     if (style === 'drum') bandedDrum(kit, rings[0], b);
   });
-  for (const [style, b] of Object.entries(walls)) scene.add(toMesh(b, lambert({ map: wallTexture(style), vertexColors: true, side: THREE.DoubleSide }), { cast: true }));
-  scene.add(toMesh(tops, lambert({ vertexColors: true, side: THREE.DoubleSide }), { cast: true }));
+  for (const [style, b] of Object.entries(walls)) scene.add(toMesh(b, lambert({ map: wallTexture(style), vertexColors: true, side: THREE.DoubleSide }, 'wall', true), { cast: true }));
+  if (lawn.idx.length) scene.add(toMesh(lawn, lambert({ color: '#93ad58' }, 'grass'), { cast: true }));
+  scene.add(toMesh(tops, lambert({ vertexColors: true, side: THREE.DoubleSide }, 'wall'), { cast: true }));
   const tiles = canvasTexture(64, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(0,0,0,.16)'; for (let i = 0; i < 64; i += 16) g.fillRect(i, 0, 5, 64); }, true);
-  for (const [color, b] of Object.entries(pitched)) { b.nor = []; scene.add(toMesh(b, lambert({ color, map: tiles, side: THREE.DoubleSide }), { cast: true })); }
+  for (const [color, b] of Object.entries(pitched)) { b.nor = []; scene.add(toMesh(b, lambert({ color, map: tiles, side: THREE.DoubleSide }, 'wall'), { cast: true })); }
 
   const panels = new THREE.InstancedMesh(new THREE.BoxGeometry(7.6, 0.12, 5), lambert({ color: '#2a3f78' }), campus.panels.length);
   campus.panels.forEach(([x, y, a, top], i) => {
@@ -600,6 +621,52 @@ function bandedDrum(kit, ring, b) {
     if (len < 0.2) return;
     for (let h = b.top; h > b.ground; h -= FLOOR) kit.box('#f3f4f2', (p[0] + q[0]) / 2 + (dy / len) * 0.4, (p[1] + q[1]) / 2 - (dx / len) * 0.4, h - 1.2, len + 0.5, 1, 1.7, Math.atan2(dy, dx));
   });
+}
+// Pale coping and a handrail along the edge of the art school's lawn roof.
+function lawnEdge(kit, ring, top) {
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length], a = [p[0], p[1], top(...p)], b = [q[0], q[1], top(...q)];
+    kit.bar('#c4c3bb', [a[0], a[1], a[2] + 0.15], [b[0], b[1], b[2] + 0.15], 0.75, null, 0.5);
+    kit.bar('#8d9594', [a[0], a[1], a[2] + 1.25], [b[0], b[1], b[2] + 1.25], 0.06);
+    kit.box('#8d9594', a[0], a[1], a[2] + 0.3, 0.06, 0.06, 0.95);
+  });
+}
+// The art school wraps round a paved yard with a shallow pool and palms.
+function artSchoolYard(campus, kit) {
+  const oval = (x, y, l, w, a) => Array.from({ length: 28 }, (_, i) => { const t = (i / 28) * Math.PI * 2, u = Math.cos(t) * l, v = Math.sin(t) * w; return [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)]; });
+  campus.ground.flag.push([oval(311, 432, 27, 16, 0.62)]);
+  campus.ground.water.push([oval(314, 436, 17, 8, 0.62)]);
+  // Level the yard, and mark it as paving.
+  const t = campus.terrain, yard = oval(311, 432, 33, 21, 0.62), within = [];
+  for (let j = 0; j < t.ny; j++) for (let i = 0; i < t.nx; i++) if (insideRings([yard], t.x + i * t.step, t.y + j * t.step)) within.push(j * t.nx + i);
+  const level = within.reduce((s, k) => s + t.cm[k], 0) / within.length;
+  for (const k of within) t.cm[k] = level;
+  for (let x = 275; x < 350; x += campus.cell) for (let y = 400; y < 465; y += campus.cell) if (insideRings([oval(311, 432, 27, 16, 0.62)], x, y) && campus.cost[campus.index(x, y)] > 2) campus.cost[campus.index(x, y)] = 1.3;
+  for (const [x, y] of [[297, 418], [306, 419], [330, 434], [336, 444]]) campus.trees.push([x, y, 0.95, 2]);
+  const pool = oval(314, 436, 18.5, 9.5, 0.62);           // trees in the pool stand in round planters
+  for (const [x, y] of campus.trees) if (insideRings([pool], x, y)) { kit.add(CYL, '#b9b7ae', x, y, level / 100 + 0.2, 1.7, 0.6, 1.7); for (let k = 0; k < 7; k++) bush(kit, x + Math.cos(k * 0.9), y + Math.sin(k * 0.9), level / 100 + 0.4, 0.75, k); }
+}
+// Gaia's timber frame stands in front of the glass: upright fins all the way round, under a pale roof edge.
+function timberFins(kit, ring, b) {
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), a = Math.atan2(dy, dx), n = Math.max(1, Math.round(len / 2.6));
+    for (let k = 0; k < n; k++) kit.box('#c08a55', p[0] + (dx * (k + 0.5)) / n + (dy / len) * 0.22, p[1] + (dy * (k + 0.5)) / n - (dx / len) * 0.22, b.ground + 0.2, 0.2, 0.44, b.top - b.ground - 0.2, a);
+    for (let h = b.top - FLOOR; h > b.ground + 2; h -= FLOOR) kit.box('#a8733f', (p[0] + q[0]) / 2 + (dy / len) * 0.25, (p[1] + q[1]) / 2 - (dx / len) * 0.25, h, len, 0.4, 0.16, a);
+    kit.bar('#d6cbb8', [p[0], p[1], b.top + 1], [q[0], q[1], b.top + 1], 0.9, null, 0.35);
+  });
+}
+// Air conditioning units and water tanks on the flat roofs.
+function rooftop(kit, rings, z, panels, seed) {
+  const r = rings[0], xs = r.map((p) => p[0]), ys = r.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, d = Math.max(...ys) - y0, turn = box(r).a;
+  let left = Math.min(9, Math.round(area(r) / 260));
+  for (let i = 0; i < 60 && left > 0; i++) {
+    const x = x0 + noise(seed * 13 + i) * w, y = y0 + noise(seed * 7 + i * 3 + 0.5) * d;
+    if (![[0, 0], [2.6, 0], [-2.6, 0], [0, 2.6], [0, -2.6]].every(([a, b]) => insideRings(rings, x + a, y + b)) || panels.some((p) => Math.abs(p[0] - x) < 7 && Math.abs(p[1] - y) < 7)) continue;
+    left--;
+    if (i % 5 === 4) { kit.add(CYL, '#d3d6d4', x, y, z + 1, 1.3, 2, 1.3); continue; }
+    kit.box('#c3c7c5', x, y, z + 0.15, 2.6, 1.3, 1.25, turn); kit.box('#8f9695', x, y, z, 2.9, 1.6, 0.15, turn);
+    for (const u of [-0.65, 0.65]) kit.add(CYL, '#4c5355', x + Math.cos(turn) * u, y + Math.sin(turn) * u, z + 1.42, 0.5, 0.06, 0.5);
+  }
 }
 // The art school's roof is a lawn that rises from the ground and comes back down.
 function rampedRoof(ring, z) {
@@ -772,13 +839,21 @@ function coveredWalks(scene, campus) {
 // ---- The Hive: stacks of round, ribbed concrete rooms ---------------------------------
 function hive(scene, { x, y, z, towers, columns }, kit) {
   const T = 3.95, tiers = [], slabs = [], decks = [];
-  const ribs = canvasTexture(512, 128, (g) => {
-    g.fillStyle = '#fbf3ea'; g.fillRect(0, 0, 512, 128);
-    for (let i = 0; i < 260; i++) {
-      const yy = Math.floor(noise(i) * 32) * 4, w = 30 + noise(i + 90) * 130;
-      g.fillStyle = noise(i + 7) > 0.5 ? 'rgba(104,78,66,.42)' : 'rgba(255,250,242,.6)'; g.fillRect(noise(i + 300) * 512 - 20, yy, w, 2.6);
+  // Cast from soft moulds: uneven bands like layers of wet clay, each with a lit upper edge and a shadow below.
+  const ribs = canvasTexture(1024, 256, (g) => {
+    g.fillStyle = '#ddcdbb'; g.fillRect(0, 0, 1024, 256);
+    for (let y = 0, i = 0; y < 256; i++) {
+      const tall = 5 + Math.floor(noise(i) * 9);
+      for (let x = -noise(i + 50) * 90, k = 0; x < 1024; k++) {
+        const w = 50 + noise(i * 31 + k) * 190, t = noise(i * 17 + k * 5), rise = Math.round((noise(i * 3 + k * 11) - 0.5) * 3);
+        g.fillStyle = t > 0.8 ? '#bba48e' : t > 0.45 ? '#e6d8c7' : t > 0.2 ? '#d5c3ae' : '#f2e8db'; g.fillRect(x, y + rise, w + 1, tall);
+        g.fillStyle = 'rgba(255,250,240,.75)'; g.fillRect(x, y + rise, w, 1.4);
+        g.fillStyle = 'rgba(74,50,36,.55)'; g.fillRect(x, y + rise + tall - 1.8, w, 1.8);
+        x += w;
+      }
+      y += tall;
     }
-    g.fillStyle = 'rgba(70,45,30,.5)'; g.fillRect(0, 0, 512, 3); g.fillRect(0, 125, 512, 3);
+    g.fillStyle = 'rgba(70,45,30,.45)'; g.fillRect(0, 0, 1024, 5); g.fillRect(0, 249, 1024, 7);
   }, true);
   ribs.repeat.set(3, 1);
   const heights = [6, 7, 5, 8, 6, 7, 8, 5, 7, 6, 8, 6];
@@ -791,7 +866,7 @@ function hive(scene, { x, y, z, towers, columns }, kit) {
         for (let k = 0; k < 5; k++) kit.bar('#bdb2a4', [tx + Math.cos(k * 1.26) * 3.3, ty + Math.sin(k * 1.26) * 3.3, h], [tx + Math.cos(k * 1.26 + 0.12) * 4, ty + Math.sin(k * 1.26 + 0.12) * 4, h + T + 0.3], 0.75);
         kit.add(CYL, '#cdb9a5', tx, ty, h + 0.45, 4.9, 0.9, 4.9); kit.add(CYL, '#548f3d', tx, ty, h + 1, 4.6, 0.5, 4.6); kit.add(CYL, '#a4623f', tx, ty, h + 2.2, 2.6, 4.4, 2.6, 0, 0, 0, { emissive: '#7a3f22', emissiveIntensity: 0.5 });
       }
-      if (f) { slabs.push([tx, ty, wide * 0.96, h]); decks.push([tx + Math.cos(a) * 4.2, ty + Math.sin(a) * 4.2, r * 0.98, h]); }
+      if (f) { slabs.push([tx, ty, wide * 0.9, h]); decks.push([tx + Math.cos(a) * 4.2, ty + Math.sin(a) * 4.2, r * 0.98, h]); }
     }
     if (!onLegs) for (let k = -3; k <= 3; k++) {              // hedge
       const b = Math.atan2(ty - y, tx - x) + k * 0.32; bush(kit, tx + Math.cos(b) * (r + 0.4), ty + Math.sin(b) * (r + 0.4), z, 0.8, k + 3);
@@ -812,53 +887,57 @@ function hive(scene, { x, y, z, towers, columns }, kit) {
     list.forEach((q, i) => { dummy.rotation.set(0, i * 1.3, 0); place(q); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); });
     m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m);
   };
-  many(drum, lambert({ color: '#e3d6c8', map: ribs, emissive: '#80756b', emissiveIntensity: 0.16, side: THREE.DoubleSide }), tiers, ([a, b, r, h]) => { dummy.position.set(a, h, -b); dummy.scale.set(r, T - 0.5, r); });
-  many(CYL, lambert({ color: '#3a3532' }), slabs, ([a, b, r, h]) => { dummy.position.set(a, h, -b); dummy.scale.set(r, 0.8, r); });
+  many(drum, lambert({ color: '#f3e6d8', map: ribs, side: THREE.DoubleSide }), tiers, ([a, b, r, h]) => { dummy.position.set(a, h, -b); dummy.scale.set(r, T - 0.5, r); });
+  many(CYL, lambert({ color: '#3a3532' }), slabs, ([a, b, r, h]) => { dummy.position.set(a, h + 0.1, -b); dummy.scale.set(r, 0.8, r); });
   // Balconies that ripple round the atrium, with dark railings and planting.
   many(CYL, lambert({ color: '#aaa69e', emissive: '#aaa69e', emissiveIntensity: 0.28 }), decks, ([a, b, r, h]) => { dummy.position.set(a, h + 0.12, -b); dummy.scale.set(r, 0.5, r); });
   const rail = new THREE.CylinderGeometry(1, 1, 1, 30, 1, true);
   const bars = canvasTexture(256, 32, (g) => { g.clearRect(0, 0, 256, 32); g.fillStyle = '#2b2b2a'; for (let i = 0; i < 256; i += 8) g.fillRect(i, 0, 3, 32); g.fillRect(0, 0, 256, 5); }, true);
   bars.repeat.set(8, 1);
   many(rail, lambert({ map: bars, alphaTest: 0.35, side: THREE.DoubleSide }), decks, ([a, b, r, h]) => { dummy.position.set(a, h + 0.87, -b); dummy.scale.set(r * 0.98, 1.05, r * 0.98); });
-  // Brown glass stair towers in the gaps between stacks.
+  // Stair and lift towers in the gaps between stacks, in red-brown concrete with line drawings pressed into it.
+  const drawn = canvasTexture(512, 512, (g) => {
+    g.fillStyle = '#9a6a52'; g.fillRect(0, 0, 512, 512);
+    for (let y = 0; y < 512; y += 128) { g.fillStyle = 'rgba(50,26,16,.5)'; g.fillRect(0, y, 512, 4); }
+    g.strokeStyle = 'rgba(236,200,176,.75)'; g.lineWidth = 3; g.lineCap = 'round';
+    for (let i = 0; i < 16; i++) {
+      const x = 64 + (i % 4) * 128, y = 66 + Math.floor(i / 4) * 128;
+      g.beginPath();
+      if (i % 5 === 0) for (let t = 0; t < 19; t += 0.3) g.lineTo(x + Math.cos(t) * t * 2.1, y + Math.sin(t) * t * 2.1);                                  // a shell
+      else if (i % 5 === 1) for (const a of [0, 1.05, 2.1]) { g.moveTo(x + 40 * Math.cos(a), y + 40 * Math.sin(a)); g.ellipse(x, y, 40, 14, a, 0, 6.3); }        // an atom
+      else if (i % 5 === 2) { g.moveTo(x, y + 44); g.lineTo(x, y - 40); for (let k = 0; k < 5; k++) for (const s of [-1, 1]) { g.moveTo(x, y + 28 - k * 15); g.quadraticCurveTo(x + s * 24, y + 22 - k * 15, x + s * (30 - k * 4), y + 4 - k * 15); } }      // a fern
+      else if (i % 5 === 3) { g.arc(x, y, 34, 0, 6.3); for (let k = 0; k < 10; k++) { const a = k * 0.628; g.moveTo(x + Math.cos(a) * 40, y + Math.sin(a) * 40); g.lineTo(x + Math.cos(a) * 52, y + Math.sin(a) * 52); } }        // a sun
+      else { g.moveTo(x - 44, y); g.quadraticCurveTo(x, y - 40, x + 30, y); g.quadraticCurveTo(x, y + 40, x - 44, y); g.moveTo(x + 30, y); g.lineTo(x + 50, y - 18); g.lineTo(x + 50, y + 18); g.closePath(); g.moveTo(x - 20, y - 4); g.arc(x - 23, y - 4, 3, 0, 6.3); }      // a fish
+      g.stroke();
+    }
+  }, true);
   for (const i of [1, 5, 8]) {
-    const [p, q] = [towers[i], towers[(i + 1) % towers.length]], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, a = Math.atan2(my - y, mx - x);
-    const top = Math.max(heights[i], heights[(i + 1) % 12]) * T;
-    kit.add(HEX, '#5a4236', mx + Math.cos(a) * 1.5, my + Math.sin(a) * 1.5, z + top / 2, 2.5, top, 2.5);
-    for (let h = 1; h < top; h += T) kit.add(HEX, '#382a23', mx + Math.cos(a) * 1.5, my + Math.sin(a) * 1.5, z + h, 2.62, 0.25, 2.62);
+    const [p, q] = [towers[i], towers[(i + 1) % towers.length]], a = Math.atan2((p[1] + q[1]) / 2 - y, (p[0] + q[0]) / 2 - x), top = Math.max(heights[i], heights[(i + 1) % 12]) * T;
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, top, 24), lambert({ map: drawn.clone() })); core.material.map.repeat.set(2, top / 9);
+    core.position.set((p[0] + q[0]) / 2 + Math.cos(a) * 1.5, z + top / 2, -((p[1] + q[1]) / 2 + Math.sin(a) * 1.5)); core.castShadow = core.receiveShadow = true; scene.add(core);
   }
   // The bridge from B2 into Block S3.
   const b2 = z + 3 * 4.3; kit.bar('#b9b4aa', [x - 20, y + 18, b2], [x - 44, y + 34, b2], 0.6); kit.bar('#b9b4aa', [x - 21, y + 16, b2], [x - 45, y + 32, b2], 0.6); kit.bar('#b9b4aa', [x - 19, y + 20, b2], [x - 43, y + 36, b2], 0.6);
   for (const o of [-1, 1]) kit.bar('#33302d', [x - 20 + o * 1.5, y + 18 + o * 2.2, b2 + 1.2], [x - 44 + o * 1.5, y + 34 + o * 2.2, b2 + 1.2], 0.12);
 }
-const HEX = new THREE.CylinderGeometry(1, 1, 1, 10);
 
 const TREE_DETAIL = PHONE ? 55 : 95;                       // trees closer than this are drawn in full
 
 // ---- Trees -------------------------------------------------------------------
-const SEE_THROUGH = { value: 0 };              // metres from the camera to the player
-function fading(material) {
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.seeThrough = SEE_THROUGH;
-    shader.fragmentShader = shader.fragmentShader.replace('void main() {', `uniform float seeThrough;
-      void main() {
-        float grain = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
-        if (smoothstep(seeThrough * 0.9, seeThrough * 1.3, vViewPosition.z) <= grain * 0.98) discard;`);
-  };
-  return material;
-}
+// Smooth shading for a shape with few corners: light falls on it as if it were a ball.
+function round(g) { g.setAttribute('normal', g.attributes.position.clone()); return g; }
 function trees(scene, campus) {
   const blob = (parts) => {                 // several squashed spheres joined into one shape
-    const pos = [];
+    const pos = [], nor = [];
     for (const [px, py, pz, sx, sy] of parts) {
-      const p = new THREE.IcosahedronGeometry(1, 1).attributes.position;
+      const p = new THREE.IcosahedronGeometry(1, PHONE ? 1 : 2).attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.09 * Math.sin(x * 9 + y * 7 + z * 11);
-        pos.push(px + x * sx * k, py + y * sy * k, pz + z * sx * k);
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.07 * Math.sin(x * 9 + y * 7 + z * 11), l = Math.hypot(x / sx, y / sy, z / sx);
+        pos.push(px + x * sx * k, py + y * sy * k, pz + z * sx * k); nor.push(x / sx / l, y / sy / l, z / sx / l);
       }
     }
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     return g;
   };
   const palm = () => {
@@ -898,11 +977,11 @@ function trees(scene, campus) {
     if (!squares.has(k)) squares.set(k, { x: i * 160 + 80, y: j * 160 + 80, list: [], near: new THREE.Group(), far: new THREE.Group() });
     squares.get(k).list.push(t);
   }
-  const bark = fading(lambert({ color: '#76604c' })), color = new THREE.Color();
-  const mats = kinds.map((k) => fading(lambert({ side: k.flat ? THREE.DoubleSide : THREE.FrontSide })));
+  const bark = lambert({ color: '#7d6853' }, 'bark'), color = new THREE.Color();
+  const mats = kinds.map((k) => lambert({ side: k.flat ? THREE.DoubleSide : THREE.FrontSide }, 'leaf'));
   const trunks = kinds.map((k) => (k.limbs ? limbs(k) : new THREE.CylinderGeometry(k.thick * 0.7, k.thick, k.trunk + 1, 6).translate(0, k.trunk / 2 - 0.5, 0)));
-  const undergrowth = lambert({ color: '#3f7a30' });
-  const simple = new THREE.IcosahedronGeometry(1, 0), SHAPE = [[3.4, 3, 6], [6, 2, 8.4], [1.9, 1.2, 7], [2, 8, 11]];      // half width, half height, middle
+  const undergrowth = lambert({ color: '#3f7a30' }, 'leaf');
+  const simple = round(new THREE.IcosahedronGeometry(1, 0)), SHAPE = [[3.4, 3, 6], [6, 2, 8.4], [1.9, 1.2, 7], [2, 8, 11]];      // half width, half height, middle
   const put = (list, geo, mat, group, pose, tint, shade) => {
     const m = new THREE.InstancedMesh(geo, mat, list.length);
     list.forEach((t, i) => {
@@ -928,6 +1007,37 @@ function trees(scene, campus) {
       const d = Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) - 80;       // metres to the edge of the square
       q.near.visible = d < TREE_DETAIL; q.far.visible = !q.near.visible && d < sight;
     }
+  };
+}
+
+// ---- Tufts of grass round the player ---------------------------------------------
+// There are only a few hundred, and they move along with you, so it looks like a whole campus of them.
+function tufts(scene, campus) {
+  const REACH = PHONE ? 13 : 20, GAP = PHONE ? 1.05 : 0.85, MOST = PHONE ? 420 : 1300, LAWN = 2;
+  const pos = [], nor = [], col = [];
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4, r = 0.05 + (i % 3) * 0.07, x = Math.cos(a) * r, z = Math.sin(a) * r, h = 0.1 + (i % 4) * 0.035, w = 0.014, lean = 0.07 + (i % 2) * 0.05;
+    pos.push(x - Math.sin(a) * w, 0, z + Math.cos(a) * w, x + Math.sin(a) * w, 0, z - Math.cos(a) * w, x + Math.cos(a) * lean, h, z + Math.sin(a) * lean);
+    nor.push(0, 1, 0, 0, 1, 0, 0, 1, 0); col.push(0.72, 0.72, 0.72, 0.72, 0.72, 0.72, 1.2, 1.2, 1.1);
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, list] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
+  const m = new THREE.InstancedMesh(g, lambert({ color: '#9ab86a', vertexColors: true, side: THREE.DoubleSide }, 'grass'), MOST);
+  m.count = 0; m.receiveShadow = true; m.frustumCulled = false; m.userData.tree = true; scene.add(m);
+  let at = [Infinity, Infinity];
+  return (x, y, high) => {
+    m.visible = high < 0.15;
+    if (!m.visible || Math.hypot(x - at[0], y - at[1]) < 2) return;
+    at = [x, y]; let n = 0;
+    for (let i = Math.floor((x - REACH) / GAP); i <= (x + REACH) / GAP; i++) for (let j = Math.floor((y - REACH) / GAP); j <= (y + REACH) / GAP; j++) {
+      const k = i * 57.3 + j * 131.7, r = noise(k), px = (i + noise(k + 1)) * GAP, py = (j + noise(k + 2)) * GAP, d = Math.hypot(px - x, py - y);
+      if (r > 0.75 || d > REACH || n >= MOST || px < campus.west + 1 || px > campus.east - 1 || py < campus.south + 1 || py > campus.north - 1) continue;
+      if (![[0, 0], [0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]].every(([a, b]) => campus.cost[campus.index(px + a, py + b)] > LAWN)) continue;
+      const z = campus.land(px, py);
+      if (Math.abs(campus.height(px, py, z) - z) > 0.1) continue;
+      dummy.position.set(px, z - 0.02, -py); dummy.rotation.set(0, r * 40, 0); dummy.scale.setScalar((0.7 + r) * Math.min(1, (REACH - d) / 4)); dummy.updateMatrix(); m.setMatrixAt(n++, dummy.matrix);
+    }
+    m.count = n; m.instanceMatrix.needsUpdate = true;
   };
 }
 

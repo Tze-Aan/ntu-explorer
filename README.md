@@ -63,6 +63,7 @@ Sources, all from December 2026: NTU's outlet directory, facilities booking list
 | How buses look and drive, and the captains' names | `src/buses.js` (speed and gap between buses: `src/config.js`) |
 | Levels, stairs, floors and pillars | `tools/build_map.py`, then rebuild the map (below) |
 | Colours and shapes of buildings and trees | `src/world.js` |
+| Sun, sky, clouds, and how concrete, glass, leaves, grass and water look | `src/looks.js` |
 | Touch and keyboard controls | `src/controls.js` (button positions: `style.css`) |
 | Orbie: his shape, moves and the NUT shirt | `src/hero.js` (shirt colours: `src/settings.js`) |
 | How the camera follows | `src/camera.js` |
@@ -103,6 +104,7 @@ These parts are best guesses from photos and plans, and should be checked on sit
 - The Arc's terraces.
 - The outer halls: outlines, floors and positions are from map data, wall colours from Street View (2022 to 2024). Entrances, raised walkways between blocks and insides are missing, and only the outside can be visited.
 - Forest: its edges are from map data, but single trees are placed at random. The satellites see treetops, so 7 m is taken off the ground height there.
+- Surface textures are drawn by code, not taken from photos. The drawings on the Hive's stair towers, the roof units and the pool in the art school's yard are only roughly like the real ones.
 - The Jurong Region Line: the route is from map data, but the height of the track and the look of the three stations are guesses. It is still being built.
 - The medical school crosses Nanyang Drive in Street View, but not in the map data, so the shape of that bridge is a guess.
 - The Hive has 11 towers here because its map outline shows 11. The real building has 12, and you can only visit its ground floor.
