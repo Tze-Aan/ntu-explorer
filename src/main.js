@@ -15,6 +15,7 @@ import { Buses, BusPanel } from './buses.js';
 import { loadGuide } from './guide.js';
 import { Classes } from './classes.js';
 import { Talk } from './talk.js';
+import { SHADOWS, TONE } from './looks.js';
 
 const canvas = document.getElementById('view');
 
@@ -24,7 +25,8 @@ async function main() {
   const [campus] = await Promise.all([loadCampus(), document.fonts.load('700 62px Overpass').catch(() => {})]);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = SHADOWS;
+  renderer.toneMapping = TONE;
   let sharpness = Math.min(devicePixelRatio, PHONE ? 1.6 : 2);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.2, 3000);
   const world = buildWorld(scene, campus);
@@ -229,7 +231,7 @@ async function main() {
     people.watch(player.x, player.y); people.commit();
     document.getElementById('swing').classList.toggle('off', !swing.aloft && swing.covered());
     camera.updateMatrixWorld();
-    world.follow(player.x, player.y, swing.aloft ? campus.height(player.x, player.y, player.z) : player.z, swing.high); world.leaves(view.dist); discover(); showPin();
+    world.follow(player.x, player.y, swing.aloft ? campus.height(player.x, player.y, player.z) : player.z, swing.high); world.leaves(view.dist); if (!still) world.tick(performance.now() / 1000); discover(); showPin();
     const k = !swing.aloft && !buses.riding && guide.near(player, wanted);
     panel.person = k ? { target: k.target, name: k.target.role === 'food' ? `Staff at ${k.target.name}` : k.target.name, line: k.target.role === 'prof' ? `Teaches ${k.target.code}, ${k.target.title}` : k.target.role === 'stall' ? 'Sample menu and prices' : k.target.what } : null;
     ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route); panel.update(player, !swing.aloft);
