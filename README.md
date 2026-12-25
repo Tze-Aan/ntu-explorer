@@ -78,9 +78,12 @@ The groups, their names and their members are made up, on purpose. The kinds of 
 | Bus routes and stops | `tools/build_buses.py`, then run it (below) |
 | How buses look and drive, and the captains' names | `src/buses.js` (speed and gap between buses: `src/config.js`) |
 | Levels, stairs, floors and pillars | `tools/build_map.py`, then rebuild the map (below) |
+| Hall name boards, porches, palms and extra parking | `data/halls.json`, then rebuild the map (below) |
+| How each hall is painted, its bridges and towers | `src/halls.js` |
+| Spaces and trees in the open car parks | `tools/parking.py`, then rebuild the map (below) |
 | Corrections to the open map: courtyards, roofs, solar panels, sports grounds, hedges and site fences | `tools/shapes.py`, then rebuild the map (below) |
 | Colours and shapes of buildings and trees | `src/world.js` |
-| Landmarks drawn by hand: plaza roof, library ring, Yunnan Garden, sports centre, train stations | `src/landmarks.js` |
+| Landmarks drawn by hand: AIA Canopy, plaza roof, library ring, Yunnan Garden, sports centre, train stations | `src/landmarks.js` |
 | Sun, sky, clouds, and how concrete, glass, leaves, grass and water look | `src/looks.js` |
 | Touch and keyboard controls | `src/controls.js` (button positions: `style.css`) |
 | Orbie: his shape, moves and the NUT shirt | `src/hero.js` (shirt colours: `src/settings.js`) |
@@ -124,7 +127,9 @@ These parts are best guesses from photos and plans, and should be checked on sit
 - The Arc's terraces.
 - Zebra crossings come from map data. Their yellow blocks, striped poles and black and white kerbs follow the usual pattern seen in Street View, not each crossing. Street lamps stand at even gaps.
 - Building sites for the new train line look as they did in July 2024 (Street View) and in Google Earth. They change often.
-- The outer halls: outlines, floors and positions are from map data, wall colours and coloured panels from Street View (2022 to 2024). Entrances, raised walkways between blocks and insides are missing, and only the outside can be visited.
+- The halls: outlines, floors and positions are from map data. Walls, colours, name boards, porches and link bridges were drawn by eye after the photos on NTU's housing pages and Street View (2022 to 2024). Which Hall 6 block is yellow and which is blue is a guess, and so is the exact spot of each name board. Only the outside can be visited. Hall 1 is being renovated from June 2026 for about a year.
+- The AIA Canopy: laid out after an NTU event floor plan of October 2025 and photos. The steps up to the stage are a guess.
+- Open car parks: their outlines are from map data. The marked spaces, parked cars and trees between the rows are filled in by a rule (`tools/parking.py`).
 - Forest: its edges are from map data, but single trees are placed at random. The satellites see treetops, so 7 m is taken off the ground height there.
 - Surface textures are drawn by code, not taken from photos. The drawings on the Hive's stair towers, the roof units and the pool in the art school's yard are only roughly like the real ones.
 - The Jurong Region Line: the route is from map data, but the height of the track and the look of the three stations are guesses. It is still being built.

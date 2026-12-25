@@ -1,6 +1,6 @@
 {
   "stages": [
-    {"id": "stage-canopy", "name": "North Spine canopy", "pos": [-83, 203, 0], "face": 270, "from": "lt1"},
+    {"id": "stage-canopy", "name": "AIA Canopy", "pos": [-81.5, 221.5, 1.1], "face": 180, "from": "lt1"},
     {"id": "stage-south", "name": "South Spine concourse", "pos": [98, -320, -8.6], "face": 45, "from": "nanyang-auditorium"},
     {"id": "stage-green", "name": "Green by Tan Chin Tuan LT", "pos": [24, -16], "face": 180, "from": "student-services-centre"},
     {"id": "stage-linkway", "name": "Lawn by Nanyang Auditorium", "pos": [-53, -161, 0], "face": 325, "from": "tan-chin-tuan-lt"}
