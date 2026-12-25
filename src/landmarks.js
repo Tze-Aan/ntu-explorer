@@ -307,6 +307,8 @@ export function sportsGround(campus, drape) {
     if (sport === 'tennis') { for (const v of [-0.375 * wide, 0.375 * wide]) line(at(-L, v), at(L, v)); for (const u of [-0.27 * long, 0.27 * long]) line(at(u, -0.375 * wide), at(u, 0.375 * wide)); line(at(-0.27 * long, 0), at(0.27 * long, 0)); }
     if (sport === 'futsal') { line(at(0, -W), at(0, W)); line(...arc(0, 3, 0, 360)); line(...arc(-L, 6, -90, 90)); line(...arc(L, 6, 90, 270)); }
   }
+  { const a = turnTo(75.6), c = Math.cos(a), s = Math.sin(a), at = (u, v) => [738 + u * c - v * s, 498 + u * s + v * c];       // lanes on the floor of the 50 m pool
+    for (let v = -7.5; v <= 7.5; v += 2.5) put('#1f5f8f', 17, strips([at(-23, v), at(23, v)], 0.14)); }
   for (const [color, order, shapes] of by.values()) drape(shapes, color, order);
   drape(white, '#f1f1ea', 16);
 }

@@ -17,7 +17,8 @@ export class UI {
     document.querySelector('[data-title]').textContent = TITLE;
     this.paper = this.drawPaperMap();
     this.found = new Set();
-    try { this.found = new Set(JSON.parse(localStorage.getItem('explorer-found') ?? '[]')); } catch { /* private mode */ }
+    const ids = new Set(campus.places.map((p) => p.id));       // forget places that have since been renamed
+    try { this.found = new Set(JSON.parse(localStorage.getItem('explorer-found') ?? '[]').filter((id) => ids.has(id))); } catch { /* private mode */ }
 
     $('start').onclick = () => on.start(true);
     $('roam').onclick = () => on.start(false);

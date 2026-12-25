@@ -992,17 +992,38 @@ function table(kit, x, y, z, seat = '#c5352c') {
   for (let i = 0; i < 4; i++) kit.add(CYL, seat, x + Math.cos(i * 1.57 + 0.7) * 1.2, y + Math.sin(i * 1.57 + 0.7) * 1.2, z + 0.22, 0.21, 0.44, 0.21);
 }
 
-// White lines and parked cars in the car parks under the decks.
+// A small hatchback, seen from the side as a line of points (along, up) and then given its width. It faces along x.
+const CAR = (() => {
+  const side = (points, wide) => {
+    const g = new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([u, h]) => new THREE.Vector2(u, h))), { depth: wide, bevelEnabled: false });
+    return g.translate(0, 0, -wide / 2);
+  };
+  const join = (list) => {
+    const pos = [], nor = [];
+    for (const l of list) { const g = l.index ? l.toNonIndexed() : l; pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+    return g;
+  };
+  const block = (u, v, h, l, w, t) => new THREE.BoxGeometry(l, t, w).translate(u, h, v), wheel = (u, v) => new THREE.CylinderGeometry(0.33, 0.33, 0.22, 10).rotateX(Math.PI / 2).translate(u, 0.33, v);
+  return {
+    body: join([side([[-2.08, 0.24], [2.08, 0.24], [2.14, 0.6], [1.95, 0.82], [1.05, 0.95], [-2.0, 0.98], [-2.14, 0.7]], 1.74), side([[-1.62, 1.44], [0.08, 1.44], [-0.12, 1.5], [-1.4, 1.5]], 1.38)]),
+    glass: side([[-1.95, 0.96], [1.0, 0.94], [0.1, 1.45], [-1.62, 1.45]], 1.5),
+    wheels: join([-1.32, 1.32].flatMap((u) => [wheel(u, -0.8), wheel(u, 0.8)])),
+    front: join([-0.62, 0.62].map((v) => block(2.08, v, 0.64, 0.1, 0.34, 0.14))), back: join([-0.64, 0.64].map((v) => block(-2.08, v, 0.78, 0.12, 0.3, 0.2))),
+  };
+})();
+
+// White lines and parked cars in the car parks.
 function carParks(campus, kit) {
   const paint = ['#e8e9ea', '#2f3a46', '#9aa3aa', '#8f2f2c', '#2f5a86', '#c9ccce', '#4a4f54'];
   campus.bays.forEach(([x, y, z, a, car, open], i) => {
     const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c - v * s, y + u * s + v * c];
     if (!open) for (const v of [-1.25, 1.25]) kit.box('#eceff0', ...at(0, v), z, 4.8, 0.1, 0.02, a);
     if (!car) return;
-    const p = paint[Math.floor(noise(i) * paint.length)];
-    kit.box(p, x, y, z + 0.32, 4.2, 1.75, 0.55, a); kit.box('#26313a', ...at(-0.15, 0), z + 0.87, 2.3, 1.55, 0.5, a); kit.box(p, ...at(-0.2, 0), z + 1.36, 1.9, 1.45, 0.06, a);
-    for (const u of [-1.35, 1.35]) kit.box('#1b1d1f', ...at(u, 0), z, 0.62, 1.8, 0.62, a);
-    for (const v of [-0.6, 0.6]) { kit.box('#fff6d8', ...at(2.11, v), z + 0.55, 0.04, 0.35, 0.15, a); kit.box('#b3201b', ...at(-2.11, v), z + 0.55, 0.04, 0.35, 0.15, a); }
+    kit.add(CAR.body, paint[Math.floor(noise(i) * paint.length)], x, y, z, 1, 1, 1, a); kit.add(CAR.glass, '#1f2a32', x, y, z, 1, 1, 1, a); kit.add(CAR.wheels, '#1b1d1f', x, y, z, 1, 1, 1, a);
+    kit.add(CAR.front, '#fff3d0', x, y, z, 1, 1, 1, a); kit.add(CAR.back, '#b3201b', x, y, z, 1, 1, 1, a);
   });
 }
 
@@ -1305,7 +1326,8 @@ function signpost(p, campus) {
   map.repeat.x = w / 1024;
   const board = new THREE.Sprite(fadeNear(new THREE.SpriteMaterial({ map, transparent: true, alphaTest: 0.4 }), 1.8));
   board.scale.set((w / 128) * 0.62, 0.62, 1); board.position.y = 2.65;
-  g.add(totem, board);
+  if (!p.board) g.add(totem);                       // the halls have their own name boards
+  g.add(board);
   // stand beside the spot, on the same level as it
   const at = [[2, 2], [-2, 2], [2, -2], [-2, -2]].map(([a, b]) => [p.x + a, p.y + b]).find(([a, b]) => Math.abs(campus.height(a, b, p.z) - p.z) < 0.4) ?? [p.x, p.y];
   g.position.set(at[0], p.z, -at[1]);
