@@ -9,11 +9,12 @@ const GRAVITY = 20, SILK = '#f6c445';
 const CATCH = 13, LET_GO = 12.5;            // how hard the silk pulls you out of a fall, and how fast you rise when it lets go
 const turned = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const TREE_TOP = [8.5, 9.5, 8, 21];         // height of each kind of tree in world.js, at size 1
+const BODY = [0.7, 1.6];                    // knees and head, in metres above the feet
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Swing {
-  constructor(scene, campus, skyline, player) {
-    Object.assign(this, { campus, skyline, player });
+  constructor(scene, campus, skyline, solid, player) {
+    Object.assign(this, { campus, skyline, solid, player });
     this.aloft = false; this.mode = 'ground';       // ground, air, swing, glide, zip or roof
     this.v = { x: 0, y: 0, z: 0 }; this.time = 0; this.side = 1; this.rested = 0; this.high = 0;
     this.trees = new Map();
@@ -89,7 +90,7 @@ export class Swing {
     const p = this.player;
     if (!this.aloft) {
       this.lastStep = { x: p.x, y: p.y, floor: p.floor };
-      this.aloft = true; this.shut = false; p.z += p.height; p.height = p.rise = 0;
+      this.aloft = true; this.shut = this.sink = false; p.z += p.height; p.height = p.rise = 0;
       this.v.x = Math.sin(p.heading) * p.pace; this.v.y = Math.cos(p.heading) * p.pace;
       this.low = p.z + 2.4; this.next = null; this.bend = this.arc = 0;
     }
@@ -101,7 +102,7 @@ export class Swing {
     p.floor = this.campus.height(p.x, p.y, p.z);
     this.shut = Math.hypot(way.x - p.x, way.y - p.y) > 4;                    // in a courtyard with no way out on foot
     p.pace = Math.min(12, Math.hypot(this.v.x, this.v.y)); p.dip = Math.min(1, -this.v.z / 18);       // run on, and bend the knees
-    this.aloft = this.flown = false; this.hang = 0; this.exit = this.next = null; this.to('ground'); this.v.x = this.v.y = this.v.z = 0; this.hold = null;
+    this.aloft = this.flown = this.sink = false; this.hang = 0; this.exit = this.next = null; this.to('ground'); this.v.x = this.v.y = this.v.z = 0; this.hold = null;
   }
 
   // want: { swing, zip, jump, run, push (0 to 1), angle (which way to go), look (which way the view faces) }
@@ -116,6 +117,7 @@ export class Swing {
     const up = this.aloft ? Math.max(0, Math.min(1, (p.z - this.campus.height(p.x, p.y, p.z) - 22) / 34)) : 0;
     this.high += (up - this.high) * (1 - Math.exp(-dt * 3));
     if (!this.aloft) return false;
+    if (this.sink) want = { ...want, swing: false, zip: false };
     this.lookAhead(dt, want); this.avoid(dt, want);
 
     const n = Math.max(1, Math.ceil((Math.hypot(v.x, v.y, v.z) * dt) / 0.35));     // small steps, so nothing is skipped
@@ -300,11 +302,24 @@ export class Swing {
       if (spot) { p.x = x; p.y = y; break; }
       hit = true;
     }
-    if (!spot) { p.z += 14 * dt; v.z = 0; return true; }                      // caught under an overhang: climb out over it
+    // Wherever that leads, never through something you can see.
+    const way = this.solid.slide({ x: x0, y: y0, z: p.z }, p, BODY);
+    if (way.hit) {
+      hit = true; p.x = way.x; p.y = way.y; spot = s.under(p.x, p.y, p.z);
+      if (!spot) { p.x = x0; p.y = y0; spot = s.under(x0, y0, p.z); }
+    }
+    if (!spot) return this.squeeze(dt);
+    this.tight = 0;
     const slow = Math.hypot(p.x - x0, p.y - y0) < Math.hypot(v.x, v.y) * dt * 0.2;
+    // Held up against a wall under a roof: let go and come down, rather than hang there.
     this.caught = slow && spot.roof < Infinity && (want.swing || want.push > 0.3) ? (this.caught ?? 0) + dt : 0;
-    if (this.caught > 0.5) { p.z = spot.roof + 1; return true; }
-    if (hit && this.mode !== 'roof' && (want.swing || want.push > 0.3 || this.mode === 'zip')) v.z = Math.max(v.z, Math.min(11, v.z + 70 * dt));   // run up the wall
+    if (this.caught > 0.5 && !this.sink) { this.sink = true; this.hold = null; this.to('air'); return true; }
+    if (spot.roof === Infinity) this.open = { x: p.x, y: p.y, z: p.z };
+    if (hit && !this.sink && this.mode !== 'roof' && (want.swing || want.push > 0.3 || this.mode === 'zip')) v.z = Math.max(v.z, Math.min(11, v.z + 70 * dt));   // run up the wall
+    if (v.z > 0) {                                                            // mind your head
+      const lid = this.solid.hit(p.x, p.y, p.z + 1, p.x, p.y, p.z + 1.85 + v.z * dt);
+      if (lid && lid.z < -0.5) v.z = 0;
+    }
     p.z += v.z * dt;
     if (p.z > spot.roof) { p.z = spot.roof; v.z = Math.min(0, v.z); }
     const drop = p.z - spot.floor;
@@ -316,6 +331,16 @@ export class Swing {
     if (Math.abs(spot.floor - c.height(p.x, p.y, p.z)) < 0.7 && !s.inside(p.x, p.y, p.z)) this.land();
     else if (this.mode !== 'roof') { this.flown = false; this.hang = 0; this.hold = this.exit = null; this.to('roof'); }
     return hit;
+  }
+
+  // Too tight to fit, such as under a low overhang: sink out of it, or else go back to where there was still sky above.
+  squeeze(dt) {
+    const p = this.player, v = this.v; this.tight = (this.tight ?? 0) + dt; v.z = 0;
+    const low = p.z - 6 * dt;
+    if (this.skyline.under(p.x, p.y, low)) p.z = low;
+    else if (this.open) { const k = Math.min(1, dt * 6); p.x += (this.open.x - p.x) * k; p.y += (this.open.y - p.y) * k; p.z += (this.open.z - p.z) * k; }
+    if (this.tight > 1.5) { p.z += 14 * dt; }
+    return true;
   }
 
   // ---- What you see ----
@@ -368,8 +393,8 @@ export class Swing {
     const p = this.player;
     this.mark(dt);
     for (const m of this.lines) m.visible = false;
-    this.open = this.mode === 'glide' ? Math.min(1, (this.open ?? 0) + dt * 4) : 0;
-    this.sail.visible = this.open > 0;
+    this.spread = this.mode === 'glide' ? Math.min(1, (this.spread ?? 0) + dt * 4) : 0;
+    this.sail.visible = this.spread > 0;
     if (!this.aloft) return;
     if (this.mode === 'launch' && this.sling && this.time < 0.55) {
       const thin = 1 - this.time / 0.55;
@@ -377,8 +402,8 @@ export class Swing {
     } else if (this.hold) {
       const h = hero.hand(this.side > 0 ? 0 : 1), g = this.hold, t = Math.min(1, this.time / 0.12);           // the silk shoots out quickly
       this.line(0, ...h, h[0] + (g.x - h[0]) * t, h[1] + (g.y - h[1]) * t, h[2] + (g.z - h[2]) * t, 0.045);
-    } else if (this.open) {
-      const sin = Math.sin(p.heading), cos = Math.cos(p.heading), o = 1 - (1 - this.open) ** 2;
+    } else if (this.spread) {
+      const sin = Math.sin(p.heading), cos = Math.cos(p.heading), o = 1 - (1 - this.spread) ** 2;
       const x = p.x - sin * 0.2, y = p.y - cos * 0.2, z = p.z + 2.6 + 2.3 * o;
       this.sail.position.set(x, z - 1.2 * o, -y); this.sail.scale.setScalar(0.15 + 0.85 * o); this.sail.rotation.set(-0.12, -p.heading, still ? 0 : Math.sin(performance.now() / 700) * 0.06, 'YXZ');
       for (let i = 0; i < 6; i++) {

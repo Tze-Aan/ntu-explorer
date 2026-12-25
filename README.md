@@ -24,10 +24,12 @@ Then open the address it prints. On Vercel, import this repository, choose the "
 | Shoot up above the rooftops for a view of campus | Q | Zip |
 | Up there: pull yourself to a roof ahead, or dash | Q again | Zip again |
 | Talk to someone | E next to them | The Talk button |
-| Board a bus, press the bell, get off | E at a bus stop | The button that appears |
+| See who performs where and when, cheer at a show | E at a show | What's on, then the Cheer button |
+| Board a bus | Walk in at an open door, or E | Walk in at an open door, or the Board button |
+| On the bus: press the bell, get off at a stop | E | The button that appears |
 | Map | M, then drag and scroll | Tap the minimap, then drag and pinch |
 
-Under Settings you can change how fast the camera turns, whether it follows by itself, and the colour of Orbie's shirt, and turn the sound off.
+Under Settings you can change how fast the camera turns, whether it follows by itself, and the colour of Orbie's shirt, turn the sound off, and hide the list of controls.
 
 ### On a phone
 
@@ -45,6 +47,12 @@ Your character is Orbie, named after the golden orb-weaver spiders of Singapore'
 
 Sources, all from December 2026: NTU's outlet directory, facilities booking list, library pages, academic calendars and module pages (each prof links to theirs). The clinic's hours come from [NTU](https://www.ntu.edu.sg/life-at-ntu/health-safety-and-emergency/health-care), the gym from [NTU](https://ntu.edu.sg/life-at-ntu/recreational-spaces-facilities/sports-recreation-centre/sports-facilities/north-hill-gym), ATMs and toilets from OpenStreetMap, and the prayer rooms from a [community list](https://www.musollahsg.com/ntu.html) without a date.
 
+## Performances
+
+Twelve groups perform on four stages, and the audience claps along. Every stage has a new act every 3 minutes, and the stages take turns, so there is always something on. **What's on** lists what is playing and what comes next, and walks you there. The schedule follows the real clock, so everyone sees the same show at the same moment. See all twelve to complete the list.
+
+The groups, their names and their members are made up, on purpose. The kinds of groups are kinds that NTU has (its [arts and culture clubs](https://www.ntu.edu.sg/life-at-ntu/student-life/find-your-tribe/arts-culture/arts---culture-clubs) and the Cultural Activities Club's yearly reports). Dikir barat is our own addition. The North Spine canopy is where the [2026 Welcome Week](https://www.ntususg.org/welcome-week) had 15-minute performances at lunchtime, and club reports also name the South Spine concourse, the green space at the North Spine and the walkway by Nanyang Auditorium. Exactly where each stage stands, and how often there are shows, is made up for the game. The music is made by code, and none of it is an existing song.
+
 ## What to edit
 
 | To change | Edit |
@@ -58,6 +66,10 @@ Sources, all from December 2026: NTU's outlet directory, facilities booking list
 | Study spots and library hours | `data/study.json` |
 | Clinic, gym, ATMs, toilets and prayer rooms | `data/services.json` |
 | Everyday words the search understands | `SAME` at the top of `src/guide.js` |
+| Names of the performing groups, and where the stages are | `data/shows.json` |
+| How often there are shows | `SLOT` at the top of `src/shows.js` |
+| How each group moves, what they wear and carry | `src/acts.js` |
+| The music at the shows | `src/music.js` |
 | Sounds | `src/sound.js` (made by code, nothing to download) |
 | Picture and words shown when the link is shared | `icons/share.jpg` and the `og:` lines in `index.html` |
 | Class venues and where each block is | `data/venues.json` |
@@ -66,7 +78,9 @@ Sources, all from December 2026: NTU's outlet directory, facilities booking list
 | Bus routes and stops | `tools/build_buses.py`, then run it (below) |
 | How buses look and drive, and the captains' names | `src/buses.js` (speed and gap between buses: `src/config.js`) |
 | Levels, stairs, floors and pillars | `tools/build_map.py`, then rebuild the map (below) |
+| Corrections to the open map: courtyards, roofs, solar panels, sports grounds, hedges and site fences | `tools/shapes.py`, then rebuild the map (below) |
 | Colours and shapes of buildings and trees | `src/world.js` |
+| Landmarks drawn by hand: plaza roof, library ring, Yunnan Garden, sports centre, train stations | `src/landmarks.js` |
 | Sun, sky, clouds, and how concrete, glass, leaves, grass and water look | `src/looks.js` |
 | Touch and keyboard controls | `src/controls.js` (button positions: `style.css`) |
 | Orbie: his shape, moves and the NUT shirt | `src/hero.js` (shirt colours: `src/settings.js`) |
@@ -74,12 +88,13 @@ Sources, all from December 2026: NTU's outlet directory, facilities booking list
 | Everyone else on campus | `src/people.js` |
 | Swinging, zipping and gliding | `src/swing.js` |
 | How high roofs are, measured from the 3D scene at the start | `src/skyline.js` (nothing to edit when the map changes) |
+| What is solid: every wall and ceiling you can see, taken from the 3D scene at the start | `src/solid.js` (nothing to edit when the map changes; leaves and signs have `userData.tree` or are sprites) |
 
 Positions are in metres: `x` is east and `y` is north of a point near the middle of the North Spine. `z` is height above Level 1; one level is 4.3 m.
 
 ## Campus buses
 
-Campus Loop Red and Blue run every day, the Campus Rider on weekdays and the Campus Weekend Rider on weekends (Singapore time). In the game a bus comes about every 75 seconds; real ones come every 5 to 13 minutes in term.
+Campus Loop Red and Blue run every day, the Campus Rider on weekdays and the Campus Weekend Rider on weekends (Singapore time). Buses stop at every stop and open their doors for a few seconds, with a green mat in front of each. You can only get on or off while the doors are open. In the game a bus comes about every 75 seconds; real ones come every 5 to 13 minutes in term.
 
 `data/buses.json` holds the whole of every route, but the game only shows what is inside its map. While you ride, it skips the parts outside. When the map grows, the extra stops appear by themselves. To refresh the routes:
 
@@ -107,7 +122,9 @@ These parts are best guesses from photos and plans, and should be checked on sit
 - South Spine: the courtyard, the stairs by the Lee Kong Chian Lecture Theatre, and the canteen's stalls and tables.
 - Small slopes and outdoor steps. The free height data has one point about every 30 m.
 - The Arc's terraces.
-- The outer halls: outlines, floors and positions are from map data, wall colours from Street View (2022 to 2024). Entrances, raised walkways between blocks and insides are missing, and only the outside can be visited.
+- Zebra crossings come from map data. Their yellow blocks, striped poles and black and white kerbs follow the usual pattern seen in Street View, not each crossing. Street lamps stand at even gaps.
+- Building sites for the new train line look as they did in July 2024 (Street View) and in Google Earth. They change often.
+- The outer halls: outlines, floors and positions are from map data, wall colours and coloured panels from Street View (2022 to 2024). Entrances, raised walkways between blocks and insides are missing, and only the outside can be visited.
 - Forest: its edges are from map data, but single trees are placed at random. The satellites see treetops, so 7 m is taken off the ground height there.
 - Surface textures are drawn by code, not taken from photos. The drawings on the Hive's stair towers, the roof units and the pool in the art school's yard are only roughly like the real ones.
 - The Jurong Region Line: the route is from map data, but the height of the track and the look of the three stations are guesses. It is still being built.

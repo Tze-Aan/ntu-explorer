@@ -163,21 +163,46 @@ function addCurved(out, rings, height) {
   for (const t of tris) put(t.map((i) => [pts[i].x, pts[i].y]));
 }
 // Upright walls round an outline. low and high are heights or functions of position.
-function addWalls(out, rings, low, high, tint, { bay = 4, storey = FLOOR, from = null, ends = null } = {}) {
+// doors: tells where someone walks through the wall, and at what height, so that an opening is left there.
+function addWalls(out, rings, low, high, tint, { bay = 4, storey = FLOOR, from = null, ends = null, doors = null } = {}) {
   const at = (h, p) => (typeof h === 'function' ? h(p[0], p[1]) : h);
   for (const r of rings) r.forEach((p, i) => {
     const q = r[(i + 1) % r.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
     if (len < 0.05) return;
-    const u = len < 2.5 ? len / bay : Math.max(1, Math.round(len / bay)), k = out.pos.length / 3;
-    for (const [c, uu] of [[p, 0], [q, u]]) {
-      const l = at(low, c), h = at(high, c), zero = from ?? h, foot = land(c[0], c[1]);       // storeys line up with the roof
-      out.rise.push(l - foot, h - foot);
-      out.pos.push(c[0], l, -c[1], c[0], h, -c[1]);
-      out.uv.push(uu, (l - zero) / storey, uu, (h - zero) / storey);
-      for (let s = 0; s < 2; s++) { out.nor.push(dy / len, 0, dx / len); const t = ends && len < 15 && len > 5 ? ends : tint; out.col.push(t.r, t.g, t.b); }
+    const u = len < 2.5 ? len / bay : Math.max(1, Math.round(len / bay)), along = (t) => [p[0] + dx * t, p[1] + dy * t];
+    const panel = (t0, t1, low, high) => {
+      const k = out.pos.length / 3;
+      for (const [c, uu] of [[along(t0), u * t0], [along(t1), u * t1]]) {
+        const l = at(low, c), h = at(high, c), zero = from ?? at(top, c), foot = land(c[0], c[1]);       // storeys line up with the roof
+        out.rise.push(l - foot, h - foot);
+        out.pos.push(c[0], l, -c[1], c[0], h, -c[1]);
+        out.uv.push(uu, (l - zero) / storey, uu, (h - zero) / storey);
+        for (let s = 0; s < 2; s++) { out.nor.push(dy / len, 0, dx / len); const t = ends && len < 15 && len > 5 ? ends : tint; out.col.push(t.r, t.g, t.b); }
+      }
+      out.idx.push(k, k + 2, k + 1, k + 2, k + 3, k + 1);
+    };
+    const top = high, gaps = doors ? openings(along, len, dx / len, dy / len, (c) => at(low, c), (c) => at(high, c), doors) : [];
+    let t = 0;
+    for (const [t0, t1, sill] of gaps) {
+      if (t0 > t) panel(t, t0, low, high);
+      panel(t0, t1, low, sill); panel(t0, t1, sill + DOOR, high); t = t1;
     }
-    out.idx.push(k, k + 2, k + 1, k + 2, k + 3, k + 1);
+    if (t < 1) panel(t, 1, low, high);
   });
+}
+
+const DOOR = 3;                               // how high an opening in a wall is
+// The parts of a wall that people walk through: [from, to, height of the floor], with 0 and 1 as the ends of the wall.
+function openings(along, len, ux, uy, low, high, campus) {
+  const n = Math.ceil(len / 0.5), found = [];
+  const levels = (x, y) => [campus.land(x, y), ...campus.floorsAt(x, y).map((f) => campus.heightOn(f, x, y))].filter((h) => campus.costAt(x, y, h) && Math.abs(campus.height(x, y, h) - h) < 0.3);
+  for (let i = 0; i < n; i++) {
+    const c = along((i + 0.5) / n), a = [c[0] - uy * 0.8, c[1] + ux * 0.8], b = [c[0] + uy * 0.8, c[1] - ux * 0.8], there = levels(...b);
+    const h = levels(...a).find((h) => h > low(c) + 0.2 && h < high(c) - 2 && there.some((g) => Math.abs(g - h) < 0.9)), last = found.at(-1);
+    if (h === undefined) continue;
+    if (last && last[1] === i / n && Math.abs(last[2] - h) < 0.9) { last[1] = (i + 1) / n; last[2] = Math.min(last[2], h); } else found.push([i / n, (i + 1) / n, h]);
+  }
+  return found.filter(([a, b]) => (b - a) * len > 0.9);
 }
 
 // ---- The hill ----------------------------------------------------------------
@@ -269,6 +294,7 @@ async function ground(scene, campus, pause) {
     kerbs.push([[[p[0] - nx, p[1] - ny], [q[0] - nx, q[1] - ny], [q[0] + nx, q[1] + ny], [p[0] + nx, p[1] + ny]]]);
   });
   drape(kerbs, '#c9c6bb', 12);
+  crossings(campus, drape);
   const brick = brickTexture('#ffffff', '#d9cfc8', 'rgba(90,50,30,.28)');
   for (const [i, name] of ['wood', 'dirt', 'works', 'pitch', 'plaza', 'flag', 'parking', 'road', 'motorway', 'yellow', 'pavement', 'path', 'cycle', 'water', 'swim'].entries()) {
     await pause(0.05 + i * 0.05);
@@ -296,11 +322,36 @@ function brickTexture(a, b, line) {
   }, true);
 }
 
+// Zebra crossings with yellow blocks on both sides, and the black and white kerbs that go with them.
+function crossings(campus, drape) {
+  const white = [], yellow = [], black = [], pale = [];
+  for (const [x, y, a, half, main] of campus.zebras) {
+    const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c - v * s, y + u * s + v * c];
+    const put = (list, u0, v0, u1, v1) => list.push([[at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]]);
+    for (let v = -half + 0.5; v < half - 0.4; v += 1.1) put(white, -1.4, v, 1.4, v + 0.55);
+    if (!main) continue;
+    for (const side of [-1, 1]) for (let v = -half + 0.2, i = 0; v < half - 0.5; v += 0.62, i++) { const u = side * (2.35 + (i % 2) * 0.62); put(yellow, u - 0.31, v, u + 0.31, v + 0.62); }
+  }
+  for (const line of campus.kerbs) {                         // a block of kerb for every metre, black and white in turn
+    let i = 0;
+    for (let k = 1; k < line.length; k++) {
+      const p = line[k - 1], q = line[k], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l)); if (l < 0.05) continue;
+      const nx = (-(q[1] - p[1]) / l) * 0.16, ny = ((q[0] - p[0]) / l) * 0.16, at = (t, o) => [p[0] + (q[0] - p[0]) * t + nx * o, p[1] + (q[1] - p[1]) * t + ny * o];
+      for (let j = 0; j < n; j++) (i++ % 2 ? black : pale).push([[at(j / n, -1), at((j + 1) / n, -1), at((j + 1) / n, 1), at(j / n, 1)]]);
+    }
+  }
+  drape(white, '#eeeeea', 11); drape(yellow, '#e0a92c', 11); drape(pale, '#efeee9', 13); drape(black, '#33363a', 13);
+}
+
 // ---- Floors, stairs and the storeys above the covered walkways ------------------
 function floors(scene, campus, kit) {
   const looks = {
     brick: [brickTexture('#94604c', '#865342', 'rgba(230,205,185,.5)'), 1.6],
     deck: [brickTexture('#8f6554', '#815848', 'rgba(60,30,20,.4)'), 1.6],
+    lines: [canvasTexture(256, 64, (g) => {        // long grey, white and brown stripes that run the length of the spine
+      for (let x = 0, i = 0; x < 256; i++) { const w = 10 + Math.floor(noise(i + 11) * 4) * 7; g.fillStyle = ['#cfcac1', '#5f6164', '#e6e3dc', '#84695b', '#b9b4aa', '#e0dcd3', '#6d6a69'][i % 7]; g.fillRect(x, 0, w, 64); x += w; }
+      g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(0, 0, 256, 1);
+    }, true), 9],
     bands: [canvasTexture(512, 256, (g) => {          // grey and white bands of the forecourt
       let y = 0;
       for (let i = 0; y < 256; i++) { const h = 16 + Math.floor(noise(i) * 3) * 8; g.fillStyle = ['#73777d', '#dcdcd8', '#8d8a88', '#5c6067', '#c4c5c4'][i % 5]; g.fillRect(0, y, 512, h); y += h; }
@@ -323,12 +374,12 @@ function floors(scene, campus, kit) {
   for (const f of every) {
     if (f.z !== undefined) addFlat(tops[f.look] ??= bucket(), f.rings, f.z, true, null, looks[f.look][1]);
     const under = (x, y) => campus.land(x, y) - 1.5;
-    addWalls(sides, f.rings, f.thin ? () => f.z - 0.55 : under, (x, y) => (f.z ?? slopeAt(f, x, y)) - 0.01, white, { bay: 3 });
+    addWalls(sides, f.rings, f.thin ? () => f.z - 0.55 : under, (x, y) => (f.z ?? slopeAt(f, x, y)) - 0.01, white, { bay: 3, doors: campus });
     if (f.ceiling == null) continue;
     const link = f.above === 'link', top = link ? f.ceiling + 0.5 : f.above === 'low' ? f.ceiling + 0.6 : TOP;
     addFlat(ceil[link ? 'blue' : 'plain'], f.rings, f.ceiling, false, null, 4);
     if (f.above === 'deck') continue;
-    addWalls(link ? parapets : over, f.rings, f.ceiling, top + (link ? 1 : 0.9), white);
+    addWalls(link ? parapets : over, f.rings, f.ceiling, top + (link ? 1 : 0.9), white, { doors: campus });
     addFlat(roof, f.rings, top, true, new THREE.Color(f.above === 'low' ? '#3d4654' : '#b9bab6'));
   }
   for (const [k, b] of Object.entries(tops)) scene.add(toMesh(b, lambert({ map: looks[k][0], emissive: '#ffffff', emissiveMap: looks[k][0], emissiveIntensity: 0.1 })));
@@ -459,10 +510,10 @@ function wallTexture(style) {
 
 const TINTS = {
   tct: ['#f4f4f1'], under: ['#d9d8d2'], lkc: ['#b08a72'], plain: ['#eceae3'],
-  slab: ['#f3f4f2', '#eceeed', '#f0f0ec'], hall: ['#f6f3ea', '#f1ece0', '#f4efe6'], redhall: ['#f3ece0'], tower: ['#eef0f0', '#e6e9ea'], limehall: ['#eef1ef'], pinkhall: ['#ecd2bd', '#efd8c6'], reservoir: ['#c9cbc6'], sports: ['#eef0ee'], station: ['#cfd1cd'], fins: ['#efe3c8'], gaia: ['#ffffff'], arc: ['#f6e9de'], heritage: ['#ffffff'],
+  slab: ['#f3f4f2', '#eceeed', '#f0f0ec'], hall: ['#f6f3ea', '#f1ece0', '#f4efe6'], redhall: ['#f3ece0'], tower: ['#eef0f0', '#e6e9ea'], limehall: ['#eef1ef'], office: ['#f1f3f2'], brownhall: ['#c9a08e'], pinkhall: ['#ecd2bd', '#efd8c6'], reservoir: ['#c9cbc6'], sports: ['#eef0ee'], station: ['#cfd1cd'], fins: ['#efe3c8'], gaia: ['#ffffff'], arc: ['#f6e9de'], heritage: ['#ffffff'],
   glass: ['#e6f0f2'], grass: ['#dfeaea'], drum: ['#f3f4f2'], drumlow: ['#f1f1ee'], shops: ['#f3f1ea'], admin: ['#e4e2da'], auditorium: ['#eef3f4'], pavilion: ['#ffffff'],
 };
-const WALL = { reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', under: 'plain', lkc: 'lkc', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
+const WALL = { office: 'limehall', brownhall: 'tower', reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', under: 'plain', lkc: 'lkc', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
 const ROOF = { lkc: '#3d4654', reservoir: '#a9aca6', sports: '#d9dcda', station: '#dfe1de', pinkhall: '#c4beb1', slab: '#b9bab6', drum: '#b9bab6', drumlow: '#c4c5c0', shops: '#a9a59b', gaia: '#cfcac0', arc: '#7ba556', glass: '#8d989c', admin: '#aaa8a1', auditorium: '#8b9398', grass: '#7aad4c' };
 
 function buildings(scene, campus, kit) {
@@ -480,12 +531,14 @@ function buildings(scene, campus, kit) {
     addWalls(walls[WALL[style] ?? style] ??= bucket(), rings, b.low, high, tint, { from: typeof top === 'function' ? b.ground + FLOOR * 3 : top, storey: STOREYS[style] ?? FLOOR, ends: ENDS(b) });
     if (style === 'redhall' && b.top - b.ground > 7) addWalls(walls.redhall, rings.map((r) => grow(r, 0.12)), b.low, b.ground + (b.top - b.ground) / 2, new THREE.Color('#c96a55'), { from: top, storey: 3.3 });
     if (style === 'pinkhall') addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.15)), b.low, b.ground + 3.2, new THREE.Color('#96404a'));
-    if (/Tamarind|Saraca|Residence 7|Graduate/.test(b.name ?? '')) addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.15)), b.low, b.ground + 4, new THREE.Color('#d9a596'));
+    if (/Tamarind|Saraca|Residence 7|Graduate/.test(b.name ?? '')) addWalls(walls.hall ??= bucket(), rings.map((r) => grow(r, 0.15)), b.low, b.ground + 4, new THREE.Color('#c99a8e'), { from: b.ground + 4, storey: 4 });
     if (b.name === 'The Wave Sport Hall') waveRoof(kit, rings[0], b.top);
     if (b.roof) tiledRoof(pitched[b.colour] ??= bucket(), b.roof);
     else if (hip) hipRoof(pitched[SLATE] ??= bucket(), rings[0], b.top, 5, 1.4);
     else if (style === 'grass') { addCurved(lawn, rings, top); lawnEdge(kit, rings[0], top); } else addFlat(tops, rings, top, true, new THREE.Color(b.colour ?? ROOF[style] ?? '#b9bab6'));
     if (['slab', 'tower', 'drum', 'admin'].includes(style) && size > 260 && !b.over) rooftop(kit, rings, top, campus.panels, n);
+    if (PANEL(b)) strips(kit, rings[0], b, 13, 2.6, PANEL(b), 0.12);
+    if (style === 'office') strips(kit, rings[0], b, 11, 1.7, '#4f8a35', 0.5);
     if (style === 'gaia') timberFins(kit, rings[0], b);
     if (b.over) {                                // the underside, with beams and lamps
       addFlat(tops, rings, b.low, false, new THREE.Color('#d8d6cc'));
@@ -528,11 +581,19 @@ function buildings(scene, campus, kit) {
   panels.castShadow = true; panels.computeBoundingSphere(); scene.add(panels);
 }
 
-const STOREYS = { hall: 3.3, redhall: 3.3, tower: 3.3, limehall: 3.3, pinkhall: 3.3 };
-const SLATE = '#5a6470';                     // the roof of the Chinese Heritage Centre
-const LIME = new THREE.Color('#dbe28f');
-// Halls 3, 12, 13 and 16 have lime green end walls.
-const ENDS = (b) => (b.style === 'limehall' || /^Blk (5[7-9]|6[0-4])$/.test(b.name ?? '') ? LIME : null);
+const STOREYS = { hall: 3.3, brownhall: 3.3, redhall: 3.3, tower: 3.3, limehall: 3.3, pinkhall: 3.3 };
+const SLATE = '#53695f';                     // the roof of the Chinese Heritage Centre
+const LIME = new THREE.Color('#bcd65a');
+// Halls 3, 12 and 16 have lime green end walls. Colours of the panels on Halls 12 to 15, from Street View.
+const ENDS = (b) => (b.style === 'limehall' || /^Blk (5[7-9]|60)$/.test(b.name ?? '') ? LIME : null);
+const PANEL = (b) => (/^Blk 6[1-4]$/.test(b.name ?? '') ? '#9dbfe2' : /^Blk 6[56]$/.test(b.name ?? '') ? '#dda462' : /^Blk (6[7-9]|7[0-4])$/.test(b.name ?? '') ? '#8d3a44' : ENDS(b) ? '#a9cb3c' : null);
+// Upright strips on the long walls: lime panels on the halls, climbing plants on the offices by Nanyang Drive.
+function strips(kit, ring, b, every, wide, color, thick) {
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), n = Math.floor(len / every);
+    for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; kit.box(color, p[0] + dx * t + (dy / len) * thick * 0.5, p[1] + dy * t - (dx / len) * thick * 0.5, b.ground, wide, thick, b.top - b.ground - 0.3, Math.atan2(dy, dx)); }
+  });
+}
 // A tiled roof made of sloping rings, worked out by tools/build_map.py.
 function tiledRoof(out, parts) {
   for (const rings of parts) {
@@ -599,15 +660,29 @@ function pavilion(kit, ring, z, pitched) {
 }
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 24);
 
-// Red brick with slate-coloured tiled roofs, and a taller hall over the middle.
+// Red brick wings with white trim on a stone base, and a white hall with verandas in the middle, all under green tiled roofs.
 function heritageCentre(kit, ring, b, walls, pitched) {
-  const m = box(ring), roof = (pitched[SLATE] ??= bucket()), c = Math.cos(m.a), s = Math.sin(m.a);
-  const rect = (l, w) => [[-l, -w], [l, -w], [l, w], [-l, w]].map(([u, v]) => [m.x + u * c - v * s, m.y + u * s + v * c]);
-  const mid = rect(9, m.w + 1.5);
-  addWalls(walls.plain ??= bucket(), [mid], b.low, b.top + 5, new THREE.Color('#f4f0e6'));
-  hipRoof(roof, { ...m, l: 9, w: m.w + 1.5 }, b.top + 5, 4, 2);
-  addWalls(walls.plain, [rect(5.5, m.w * 0.6)], b.top + 6, b.top + 11, new THREE.Color('#f4f0e6'));
+  const m = box(ring), roof = (pitched[SLATE] ??= bucket()), c = Math.cos(m.a), s = Math.sin(m.a), at = (u, v) => [m.x + u * c - v * s, m.y + u * s + v * c];
+  const rect = (l, w) => [[-l, -w], [l, -w], [l, w], [-l, w]].map(([u, v]) => at(u, v));
+  const plain = (walls.plain ??= bucket()), cream = new THREE.Color('#f4f0e6');
+  addWalls(plain, [grow(ring, 0.2)], b.low, b.ground + 1.1, new THREE.Color('#a39b90')); addWalls(plain, [grow(ring, 0.25)], b.top - 0.9, b.top, cream);
+  const mid = rect(9, m.w + 1.5), front = m.w + 1.5;
+  addWalls(plain, [mid], b.low, b.top + 5, cream);
+  hipRoof(roof, { ...m, l: 9, w: front }, b.top + 5, 4, 2);
+  addWalls(plain, [rect(5.5, m.w * 0.6)], b.top + 6, b.top + 11, cream);
   hipRoof(roof, { ...m, l: 5.5, w: m.w * 0.6 }, b.top + 11, 4, 1.6);
+  for (const d of [-1, 1]) {
+    const face = (u, out, h, w, thick, tall, color) => kit.box(color, ...at(u, d * (front + out)), h, w, thick, tall, m.a), porch = b.ground + 4.4;
+    for (const u of [-6.6, -3.9, -1.5, 1.5, 3.9, 6.6]) face(u, 2.4, b.ground, 0.5, 0.5, porch - b.ground, '#a8332a');            // the porch: red columns under a green roof
+    face(0, 1.5, porch, 16, 3.2, 0.5, '#f6f3ea'); face(0, 1.6, porch + 0.5, 17, 3.8, 0.35, '#3f7a5c'); face(0, 1.3, porch + 0.85, 16, 2.6, 0.4, '#3f7a5c');
+    face(0, 0.1, b.ground + 0.6, 2.6, 0.2, 3, '#5d1c18'); for (const u of [-5.2, 5.2]) face(u, 0.06, b.ground + 1.2, 2, 0.14, 2.2, '#3b4a52');
+    for (const h of [porch + 1.2, b.top + 0.9]) {                 // white verandas with red railings
+      face(0, 0.06, h + 0.3, 16.6, 0.12, 2.7, '#5a6468'); for (const u of [-8.4, -5.6, -2.8, 0, 2.8, 5.6, 8.4]) face(u, 0.5, h, 0.42, 0.42, 3.2, '#fbfaf5');
+      face(0, 0.6, h, 17.4, 0.12, 0.8, '#b8493c'); face(0, 0.5, h - 0.35, 18, 1.1, 0.35, '#fbfaf5'); face(0, 0.5, h + 3.2, 18, 1.1, 0.4, '#fbfaf5');
+    }
+    face(0, 0.8, b.top + 4.5, 18.6, 1.4, 0.3, '#3f7a5c');
+    for (let i = 0; i < 4; i++) face(0, 3.4 + i * 0.45, b.ground - 0.6, 7 + i * 0.8, 0.45, 1.2 - i * 0.28, '#cfc8bb');           // steps
+  }
 }
 function adminGlass(scene, ring, b) {
   const m = box(ring), g = new THREE.Mesh(new THREE.PlaneGeometry(m.l * 1.5, b.top - b.ground - 5), new THREE.MeshLambertMaterial({ map: wallTexture('glass').clone(), color: '#8fd0d8' }));
@@ -723,7 +798,8 @@ function northSpine(scene, campus, kit) {
       kit.box(W, front + s * (depth / 2), mid, h - 0.35, depth, long, 0.5, 0);                        // floor slab
       kit.box(W, front + s * 0.2, mid, h, 0.4, long, 1.15, 0);                                        // front ledge
       for (const e of [b.y0 - 0.2, b.y1 + 0.2]) kit.box(W, front + s * depth / 2, e, h - 0.35, depth + 0.5, 0.6, H + 0.6, 0);      // end walls
-      kit.box('#5c9440', front + s * 0.75, mid, h + 0.7, 0.7, long - 1, 0.75, 0);                     // plants on it
+      kit.box('#5c9440', front + s * 0.75, mid, h + 0.7, 0.7, long - 1, 0.75, 0);                     // plants on it, with pink bougainvillea between
+      for (let y = b.y0 + 2, i = 0; y < b.y1 - 1; y += 2.6, i++) if (noise(i * 3.7 + k * 11 + mid) > 0.45) kit.add(LEAF, ['#c2407f', '#d05a93', '#a8346c'][i % 3], front + s * 0.55, y, h + 1.4, 0.75, 0.42, 1.1, i);
     }
     const back = b.x1 + s * 2 * 1.7;
     kit.box(W, (back + b.x0) / 2, mid, 19.2, Math.abs(b.x0 - back) + 1.5, long, 0.7, 0);
@@ -778,6 +854,12 @@ function northSpine(scene, campus, kit) {
   for (let x = -17; x <= 5; x += 2) kit.box('#c9d0d2', x, -42.7, 1.9, 0.12, 0.12, 4.2);
   for (const [c, x] of [['#d8303a', 4], ['#c8354a', 7], ['#28447e', 10]]) { kit.box('#dfe3e4', x, -58.2, 0, 0.12, 0.12, 11); kit.box(c, x + 1.1, -58.2, 9.2, 2, 0.05, 1.3); }
   arched(scene, kit, -38, -31, 12, 17.5, 15, Z);
+  // The curved white bridge between two round towers, on two levels
+  for (const h of [Z + 4.1, Z + 7.9]) for (let i = 0; i < 12; i++) {
+    const p = (k) => [-52 + (k / 12) * 34, 68 - 5 * Math.sin((k / 12) * Math.PI)], [a, d] = [p(i), p(i + 1)];
+    kit.bar(W, [...a, h], [...d, h], 3, null, 0.4);
+    for (const o of [-1.45, 1.45]) kit.bar(W, [a[0], a[1] + o, h + 0.65], [d[0], d[1] + o, h + 0.65], 0.14, null, 1);
+  }
   // benches under the arcades
   for (const b of campus.bars) { const s = Math.sign(b.x0 - b.x1); for (const [, y0, y1] of b.lts) { const y = (y0 + y1) / 2; kit.box('#4b5157', b.x1 + s * 3.2, y, Z + 0.68, 0.8, 2.2, 0.08); kit.box('#4b5157', b.x1 + s * 3.2, y, Z, 0.2, 1.4, 0.7); for (const o of [-0.85, 0.85]) kit.box('#4b5157', b.x1 + s * 3.2 + o, y, Z + 0.4, 0.35, 2, 0.07); } }
 }
@@ -976,8 +1058,8 @@ function trees(scene, campus) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
   };
   const kinds = [
-    { crown: blob([[0, 6.6, 0, 2.9, 2.5], [1.6, 5.6, 0.9, 2.1, 1.8], [-1.5, 5.8, -0.9, 2.2, 1.9]]), trunk: 5.2, thick: 0.24, greens: ['#4d8637', '#5c9440', '#407434'] },
-    { crown: blob([[0, 9.2, 0, 3.8, 1.3], [4, 8.5, 1.2, 3.1, 1.05], [-3.9, 8.7, -1.2, 3.2, 1.05], [0.6, 8.4, -4.1, 3, 1], [-0.8, 8.3, 4.1, 3, 1], [6.2, 7.7, -2.4, 1.9, 0.7], [-6, 7.8, 2.6, 2, 0.7]]), limbs: true, trunk: 7, thick: 0.38, greens: ['#437a34', '#4f883b', '#3b7031'] },
+    { crown: blob([[0, 6.6, 0, 2.9, 2.5], [1.6, 5.6, 0.9, 2.1, 1.8], [-1.5, 5.8, -0.9, 2.2, 1.9]]), trunk: 5.2, thick: 0.24, greens: ['#5a9440', '#69a149', '#4c833c'] },
+    { crown: blob([[0, 9.2, 0, 3.8, 1.3], [4, 8.5, 1.2, 3.1, 1.05], [-3.9, 8.7, -1.2, 3.2, 1.05], [0.6, 8.4, -4.1, 3, 1], [-0.8, 8.3, 4.1, 3, 1], [6.2, 7.7, -2.4, 1.9, 0.7], [-6, 7.8, 2.6, 2, 0.7]]), limbs: true, trunk: 7, thick: 0.38, greens: ['#4e883b', '#5a9543', '#457c37'] },
     { crown: palm(), trunk: 7, thick: 0.16, greens: ['#5f9440', '#6fa34a'], flat: true },
     { flat: true, crown: cones(), trunk: 16, thick: 0.3, greens: ['#2f5a35', '#2a5232'] },
   ];

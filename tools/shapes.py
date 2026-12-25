@@ -164,3 +164,17 @@ WORKS = box(-460, -440, -225, 100)
 POND = P([(829 + 11 * math.cos(i * 1.257), 86 + 11 * math.sin(i * 1.257)) for i in range(5)])
 LAWN = [P([(222, -70), (232, -128), (300, -118), (345, -80), (335, 0), (262, 0), (262, -55)]), P([(25, -110), (80, -60), (104, -40), (106, -62), (60, -112), (35, -140)]), P([(130, -440), (150, -440), (110, -390), (60, -420), (40, -440)])]
 COVERED = [[(-33.7, -151.6), (8, -189.5)], [(207, 90), (207, 190)], [(244, -112), (238, -57)], [(-321.5, 538), (-321.5, 449)]]
+
+# Things that run beside a road, seen in Street View. Kind, road, from, to, how far from the middle of the road, and a point on the right side.
+#   site = green fence of a building site, hedge = low hedge, tall = high hedge, rail = crash barrier
+ROADSIDE = [('tall', 'Nanyang Avenue', (150, 12), (268, 105), 7.5, (190, 90)), ('tall', 'Nanyang Avenue', (30, -120), (105, -20), 7.5, (30, -40)),
+            ('site', 'Nanyang Avenue', (488, 512), (508, 660), 8.5, (440, 590)), ('site', 'Nanyang Avenue', (512, 700), (600, 905), 8, (640, 760)),
+            ('site', 'Nanyang Avenue', (548, 800), (690, 1025), 8, (560, 940)),
+            ('site', 'Nanyang Drive', (45, 342), (215, 448), 10.5, (80, 440)), ('site', 'Nanyang Drive', (-262, -165), (-226, -385), 8, (-320, -260)),
+            ('site', 'Nanyang Crescent', (-360, 200), (-480, 275), 15, (-480, 180)),
+            ('site', 'Nanyang Crescent', (770, 1045), (690, 1110), 14, (790, 1110)), ('site', 'Nanyang Crescent', (915, 860), (950, 660), 21, (990, 770)),
+            ('tall', 'Nanyang Crescent', (955, 610), (958, 420), 14, (990, 520)), ('tall', 'Nanyang Crescent', (950, 380), (948, 180), 9, (990, 280)),
+            ('hedge', 'Nanyang Drive', (300, -448), (600, -250), 6.5, (520, -430)), ('hedge', 'Nanyang Drive', (400, -385), (600, -250), 9, (430, -300)),
+            ('rail', 'Nanyang Crescent', (-190, 620), (-60, 745), 5.4, (-200, 740)), ('rail', 'Nanyang Drive', (615, -240), (740, -150), 5.4, (720, -260))]
+OFFICE = [(652, -161), (667, -113), (685, -123), (727, -108)]      # white offices with bands of blue-green glass and climbing plants
+BROWN = ('Blk 32', 'Blk 33', 'Blk 34', 'Blk 35')                   # brown bands round every storey

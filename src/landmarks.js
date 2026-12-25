@@ -17,6 +17,7 @@ export function landmarks(campus, t) {
   sportsCentre(campus, t);
   education(campus, t);
   stations(campus, t);
+  roadside(campus, t);
 }
 
 // ---- North Spine ----------------------------------------------------------------
@@ -227,5 +228,36 @@ function courtThings(campus, kit) {
       kit.bar('#3c5a86', [px, py, z], [px, py, z + 3.2], 0.2); kit.bar('#3c5a86', [px, py, z + 3.1], [bx, by, z + 3.3], 0.14);
       kit.box('#f2f3f1', bx, by, z + 2.9, 0.06, 1.8, 1.05, a); kit.box('#d0552e', hx, hy, z + 3.02, 0.46, 0.46, 0.05, a);
     }
+  }
+}
+
+// ---- Beside the roads ---------------------------------------------------------------------------
+// Green site fences, hedges, crash barriers, and the striped poles with orange globes at zebra crossings.
+function roadside(campus, { scene, kit, toMesh, bucket, lambert, CYL }) {
+  const fence = bucket(), hedge = bucket(), z = (p) => campus.land(p[0], p[1]);
+  const quad = (b, p, q, l0, h0, l1, h1) => { const k = b.pos.length / 3; b.pos.push(p[0], l0, -p[1], q[0], l1, -q[1], q[0], h1, -q[1], p[0], h0, -p[1]); b.uv.push(0, 0, 1, 0, 1, 1, 0, 1); b.idx.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  for (const [kind, line] of campus.beside) for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], d = line[i], long = Math.hypot(d[0] - a[0], d[1] - a[1]), n = Math.max(1, Math.round(long / 3)), nx = -(d[1] - a[1]) / long, ny = (d[0] - a[0]) / long;
+    for (let k = 0; k < n; k++) {
+      const at = (t, o = 0) => [a[0] + (d[0] - a[0]) * t + nx * o, a[1] + (d[1] - a[1]) * t + ny * o], p = at(k / n), q = at((k + 1) / n), l = z(p), m = z(q);
+      if (kind === 'site') { quad(fence, p, q, l - 0.4, l + 2.7, m - 0.4, m + 2.7); if (k % 2 === 0) kit.box('#9aa19c', ...p, l, 0.1, 0.1, 2.9); }
+      else if (kind === 'rail') { kit.bar('#c3c7c8', [...p, l + 0.62], [...q, m + 0.62], 0.08, null, 0.32); kit.box('#a4a9aa', ...p, l, 0.12, 0.12, 0.7); }
+      else {
+        const h = kind === 'tall' ? 2.5 : 0.95, w = kind === 'tall' ? 0.9 : 0.6, [p0, p1, q0, q1] = [at(k / n, -w), at(k / n, w), at((k + 1) / n, -w), at((k + 1) / n, w)];
+        quad(hedge, p0, q0, l - 0.4, l + h, m - 0.4, m + h); quad(hedge, q1, p1, m - 0.4, m + h, l - 0.4, l + h);
+        const c = hedge.pos.length / 3; for (const [v, y] of [[p0, l], [q0, m], [q1, m], [p1, l]]) { hedge.pos.push(v[0], y + h, -v[1]); hedge.uv.push(0, 0); } hedge.idx.push(c, c + 1, c + 2, c, c + 2, c + 3);
+      }
+    }
+  }
+  scene.add(toMesh(fence, lambert({ color: '#1f6b4a', side: THREE.DoubleSide }), { cast: true }));
+  const green = toMesh(hedge, lambert({ color: '#4c7f35', side: THREE.DoubleSide }, 'leaf'), { cast: true }); green.userData.tree = true; scene.add(green);
+  for (const [x, y, turn] of campus.lamps) {                    // street lamps: a tall grey pole with a short arm over the road
+    const h = z([x, y]) - 0.2, tip = [x + Math.cos(turn) * 1.9, y + Math.sin(turn) * 1.9, h + 8.9];
+    kit.bar('#b4b9ba', [x, y, h], [x, y, h + 8.2], 0.15); kit.bar('#b4b9ba', [x, y, h + 8.2], tip, 0.1); kit.box('#d9dcda', tip[0], tip[1], tip[2] - 0.06, 0.8, 0.3, 0.12, turn);
+  }
+  for (const p of campus.poles) {
+    const h = z(p);
+    for (let i = 0; i < 6; i++) kit.add(CYL, i % 2 ? '#f2f2ee' : '#25282b', ...p, h + 0.22 + i * 0.44, 0.06, 0.44, 0.06);
+    kit.add(CYL, '#f0a02a', ...p, h + 2.8, 0.17, 0.32, 0.17);
   }
 }
