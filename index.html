@@ -40,6 +40,7 @@
 <link rel="modulepreload" href="src/settings.js">
 <link rel="modulepreload" href="src/time.js">
 <link rel="modulepreload" href="src/skyline.js">
+<link rel="modulepreload" href="src/solid.js">
 <link rel="modulepreload" href="src/swing.js">
 <link rel="modulepreload" href="src/hero.js">
 <link rel="modulepreload" href="src/camera.js">
@@ -80,7 +81,7 @@
   <button id="settings-open">Settings</button>
   <button id="shows-open">What's on</button>
   <div id="pin" hidden><span></span></div>
-  <p id="keys"><span class="touch-only">Left thumb walks. Swipe on the right to look, pinch to zoom.</span><span class="keys-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>F</kbd> hold to swing <kbd>Q</kbd> zip <kbd>E</kbd> talk, bus <kbd>M</kbd> map · drag to look</span></p>
+  <p id="keys"><span class="touch-only">Left thumb: walk. Right side: swipe to look. Pinch: zoom.</span><span class="keys-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>F</kbd> hold to swing, glide <kbd>Q</kbd> zip <kbd>E</kbd> talk, bus <kbd>M</kbd> map · drag to look</span></p>
   <div id="stick" hidden><i></i></div>
   <button id="run" hidden aria-pressed="false">Run</button>
   <button id="swing" hidden>Swing</button>
@@ -95,6 +96,7 @@
   </article>
   <section id="bus" hidden aria-live="polite">
     <div><b id="bus-title"></b><span id="bus-text"></span></div>
+    <button id="bus-view" hidden></button>
     <button id="bus-do" class="primary" hidden></button>
   </section>
   <div id="fade"></div>
@@ -153,6 +155,7 @@
   <label for="turn">Camera turning speed</label>
   <div class="slide"><span>Slow</span><input id="turn" type="range" min="0.4" max="2.5" step="0.1"><span>Fast</span></div>
   <label class="tick"><input id="follow" type="checkbox"> Camera follows behind by itself</label>
+  <label class="tick"><input id="help" type="checkbox"> Always show the controls</label>
   <label class="tick"><input id="sound" type="checkbox"> Sound</label>
   <b>Shirt</b>
   <div id="shirts" class="row"></div>

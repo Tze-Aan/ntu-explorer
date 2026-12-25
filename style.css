@@ -39,19 +39,18 @@ button:disabled { opacity: .75; cursor: progress; }
 #trip-name { font-size: 20px; line-height: 1.2; }
 #trip-left { color: var(--mute); font-variant-numeric: tabular-nums; }
 #mini { position: fixed; top: calc(16px + var(--t)); right: calc(16px + var(--r)); width: 170px; height: 170px; border-radius: 50%; border: 5px solid #fff; background: #a9cf8c; box-shadow: 0 4px 18px rgb(22 38 79 / .22); cursor: pointer; }
-#keys { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgb(22 38 79 / .86); color: #fff; padding: 8px 14px 6px; border-radius: 10px; font-size: 14px; white-space: nowrap; transition: opacity .6s; }
+#keys { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgb(22 38 79 / .86); color: #fff; padding: 8px 14px 6px; border-radius: 10px; font-size: 14px; white-space: nowrap; }
 kbd { display: inline-block; font: 700 13px Overpass, Arial, sans-serif; background: #fff; color: var(--navy); border-radius: 4px; padding: 4px 7px 1px; margin: 0 2px; }
 #pin { position: fixed; left: 0; top: 0; pointer-events: none; }
 #pin span { position: absolute; transform: translate(-50%, -100%); background: var(--red); color: #fff; font-weight: 700; font-size: 15px; padding: 5px 11px 2px; border-radius: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #card { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); width: min(480px, calc(100% - 32px)); background: var(--paper); border-radius: 16px; padding: 20px; display: grid; gap: 8px; box-shadow: 0 10px 40px rgb(22 38 79 / .3); animation: rise .35s ease-out; }
 #card small { font-size: 14px; font-weight: 700; color: var(--red); }
 #card h2 { font-size: 28px; line-height: 1.1; font-weight: 900; }
-#card.note { left: 16px; bottom: 16px; transform: none; width: 330px; padding: 14px 16px; gap: 4px; pointer-events: none; animation: none; }
+#card.note { left: 16px; bottom: 64px; transform: none; width: 330px; padding: 14px 16px; gap: 4px; pointer-events: none; animation: none; }
 #card.note h2 { font-size: 20px; }
 #card.note p { font-size: 15px; }
 #card.note .row { display: none; }
 #card:not(.note, [hidden]) ~ * , #keys:has(~ #card:not([hidden])) { visibility: hidden; }
-#keys:has(~ #bus:not([hidden])) { visibility: hidden; }
 #card-stats { font-weight: 700; }
 #card-stats:empty { display: none; }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 24px); } }
@@ -70,9 +69,6 @@ kbd { display: inline-block; font: 700 13px Overpass, Arial, sans-serif; backgro
 #settings-open { position: fixed; top: calc(194px + var(--t)); right: calc(16px + var(--r)); width: 170px; }
 #shows-open { position: fixed; top: calc(246px + var(--t)); right: calc(16px + var(--r)); width: 170px; background: #f2b51d; }
 
-#trip, #card.note, #settings-open, #shows-open { transition: opacity .4s; }
-.sky :is(#trip, #card.note, #settings-open, #shows-open) { opacity: 0; pointer-events: none; }
-#swing.off { opacity: .45; }
 
 /* Buses */
 #bus { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100% - 32px)); background: var(--paper); border-radius: 14px; padding: 12px 14px 12px 18px; display: flex; align-items: center; gap: 18px; box-shadow: 0 4px 18px rgb(22 38 79 / .22); }
@@ -80,6 +76,9 @@ kbd { display: inline-block; font: 700 13px Overpass, Arial, sans-serif; backgro
 #bus b { font-size: 18px; line-height: 1.25; }
 #bus span { color: var(--mute); font-variant-numeric: tabular-nums; }
 #bus button { flex: none; }
+.riding #bus { flex-wrap: wrap; gap: 10px 12px; justify-content: flex-start; }
+.riding #bus div { flex: 1 0 100%; }
+.riding #bus button { flex: 1; }
 #fade { position: fixed; inset: 0; background: var(--navy); opacity: 0; pointer-events: none; transition: opacity .45s; }
 #fade.on { opacity: 1; }
 
@@ -193,7 +192,8 @@ body:has(#talk[open]) :is(#stick, #run, #swing, #zip, #jump, #bus, #keys, #pin, 
 
 /* A tablet, or a big phone unfolded: keep clear of the stick and the buttons */
 @media (min-width: 701px) and (min-height: 501px) {
-  .touch:not(.riding) #bus, .touch #keys { bottom: calc(214px + var(--b)); }
+  .touch:not(.riding) #bus { bottom: calc(214px + var(--b)); }
+  .touch #keys { bottom: calc(10px + var(--b)); max-width: calc(100% - 400px); white-space: normal; text-align: center; }
   .touch #card.note { left: calc(16px + var(--l)); bottom: calc(172px + var(--b)); }
 }
 /* A phone held upright */
@@ -212,14 +212,14 @@ body:has(#talk[open]) :is(#stick, #run, #swing, #zip, #jump, #bus, #keys, #pin, 
   #mini { width: 100px; height: 100px; top: calc(10px + var(--t)); right: 10px; border-width: 4px; }
   #settings-open { top: calc(118px + var(--t)); right: 10px; width: 100px; padding-inline: 4px; font-size: 13px; }
   #shows-open { top: calc(168px + var(--t)); right: 10px; width: 100px; padding-inline: 4px; font-size: 13px; }
-  #keys { bottom: calc(216px + var(--b)); }
-  .touch #keys { width: min(300px, calc(100% - 24px)); white-space: normal; text-align: center; bottom: calc(214px + var(--b)); }
+  /* Under the panel at the top, where it covers neither Orbie nor the buttons. */
+  #keys { top: calc(var(--trip, 150px) + 6px); bottom: auto; left: 10px; transform: none; max-width: calc(100% - 128px); white-space: normal; padding: 6px 10px 4px; font-size: 13px; line-height: 1.3; }
   #card { bottom: calc(14px + var(--b)); }
   #bus { bottom: calc(212px + var(--b)); width: calc(100% - 20px); max-width: none; justify-content: space-between; gap: 12px; }
-  .riding #bus { bottom: calc(14px + var(--b)); }
+  .riding #bus { bottom: calc(14px + var(--b)); gap: 10px 12px; }
   #bus b { font-size: 16px; }
   #bus span { font-size: 15px; line-height: 1.3; }
-  #card.note { left: 10px; bottom: auto; top: calc(156px + var(--t)); width: calc(100% - 128px); }
+  #card.note { left: 10px; bottom: auto; top: calc(var(--under, 150px) + 6px); width: calc(100% - 128px); }
   #card.note #card-info { display: none; }
   #places { inset: 0; width: 100%; height: 100%; border-radius: 0; padding: calc(14px + var(--t)) 14px calc(14px + var(--b)); }
   #places h2 { font-size: 26px; }
@@ -270,7 +270,10 @@ body:has(#talk[open]) :is(#stick, #run, #swing, #zip, #jump, #bus, #keys, #pin, 
   .touch #card.note { left: calc(8px + var(--l)); bottom: auto; top: calc(130px + var(--t)); width: 250px; padding: 8px 12px; }
   #card.note #card-info { display: none; }
   #bus { bottom: calc(10px + var(--b)); gap: 12px; padding: 8px 8px 8px 14px; }
-  .touch #bus { left: calc(160px + var(--l)); transform: none; width: auto; max-width: calc(100% - 360px - var(--l) - var(--r)); }
+  .touch:has(#keys:not([hidden])):not(.riding) #bus { bottom: calc(48px + var(--b)); }
+  .touch.riding #keys { visibility: hidden; }
+  .touch.riding #bus { left: 50%; transform: translateX(-50%); width: min(420px, 60%); }
+  .touch:not(.riding) #bus { left: calc(160px + var(--l)); transform: none; width: auto; max-width: calc(100% - 360px - var(--l) - var(--r)); }
   #bus b { font-size: 15px; }
   #bus span { font-size: 14px; line-height: 1.3; }
   #places { inset: 0; width: 100%; height: 100%; border-radius: 0; padding: calc(10px + var(--t)) calc(12px + var(--r)) calc(10px + var(--b)) calc(12px + var(--l)); }
