@@ -35,7 +35,7 @@ export class Shows {
       for (let k = 0; k < 40 && stage.crowd.length < CROWD; k++) {
         const a = (k % 2 ? 1 : -1) * (0.24 + (k % 10 >> 1) * 0.2 + floor(k / 10) * 0.06), d = 5.1 + floor(k / 10) * 0.95 + ((k * 7) % 5) * 0.1, p = this.spot(stage, sin(a) * d, cos(a) * d);
         const [cx, cy] = campus.collide(p.x, p.y, p.z, 0.4);
-        if (Math.abs(p.z - stage.z) < 1 && campus.costAt(p.x, p.y, p.z) && hypot(cx - p.x, cy - p.y) < 0.05 && hypot(p.x - stage.place.x, p.y - stage.place.y) > 1.3) stage.crowd.push({ ...p, home: Math.atan2(stage.x - p.x, stage.y - p.y), heading: 0, k });
+        if (Math.abs(p.z - stage.z) < 1.4 && campus.costAt(p.x, p.y, p.z) && hypot(cx - p.x, cy - p.y) < 0.05 && hypot(p.x - stage.place.x, p.y - stage.place.y) > 1.3) stage.crowd.push({ ...p, home: Math.atan2(stage.x - p.x, stage.y - p.y), heading: 0, k });
       }
       return stage;
     });

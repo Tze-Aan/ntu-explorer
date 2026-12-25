@@ -37,7 +37,7 @@ export async function buildWorld(scene, campus, pause = async () => {}) {
   buildings(scene, campus, kit);
   await pause(0.75);
   northSpine(scene, campus, kit);
-  landmarks(campus, { box, scene, kit, toMesh, bucket, addFlat, lambert, canvasTexture, bush, CYL, BLOCK });
+  landmarks(campus, { box, scene, kit, toMesh, bucket, addFlat, lambert, canvasTexture, bush, CYL, BLOCK, LEAF });
   linkway(campus, kit);
   coveredWalks(scene, campus, kit);
   carParks(campus, kit);
@@ -348,10 +348,11 @@ function floors(scene, campus, kit) {
   const looks = {
     brick: [brickTexture('#94604c', '#865342', 'rgba(230,205,185,.5)'), 1.6],
     deck: [brickTexture('#8f6554', '#815848', 'rgba(60,30,20,.4)'), 1.6],
-    lines: [canvasTexture(256, 64, (g) => {        // long grey, white and brown stripes that run the length of the spine
-      for (let x = 0, i = 0; x < 256; i++) { const w = 10 + Math.floor(noise(i + 11) * 4) * 7; g.fillStyle = ['#cfcac1', '#5f6164', '#e6e3dc', '#84695b', '#b9b4aa', '#e0dcd3', '#6d6a69'][i % 7]; g.fillRect(x, 0, w, 64); x += w; }
-      g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(0, 0, 256, 1);
+    lines: [canvasTexture(64, 512, (g) => {        // grey, white and brown stripes that run across the lane, from shop to shop
+      for (let y = 0, i = 0; y < 512; i++) { const h = 16 + Math.floor(noise(i + 11) * 4) * 12; g.fillStyle = ['#cfcac1', '#55585c', '#e6e3dc', '#84695b', '#c4bfb5', '#e0dcd3', '#6d6a69'][i % 7]; g.fillRect(0, y, 64, h); y += h; }
+      g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(0, 0, 1, 512);
     }, true), 9],
+    timber: [canvasTexture(128, 128, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = ['#6b4a38', '#624334', '#70503d'][i % 3]; g.fillRect(0, i * 16, 128, 15); g.fillStyle = '#3d2a20'; g.fillRect(0, i * 16 + 15, 128, 1); } }, true), 1.6],
     bands: [canvasTexture(512, 256, (g) => {          // grey and white bands of the forecourt
       let y = 0;
       for (let i = 0; y < 256; i++) { const h = 16 + Math.floor(noise(i) * 3) * 8; g.fillStyle = ['#73777d', '#dcdcd8', '#8d8a88', '#5c6067', '#c4c5c4'][i % 5]; g.fillRect(0, y, 512, h); y += h; }
@@ -401,6 +402,7 @@ function floors(scene, campus, kit) {
 
   // Steps, drawn as thin slabs across each flight and cut to its outline.
   for (const s of campus.stairs) {
+    if (s.above === 'timber') { bleachers(kit, s); continue; }
     const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, n = Math.round(Math.abs(s.zb - s.za) / 0.17);
     for (let i = 0; i < n; i++) {
       const at = (i + 0.5) / n, cx = s.a[0] + dx * at, cy = s.a[1] + dy * at, h = s.za + (s.zb - s.za) * (at + (s.zb > s.za ? 0.5 : -0.5) / n);
@@ -436,11 +438,24 @@ function floors(scene, campus, kit) {
     if (len < 0.6) return;
     for (let k = 0; k < n; k++) {
       const m = (k + 0.5) / n, x = p[0] + dx * m, y = p[1] + dy * m, ox = x + (dy / len) * 0.8, oy = y - (dx / len) * 0.8;
-      if (f.z - campus.height(ox, oy, f.z) > 0.6) kit.box('#f0f0ec', x - (dy / len) * 0.12, y + (dx / len) * 0.12, f.z - 0.2, len / n + 0.02, 0.24, 1.2, Math.atan2(dy, dx));
+      if (f.look === 'timber' || f.z - campus.height(ox, oy, f.z) <= 0.6) continue;
+      if (y > 126 && y < 216 && x > -95 && x < -25) {        // glass with a steel rail round the plaza
+        const t = Math.atan2(dy, dx), at = [x - (dy / len) * 0.12, y + (dx / len) * 0.12];
+        kit.box('#eceeea', ...at, f.z - 0.55, len / n + 0.02, 0.24, 0.65, t); kit.box('#cfe6e2', ...at, f.z + 0.1, len / n - 0.08, 0.05, 0.95, t, { transparent: true, opacity: 0.38 }); kit.box('#8a9094', ...at, f.z + 1.08, len / n + 0.02, 0.09, 0.07, t);
+      } else kit.box('#f0f0ec', x - (dy / len) * 0.12, y + (dx / len) * 0.12, f.z - 0.2, len / n + 0.02, 0.24, 1.2, Math.atan2(dy, dx));
     }
   });
   for (const [x, y, z, tall] of campus.pillars) {
     kit.box('#f1efe8', x, y, z, 0.7, 0.7, tall, y > -160 && x < 0 ? 0 : Math.PI / 4, { emissive: '#f1efe8', emissiveIntensity: 0.12 });
+  }
+}
+// Broad timber steps to sit on.
+function bleachers(kit, s) {
+  const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], long = Math.hypot(dx, dy), n = Math.max(3, Math.round((s.zb - s.za) / 0.6)), xs = s.rings[0].map((p) => p[0]), ys = s.rings[0].map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), along = Math.abs(dx) > Math.abs(dy);
+  for (let i = 0; i < n; i++) {
+    const from = (i / n) * long, h = s.za + ((s.zb - s.za) * (i + 1)) / n - 0.02, wide = along ? x1 - x0 - from : y1 - y0 - from, u = (along ? Math.sign(dx) : Math.sign(dy)) * (from / 2);
+    if (along) kit.box(i % 2 ? '#76543e' : '#805d46', (x0 + x1) / 2 + u, (y0 + y1) / 2, s.za - 0.3, wide, y1 - y0, h - s.za + 0.3); else kit.box(i % 2 ? '#76543e' : '#805d46', (x0 + x1) / 2, (y0 + y1) / 2 + u, s.za - 0.3, x1 - x0, wide, h - s.za + 0.3);
   }
 }
 function slopeAt(f, x, y) {
@@ -509,12 +524,12 @@ function wallTexture(style) {
 }
 
 const TINTS = {
-  tct: ['#f4f4f1'], under: ['#d9d8d2'], lkc: ['#b08a72'], plain: ['#eceae3'],
+  tct: ['#f4f4f1'], mural: ['#f3f3f0'], under: ['#d9d8d2'], lkc: ['#b08a72'], plain: ['#eceae3'],
   slab: ['#f3f4f2', '#eceeed', '#f0f0ec'], hall: ['#f6f3ea', '#f1ece0', '#f4efe6'], redhall: ['#f3ece0'], tower: ['#eef0f0', '#e6e9ea'], limehall: ['#eef1ef'], office: ['#f1f3f2'], brownhall: ['#c9a08e'], pinkhall: ['#ecd2bd', '#efd8c6'], reservoir: ['#c9cbc6'], sports: ['#eef0ee'], station: ['#cfd1cd'], fins: ['#efe3c8'], gaia: ['#ffffff'], arc: ['#f6e9de'], heritage: ['#ffffff'],
   glass: ['#e6f0f2'], grass: ['#dfeaea'], drum: ['#f3f4f2'], drumlow: ['#f1f1ee'], shops: ['#f3f1ea'], admin: ['#e4e2da'], auditorium: ['#eef3f4'], pavilion: ['#ffffff'],
 };
-const WALL = { office: 'limehall', brownhall: 'tower', reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', under: 'plain', lkc: 'lkc', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
-const ROOF = { lkc: '#3d4654', reservoir: '#a9aca6', sports: '#d9dcda', station: '#dfe1de', pinkhall: '#c4beb1', slab: '#b9bab6', drum: '#b9bab6', drumlow: '#c4c5c0', shops: '#a9a59b', gaia: '#cfcac0', arc: '#7ba556', glass: '#8d989c', admin: '#aaa8a1', auditorium: '#8b9398', grass: '#7aad4c' };
+const WALL = { office: 'limehall', brownhall: 'tower', reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', mural: 'plain', under: 'plain', lkc: 'lkc', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
+const ROOF = { mural: '#8f938f', lkc: '#3d4654', reservoir: '#a9aca6', sports: '#d9dcda', station: '#dfe1de', pinkhall: '#c4beb1', slab: '#b9bab6', drum: '#b9bab6', drumlow: '#c4c5c0', shops: '#a9a59b', gaia: '#cfcac0', arc: '#7ba556', glass: '#8d989c', admin: '#aaa8a1', auditorium: '#8b9398', grass: '#7aad4c' };
 
 function buildings(scene, campus, kit) {
   const walls = {}, tops = bucket(), lawn = bucket(), pitched = {};
