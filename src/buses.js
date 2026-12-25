@@ -408,7 +408,7 @@ export class BusPanel {
     } else if (onFoot) {
       const b = buses.openBus(player), stop = buses.stopNear(player);
       if (b) { title = `${b.route.name}: doors open`; text = `Walk in at a green mat. Next stop: ${this.after(b)}`; action = 'Board'; }
-      else if (this.person) { title = this.person.name; text = this.person.line; action = 'Talk'; }
+      else if (this.person) { title = this.person.name; text = this.person.line; action = this.person.action ?? 'Talk'; }
       else if (stop) { title = `${stop.name} bus stop`; text = buses.due(stop).map(({ route, wait }) => `${route.name}: ${wait < 6 ? 'arriving' : wait < 55 ? `${Math.ceil(wait / 10) * 10} s` : `${Math.round(wait / 60)} min`}`).join(', '); text += '. Wait here and walk in when the doors open.'; }
       else if (said) title = said;
     } else if (said) title = said;

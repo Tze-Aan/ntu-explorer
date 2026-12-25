@@ -49,6 +49,9 @@
 <link rel="modulepreload" href="src/classes.js">
 <link rel="modulepreload" href="src/talk.js">
 <link rel="modulepreload" href="src/sound.js">
+<link rel="modulepreload" href="src/shows.js">
+<link rel="modulepreload" href="src/acts.js">
+<link rel="modulepreload" href="src/music.js">
 </head>
 <body>
 <canvas id="view" aria-label="3D view of the campus"></canvas>
@@ -76,6 +79,7 @@
   </section>
   <canvas id="mini" width="340" height="340" role="button" tabindex="0" aria-label="Minimap. Opens the campus map"></canvas>
   <button id="settings-open">Settings</button>
+  <button id="shows-open">What's on</button>
   <div id="pin" hidden><span></span></div>
   <p id="keys"><span class="touch-only">Left thumb: walk. Right side: swipe to look. Pinch: zoom.</span><span class="keys-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>F</kbd> hold to swing, glide <kbd>Q</kbd> zip <kbd>E</kbd> talk, bus <kbd>M</kbd> map · drag to look</span></p>
   <div id="stick" hidden><i></i></div>
@@ -136,6 +140,15 @@
   <div id="talk-say" aria-live="polite"></div>
   <div id="talk-ask" class="row"></div>
   <small id="talk-note"></small>
+</dialog>
+<dialog id="shows" autofocus>
+  <header><h2>What's on</h2><span id="shows-seen"></span><button id="shows-close" aria-label="Close">Close</button></header>
+  <b>On now</b>
+  <p id="shows-none" hidden>The next show is about to start.</p>
+  <ul id="shows-now"></ul>
+  <b>Coming up</b>
+  <ul id="shows-next"></ul>
+  <small>The groups and their members are made up. The kinds of performances are ones NTU students really put on.</small>
 </dialog>
 <dialog id="settings" autofocus>
   <header><h2>Settings</h2><button id="settings-close" aria-label="Close">Close</button></header>
