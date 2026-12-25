@@ -34,10 +34,11 @@ export function fingerprint(map) {
 
 export function insideRings(rings, x, y) {
   let inside = false;
-  for (const r of rings) {
+  for (let k = 0; k < rings.length; k++) {                  // asked very often while the map loads, so kept plain
+    const r = rings[k];
     for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-      const [xi, yi] = r[i], [xj, yj] = r[j];
-      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      const p = r[i], q = r[j];
+      if (p[1] > y !== q[1] > y && x < ((q[0] - p[0]) * (y - p[1])) / (q[1] - p[1]) + p[0]) inside = !inside;
     }
   }
   return inside;

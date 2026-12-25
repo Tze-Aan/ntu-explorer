@@ -1,0 +1,192 @@
+"""Corrections to the open map data, written by hand.
+
+The outlines in the open map are good, but it does not know what a roof looks like, some courts
+and pools are marked as buildings, and yards in the middle of a building are often missing.
+Every entry was read by eye from satellite views and street photos and typed in here.
+Units are metres, x east and y north, the same as in build_map.py. Angles are in degrees,
+anticlockwise from east.
+"""
+import json, math, os
+import shapely, shapely.affinity, shapely.geometry as g
+from shapely.ops import unary_union
+
+def polys(s):
+    if s.is_empty: return []
+    if s.geom_type == 'Polygon': return [s]
+    return [p for q in getattr(s, 'geoms', []) for p in polys(q)]
+def rect(x, y, l, w, a=0): return shapely.affinity.rotate(g.box(x - l / 2, y - w / 2, x + l / 2, y + w / 2), a)
+P, box = g.Polygon, g.box
+
+# ---- Not buildings: courts, pools, steps and covered walks that the map calls buildings ----
+DROP = [(803, 303), (784, 308), (822, 298), (875, 283), (870, 323), (858, 328), (860, 287), (847, 290), (910, 529), (741, 501), (765, 500),
+        (375, 273), (-306, 475), (-276, 525), (-270, 486), (-291, 578), (-132, -81), (58, -25), (-60, 274), (-245, -418), (-238, -389), (246, -96), (860, 478), (396, -160),
+        (899, 315), (884, 319), (890, 279), (772, 423), (-428, 518), (-343, 514), (479, 1052), (453, 620), (452, 749)]
+def dropped(q): return any(q.contains(g.Point(p)) or q.distance(g.Point(p)) < 1 for p in DROP)
+
+HALLS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'halls.json')))      # name boards, porches, palms and parking at the halls
+HALL_CLEAR = unary_union([g.Point(b[2], b[3]).buffer(5) for b in HALLS['boards']] + [g.Point(b[1], b[2]).buffer(9) for b in HALLS['porches']] + [g.Point(x, y).buffer(r) for x, y, r in HALLS['clear']] + [g.LineString([b[:2], b[2:4]]).buffer(4) for b in HALLS['bays']])
+RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9)                                 # the brick road between Halls 3 and 16
+PAVERS = unary_union([g.Point(b[1], b[2]).buffer(27) for b in HALLS['porches']])
+# ---- Yards inside buildings, open to the sky ----
+YARDS = [P([(-244, -74), (-206, -74), (-203, -102), (-241, -108)]),                      # Biological Sciences: a lawn with a round pavilion
+         P([(72.6, 115), (72.6, 160), (87, 160), (87, 141), (133, 141), (133, 90), (118, 90), (118, 115)]),      # Academic Block North
+         P([(18, 283), (47, 283), (56, 300), (50, 312), (28, 298)])]
+EXTRA = [(P([(632, 272), (647, 275), (671, 262), (671, 238), (645, 236), (622, 244)]), 'hall', 1),      # the roof over the middle of Hall 2
+         (rect(480, 1057, 41, 38, 28).difference(rect(481, 1057, 17, 14, 28)), 'hall', 3)]                 # the square block with a garden in the middle beside Graduate Hall 2
+SLOTS = [(703, -84), (727, -108), (625, -138), (652, -161)]                               # Hall 5: rings round a narrow yard
+def opened(q):
+    q = q.difference(unary_union(YARDS))
+    if q.geom_type == 'Polygon' and not q.interiors and any(q.contains(g.Point(p)) for p in SLOTS):
+        yard = q.buffer(-9, join_style='mitre')
+        if yard.area > 20: q = q.difference(yard)
+    return q
+
+# ---- What the roofs are made of: where, for which styles, tiled or flat, colour ----
+H, T = ('hall', 'redhall', 'office', 'brownhall'), ('tower',)
+ROOFS = [(box(-40, 440, 140, 660), ('limehall',), 'tile', '#a8654c'), (box(600, 125, 716, 356), H, 'tile', '#75665b'), (box(716, 280, 765, 345), H, 'tile', '#75665b'),                                     # Hall 2
+         (box(440, -195, 613, -88), H, 'flat', '#e6e8e8'),                                  # Hall 4
+         (box(613, -190, 765, -60), H, 'flat', '#8f8f9c'),        # Hall 5
+         (box(590, 600, 612, 640), T, 'tile', '#74483c'), (box(520, 560, 720, 700), T, 'tile', '#74483c'), (box(850, 590, 930, 640), T, 'tile', '#74483c'),      # Nanyang Heights, Nanyang View and the Meadows
+         (box(440, 1035, 510, 1080), H, 'flat', '#e2e0d9'),
+         (box(640, 700, 790, 850), H, 'tile', '#74483c'), (box(640, 840, 880, 1165), H, 'flat', '#b4b4b0'),                                  # North Hill
+         (box(420, 700, 640, 1080), H, 'tile', '#7a5344'),                                  # Halls 8 to 11
+         (box(-140, 535, 420, 1010), H, 'tile', '#7a5344'),                                 # Halls 12 to 15
+         (box(250, -90, 760, 400), H, 'tile', '#96634c'), (box(590, -440, 800, -200), H, 'tile', '#85503f'),
+         (box(-60, 160, 100, 285), H, 'flat', '#d9d6cd')]
+TILED = [((648, -84), '#96634c'), ((791, 548), '#7d4f45'), ((748, 567), '#7d4f45'), ((647, 1066), '#7a5344'), ((242, 275), '#96634c'), ((236, 253), '#96634c')]
+CAPS = [((685, -123), '#8fa9a6'), ((751, 639), '#d8cfc0'), ((477, 308), '#a3a5a2'), ((437, 286), '#a9aaa5'), ((476, 333), '#a9aaa8'), ((-36, -258), '#ddd6c6'), ((-71, -285), '#ddd6c6'), ((741, 247), '#c9c5ba'), ((-184, 536), '#9fb3b6'), ((827, 856), '#b5b0a5'), ((715, -300), '#9a5a4e'), ((640, -330), '#9a5a4e'), ((-252, -60), '#a9a8a2'), ((-298, -120), '#a7a69f'),
+        ((-126, 156), '#c9c5bb'), ((-126, 159), '#c9c5bb'), ((-143, 214), '#d5d1c8'), ((-243, 75), '#a3a29a'), ((-194, 76), '#b08a5f'), ((-161, 74), '#cbb88f'), ((-131, 75), '#4f7480'),
+        ((-234, 161), '#a9a79f'), ((180, 124), '#7f8f5c'), ((178, 360), '#e3e2dc'), ((-64, 396), '#5f6468'), ((912, 380), '#8b929c'), ((761, 471), '#a5a59f'),
+        ((-19, 523), '#e9e8e2'), ((-393, 347), '#cfd0cd'), ((770, 521), '#8d9396'), ((726, 503), '#cfd2cf'), *[(p, '#a9adab') for p in ((909, 460), (924, 460), (926, 469), (933, 473), (935, 455), (936, 461), (942, 472))], ((230, -381), '#c9c3b6')]
+# High blocks with tiled roofs round a flat middle: Nanyang Heights, Nanyang View, the Meadows
+MANSARD = [box(520, 560, 720, 700), box(850, 590, 930, 640)]
+def mansard(q): return any(b.contains(q.representative_point()) for b in MANSARD)
+# White stair towers that stand above the tiled roofs, near which corner of a hall they are.
+LIFTS = [(46.7, 810.5), (58.8, 760), (163, 866.4), (195.7, 862.4), (172.1, 812), (182.7, 760), (89, 761.8), (159.4, 767), (112.3, 758.8), (97.2, 708), (198, 880), (164.5, 881.5),
+         (271.8, 976), (286.8, 949.7), (243.6, 923), (415.3, 974.5), (452.2, 1021.3), (516.5, 1077), (488.5, 909.5), (594.2, 969),
+         (487.5, 679.7), (428.6, 668.5), (393.8, 591.5), (386.9, 525), (593.3, 969.6)]
+def roof(q, style):
+    c = q.representative_point()
+    for p, colour in TILED:
+        if q.distance(g.Point(p)) < 1: return 'tile', colour
+    for p, colour in CAPS:
+        if q.distance(g.Point(p)) < 1: return 'flat', colour
+    for where, styles, kind, colour in ROOFS:
+        if style in styles and where.contains(c): return kind, colour
+    return ('tile', '#7a4a3b') if style in H else ('flat', None)
+
+# ---- Solar panels: nearly every large flat roof on campus carries them ----
+BARE = [(-36, -258), (-71, -285), (741, 247), (-184, 536), (827, 856), (715, -300), (640, -330), (-252, -60), (-298, -120), (-243, 75), (-194, 76), (-161, 74), (-131, 75), (685, -123),
+        (912, 380), (178, 360), (-234, 161), (167, 250), (751, 639), (-126, 156), (-126, 159), (-143, 214), (180, 124), (-393, 347), (-19, 523), (58, 122), (95, 107), (468, -138)]
+SPARSE = [(20, -400), (230, -381)]                                                        # only some of the roof is covered
+def solar(q, style, tiled, middle=0):
+    """Rows of panels that follow the longest side of a roof: middle, direction, length and depth of each.
+    middle: how wide the lower strip along the middle of the roof is, if there is one."""
+    if tiled or style in ('drum', 'admin', 'grass', 'heritage', 'station', 'pavilion', 'under', 'arc', 'plain', 'reservoir', 'fins') or q.area < 260 or any(q.distance(g.Point(p)) < 1 for p in BARE): return []
+    r = list(q.minimum_rotated_rectangle.exterior.coords); k = max((0, 1), key=lambda i: math.dist(r[i], r[i + 1]))
+    a = math.atan2(r[k + 1][1] - r[k][1], r[k + 1][0] - r[k][0]); c, s = math.cos(a), math.sin(a); m = q.minimum_rotated_rectangle.centroid
+    inner = q.buffer(-1.5, join_style='mitre'); L, D = math.dist(r[k], r[k + 1]), math.dist(r[k + 1], r[(k + 2) % 4]); out = []
+    if style == 'auditorium':                # turned like its longest wall
+        e = list(q.simplify(1).exterior.coords); i = max(range(len(e) - 1), key=lambda i: math.dist(e[i], e[i + 1])); a = math.atan2(e[i + 1][1] - e[i][1], e[i + 1][0] - e[i][0]); c, s = math.cos(a), math.sin(a); L = D = max(L, D) * 1.3
+    n = max(1, int((D - 3) // 5.2)); depth = min(4.4, D - 3.4)
+    if middle: n, depth = 2, min(4.4, (D - middle) / 2 - 3.2)
+    if depth < 2: return []
+    thin = any(q.distance(g.Point(p)) < 1 for p in SPARSE)
+    shapely.prepare(inner)
+    for j in range(n):
+        if thin and j % 3 == 1: continue
+        v = (j - .5) * (D + middle) / 2 if middle else (j - (n - 1) / 2) * (D - 3) / n
+        at = lambda u, w: (m.x + u * c - w * s, m.y + u * s + w * c)
+        us = [-L / 2 + .5 + i for i in range(int(L))]
+        fits = [inner.covers(g.LineString([at(u, v - depth / 2), at(u, v + depth / 2)])) for u in us] + [False]
+        start = None
+        for i, ok in enumerate(fits):
+            if ok and start is None: start = i
+            if ok or start is None: continue
+            long = i - start; parts = max(1, round(long / 16)); piece = long / parts
+            if long >= 5:
+                for k in range(parts):
+                    x, y = at(-L / 2 + start + (k + .5) * piece, v); out.append([round(x, 1), round(y, 1), round(a, 3), round(piece - .9, 1), round(depth, 1)])
+            start = None
+    return out
+
+# ---- Long twin blocks (N1 to N4, S1 and S2): a lower planted roof runs down the middle ----
+TWIN = [((-170, 26), 7), ((-170, 124), 8), ((100, 173), 7), ((100, 76), 7), ((-97, -251), 7), ((-89, -381), 7), ((-14, -306), 7), ((107, -118), 6), ((201, -159), 6), ((136, -224), 6)]
+def twin(q):
+    """Splits a long block into its high part and its lower middle. Returns None for any other building."""
+    for p, wide in TWIN:
+        if q.area < 1000 or not q.distance(g.Point(p)) < 1: continue
+        r = list(q.minimum_rotated_rectangle.exterior.coords); k = max((0, 1), key=lambda i: math.dist(r[i], r[i + 1]))
+        a = math.atan2(r[k + 1][1] - r[k][1], r[k + 1][0] - r[k][0]); L = math.dist(r[k], r[k + 1]); m = q.minimum_rotated_rectangle.centroid; n = max(2, round(L / 60)); step = L / n
+        strips = [box(-L / 2 + (i + .5) * step + 6, -wide / 2, -L / 2 + (i + 1.5) * step - 6, wide / 2) for i in range(-1, n)]
+        low = shapely.affinity.translate(shapely.affinity.rotate(unary_union(strips), a, origin=(0, 0), use_radians=True), m.x, m.y).intersection(q)
+        neat = lambda r: r.buffer(-.2, join_style='mitre').buffer(.2, join_style='mitre')
+        return neat(q.difference(low)), neat(low)
+    return None
+
+# ---- Courts: middle, length, width, direction of the long side, sport, colour inside and round it ----
+A = 75.6                                                                                  # the sports centre is turned like this
+COURTS = [(782.7, 309, 27, 15, A, 'basket', '#2b4268', '#6f7f74'), (802, 306, 27, 15, A, 'basket', '#2b4268', '#6f7f74'), (820, 302, 27, 15, A, 'basket', '#2b4268', '#6f7f74'),
+          (761, 313, 23, 13.5, A, 'half', '#9c4b40', '#9c4b40')]
+COURTS += [(x, y, 23.8, 11, A, 'tennis', '#46568f', '#7d8b74') for x, y in ((870, 326), (884, 319), (899, 315), (860, 287.5), (875, 283.7), (889, 280))]
+COURTS += [(x, 518.5, 23.8, 11, 90, 'tennis', '#a04f45', '#2d3a6a') for x in (-310.3, -293.5, -276.1)]
+COURTS += [(-311, 475.6, 23.8, 11, 90, 'tennis', '#a04f45', '#2d3a6a'), (-280.5, 489, 6, 6, 90, 'plain', '#a04f45', '#2d3a6a'), (-272.5, 489, 6, 6, 90, 'plain', '#a04f45', '#2d3a6a'),
+           (-340.5, 562, 13, 18, 90, 'basket', '#37447c', '#303b70'), (-340.5, 543, 13, 18, 90, 'basket', '#37447c', '#303b70'),
+           (372.5, 272, 30, 17, 97, 'futsal', '#5a5fa0', '#5a5fa0'), (391, 291, 18, 10, 97, 'tennis', '#4f7f82', '#4f7f82'),
+           (840, 541, 28, 15, -14, 'basket', '#3f6aa8', '#4f7a58'), (900, 535, 28, 15, A, 'basket', '#27324e', '#27324e'), (919, 530, 28, 15, A, 'basket', '#27324e', '#27324e'),
+           (858, 880, 24, 13, 60, 'basket', '#3f6aa8', '#4f7a58'), (876.5, 66, 14, 8, 72, 'basket', '#7a8a84', '#7a8a84'),
+           (664, -285, 27, 15, 97, 'basket', '#66776e', '#9b5a52'), (683, -287, 27, 15, 97, 'basket', '#66776e', '#9b5a52')]
+# The coloured ground that the courts stand on
+PADS = [('#9a5148', P([(706, -243), (717, -222), (744, -206), (772, -222), (770, -252), (712, -250)])), ('#356b48', P([(711, -241), (720, -224), (744, -210), (767, -224), (766, -248), (714, -246)])),
+        ('#7d8b74', P([(860, 344.6), (912.4, 330), (894.7, 262.8), (842, 278)])), ('#6f7f74', P([(771, 325), (831, 314), (827, 286), (773, 295)])),
+        ('#2d3a6a', box(-319, 501, -267, 537)), ('#2d3a6a', box(-319, 450, -303, 494.7)), ('#2d3a6a', box(-287, 483.7, -266.5, 494.7)), ('#303b70', box(-351, 530, -330, 573)),
+        ('#4f7f82', P([(383, 311), (396, 309), (399, 281), (386, 279)])), ('#4f7a58', rect(840, 541, 36, 22, -14)), ('#27324e', rect(909.5, 532.5, 34, 38, A - 90)),
+        ('#4f7a58', rect(858, 880, 29, 18, 60)), ('#97453c', rect(870, 533, 26, 16, A)), ('#9b5a52', rect(674, -286, 38, 32, 7)),
+        ('#8c4638', P([(-413, 536), (-353, 536), (-351, 432), (-416, 432)])), ('#2f7a4c', P([(-410, 530), (-356, 530), (-359, 437), (-409, 437)]))]
+LINES = [[(-410, 530), (-356, 530), (-359, 437), (-409, 437), (-410, 530)], [(-410, 507), (-357, 507)], [(-409.5, 483.7), (-357.6, 483.7)], [(-409, 460.5), (-358.4, 460.5)],
+         [(-393.5 + 16 * math.sin(t / 8), 530 - 14.5 * math.cos(t / 8)) for t in range(-12, 13)], [(-393.5 + 16 * math.sin(t / 8), 437 + 14.5 * math.cos(t / 8)) for t in range(-12, 13)]]
+# The running track: middle, direction, half length of the straights, inner and outer radius
+TRACK = (830, 425, math.degrees(math.atan2(.959, .282)), 42, 36.5, 46.5)
+_a = math.radians(TRACK[2]); _ends = [(830 + s * 42 * math.cos(_a), 425 + s * 42 * math.sin(_a)) for s in (-1, 1)]
+track_out, field = g.LineString(_ends).buffer(46.5, 48), g.LineString(_ends).buffer(36.5, 48)
+_c, _s = math.cos(_a), math.sin(_a)
+LANES = [list(g.LineString(_ends).buffer(r, 32).exterior.coords) for r in (36.6, 39.1, 41.6, 44.1, 46.4)]
+def _line(u0, v0, u1, v1): return [(830 + u * _c - v * _s, 425 + u * _s + v * _c) for u, v in ((u0, v0), (u1, v1))]
+_pitch = [_line(-50, -31, 50, -31), _line(50, -31, 50, 31), _line(50, 31, -50, 31), _line(-50, 31, -50, -31), _line(0, -31, 0, 31)]
+for s_ in (-1, 1): _pitch += [_line(s_ * 50, -18, s_ * 35, -18), _line(s_ * 35, -18, s_ * 35, 18), _line(s_ * 35, 18, s_ * 50, 18)]
+LINES += _pitch + [[(830 + 9 * math.cos(t / 4), 425 + 9 * math.sin(t / 4)) for t in range(27)]]
+D_AREA = field.intersection(g.Point(_ends[1]).buffer(60)).difference(P([(830 + u * _c - v * _s, 425 + u * _s + v * _c) for u, v in ((-90, -60), (52, -60), (52, 60), (-90, 60))]))
+
+# ---- Water and paving ----
+POOL = P([(46.5, -16.7), (76.7, -17.4), (66, -28), (38.4, -27)])                          # the reflecting pool by Tan Chin Tuan LT
+DECK = P([(13, -13), (82, -11.4), (99, -3), (70, -33.5), (13, -35)])
+SWIM = [rect(738, 498, 51, 21, A), rect(768, 510, 20, 6, A), rect(761, 498, 13, 7, A), rect(-427.8, 518.5, 25, 13, -80)]
+SWIM_DECK = [rect(747, 500, 62, 46, A), rect(-427.8, 518.5, 31, 19, -80)]
+CHC_POOL = rect(337.5, -211.5, 19, 15, 39)
+strip = lambda w, *pts: g.LineString(pts).buffer(w / 2, cap_style='flat', join_style='mitre')
+BANDS = [DECK, strip(6, (-61, -122), (-75, -137), (-88, -157)), strip(6, (-86, -158), (-51, -184)), box(-45, -60, 5, -50)]
+CHC_YARD = unary_union([rect(337.5, -211.5, 31, 27, 39), strip(5, (352, -212), (388, -184)), strip(5, (388, -187), (371, -166)), rect(324, -199, 13, 9, 39)])      # in front of the Chinese Heritage Centre
+ROUND = [g.Point(-167, -83).buffer(9.5, 24), box(-158, -95, -112, -69)]                    # the round plaza and the curved steps east of it
+NORTH_HILL = box(700, 918, 850, 952)
+# The unfinished station at Nanyang Crescent is an open pit, and the viaduct has a gap there.
+PIT = P([(-108, 310), (-92, 289), (-20, 322), (66, 350), (66, 396), (0, 396), (-30, 368), (-78, 343)])
+GAP = P([(-100, 240), (-40, 240), (80, 360), (66, 400), (20, 400), (-110, 290)])
+# Building sites along the new railway, and the earth trail on the forest side of the road.
+WORKS = box(-460, -440, -225, 100)
+POND = P([(829 + 11 * math.cos(i * 1.257), 86 + 11 * math.sin(i * 1.257)) for i in range(5)])
+LAWN = [P([(222, -70), (232, -128), (300, -118), (345, -80), (335, 0), (262, 0), (262, -55)]), P([(25, -110), (80, -60), (104, -40), (106, -62), (60, -112), (35, -140)]), P([(130, -440), (150, -440), (110, -390), (60, -420), (40, -440)])]
+COVERED = [[(-33.7, -151.6), (8, -189.5)], [(207, 90), (207, 190)], [(244, -112), (238, -57)], [(-321.5, 538), (-321.5, 449)]]
+
+# Things that run beside a road, seen in Street View. Kind, road, from, to, how far from the middle of the road, and a point on the right side.
+#   site = green fence of a building site, hedge = low hedge, tall = high hedge, rail = crash barrier
+ROADSIDE = [('tall', 'Nanyang Avenue', (150, 12), (268, 105), 7.5, (190, 90)), ('tall', 'Nanyang Avenue', (30, -120), (105, -20), 7.5, (30, -40)),
+            ('site', 'Nanyang Avenue', (488, 512), (508, 660), 8.5, (440, 590)), ('site', 'Nanyang Avenue', (512, 700), (600, 905), 8, (640, 760)),
+            ('site', 'Nanyang Avenue', (548, 800), (690, 1025), 8, (560, 940)),
+            ('site', 'Nanyang Drive', (45, 342), (215, 448), 10.5, (80, 440)), ('site', 'Nanyang Drive', (-262, -165), (-226, -385), 8, (-320, -260)),
+            ('site', 'Nanyang Crescent', (-360, 200), (-480, 275), 15, (-480, 180)),
+            ('site', 'Nanyang Crescent', (770, 1045), (690, 1110), 14, (790, 1110)), ('site', 'Nanyang Crescent', (915, 860), (950, 660), 21, (990, 770)),
+            ('tall', 'Nanyang Crescent', (955, 610), (958, 420), 14, (990, 520)), ('tall', 'Nanyang Crescent', (950, 380), (948, 180), 9, (990, 280)),
+            ('hedge', 'Nanyang Drive', (300, -448), (600, -250), 6.5, (520, -430)), ('hedge', 'Nanyang Drive', (400, -385), (600, -250), 9, (430, -300)),
+            ('rail', 'Nanyang Crescent', (-190, 620), (-60, 745), 5.4, (-200, 740)), ('rail', 'Nanyang Drive', (615, -240), (740, -150), 5.4, (720, -260))]
+OFFICE = [(652, -161), (667, -113), (685, -123), (727, -108)]      # white offices with bands of blue-green glass and climbing plants
+BROWN = ('Blk 32', 'Blk 33', 'Blk 34', 'Blk 35')                   # brown bands round every storey

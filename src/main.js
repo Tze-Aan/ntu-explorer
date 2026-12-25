@@ -54,7 +54,7 @@ async function main() {
   await loading(0.82);
   const buses = new Buses(scene, campus);
   const [guide, shows] = await Promise.all([loadGuide(campus), loadShows(campus)]), life = await loadLife(campus, guide, shows);
-  guide.all.push(...shows.places);
+  guide.all.push(...shows.places.filter((s) => !campus.places.some((p) => p.name === s.name)));
   await loading(0.9);
   const skyline = new Skyline(renderer, scene, campus);        // measured before anything that moves is added
   const people = new People(scene, [...life.outfits(), ...buses.crew, ...guide.outfits(), ...shows.outfits()]);

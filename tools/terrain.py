@@ -1,6 +1,7 @@
 """Ground heights. Two satellite surface models see roofs and trees as ground, so the
 building heights are partly taken off, and heights known from level numbers are used
 to correct the result near the spines."""
+from concurrent.futures import ThreadPoolExecutor
 import numpy as np, shapely, shapely.geometry as g
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter, map_coordinates
@@ -8,6 +9,12 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 C = 5            # metres between height points
 CANOPY = 7.0     # how much higher the satellites see the ground in a forest
 LEVEL1 = 52.0    # height of Level 1 above sea level, read from the surface models
+
+pool = ThreadPoolExecutor(4)
+def distance(q, pts):
+    """shapely.distance on four cores."""
+    parts = np.array_split(pts.ravel(), 16)
+    return np.concatenate(list(pool.map(lambda p: shapely.distance(q, p), parts))).reshape(pts.shape)
 
 class Terrain:
     def __init__(self, src, bounds, footprints, known, flush, cliff, waters, wood):
@@ -28,7 +35,7 @@ class Terrain:
         def away(q, reach):                               # distance to an outline, only worked out close to it
             x0, y0, x1, y1 = q.bounds; out = np.full(z.shape, 1e3)
             near = (X > x0 - reach) & (X < x1 + reach) & (Y > y0 - reach) & (Y < y1 + reach)
-            out[near] = shapely.distance(q, pts[near]); return out
+            out[near] = distance(q, pts[near]); return out
         for q in waters:                                  # lakes are level
             m = away(q, 5) < 4
             if m.any(): z[m] = np.percentile(z[m], 15)
@@ -37,7 +44,13 @@ class Terrain:
             z = (h - .12) * (1 - t) + z * t
         for q, h in cliff:                                # raised or sunken floors: keep the ground below them
             z = np.minimum(z, h - .5 + np.maximum(0, away(q, 90) - 6) * .8)
-        self.z = z
+        self.z = z; self.X, self.Y = X, Y
+
+    def level(self, q, reach=8):
+        """Makes the ground inside an outline flat, with a gentle slope round it."""
+        pts = shapely.points(self.X, self.Y); away = distance(q, pts); inside = away < 1
+        if not inside.any(): return
+        t = np.clip((away - C * 1.5) / reach, 0, 1); self.z = self.z[inside].mean() * (1 - t) + self.z * t
 
     def heights(self, x, y):
         """Height on the triangles that the game draws."""
