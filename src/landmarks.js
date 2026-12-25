@@ -176,6 +176,15 @@ function adminWalk(campus, { kit, CYL, hip }) {
     const f = campus.land(x, y), top = Math.max(...campus.buildings.filter((b) => Math.hypot(b.rings[0][0][0] - x, b.rings[0][0][1] - y) < 60 && b.top - b.ground > 9).map((b) => b.top));
     kit.add(CYL, '#efe8d9', x, y, (f + top + 1.6) / 2, 2.3, top + 1.6 - f, 2.3); kit.add(CYL, '#d9d0bf', x, y, top + 1.7, 2.5, 0.25, 2.5);
   }
+  // Covered walks with tiled roofs on red columns between the blocks of Halls 8 to 11 and 14 to 15
+  for (const [ax, ay, bx, by] of [[423, 620, 440, 609.5], [457.5, 959.5, 478.7, 956.4], [587, 1023, 593, 1014], [179.5, 817, 185.6, 804.7], [89, 853, 105.5, 836.4]]) {
+    const l = Math.hypot(bx - ax, by - ay), a = Math.atan2(by - ay, bx - ax), f = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((t) => campus.height(ax + (bx - ax) * t, ay + (by - ay) * t))), n = Math.max(1, Math.round(l / 4.5));
+    hip({ x: (ax + bx) / 2, y: (ay + by) / 2, l: l / 2, w: 1.5, a }, f + 3.1, 1.1, '#9a5f4c');
+    for (let i = 0; i <= n; i++) for (const v of [-1.5, 1.5]) {
+      const x = ax + ((bx - ax) * i) / n - v * Math.sin(a), y = ay + ((by - ay) * i) / n + v * Math.cos(a), g = campus.land(x, y);
+      kit.box('#b9604e', x, y, g, 0.3, 0.3, f + 3.1 - g, a);
+    }
+  }
   // White stair towers at the corners of the halls
   for (const [x, y, a, low, top] of campus.lifts) {
     kit.box('#f2ece1', x, y, low, 5.6, 5.6, top - low, a); kit.box('#dcd3c4', x, y, top, 6, 6, 0.35, a);

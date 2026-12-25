@@ -165,11 +165,13 @@ function addCurved(out, rings, height) {
 }
 // Upright walls round an outline. low and high are heights or functions of position.
 // doors: tells where someone walks through the wall, and at what height, so that an opening is left there.
-function addWalls(out, rings, low, high, tint, { bay = 4, storey = FLOOR, from = null, ends = null, doors = null } = {}) {
+function addWalls(out, rings, low, high, tint, { bay = 4, storey = FLOOR, from = null, ends = null, doors = null, other = null } = {}) {
+  const home = out;
   const at = (h, p) => (typeof h === 'function' ? h(p[0], p[1]) : h);
   for (const r of rings) r.forEach((p, i) => {
     const q = r[(i + 1) % r.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
     if (len < 0.05) return;
+    out = other?.(p, q, len, r) ?? home;
     const u = len < 2.5 ? len / bay : Math.max(1, Math.round(len / bay)), along = (t) => [p[0] + dx * t, p[1] + dy * t];
     const panel = (t0, t1, low, high) => {
       const k = out.pos.length / 3;
@@ -479,15 +481,27 @@ function wallTexture(style) {
     if (style === 'glass') {
       pane(0, 0, 256, 256, '#5f9db5', '#2f6d88'); lines([0, 64, 128, 192], 4, 0, 256, '#b9d3da'); g.fillRect(0, 0, 256, 5); g.fillRect(0, 128, 256, 3);
     } else if (style === 'hall') {
-      for (const x of [26, 146]) { pane(x, 72, 84, 106); lines([x + 39], 6, 72, 106, '#fff'); }
+      for (const x of [34, 158]) { pane(x, 78, 64, 84); lines([x + 30], 5, 78, 84, '#fff'); g.fillStyle = 'rgba(40,34,28,.35)'; g.fillRect(x - 3, 162, 70, 5); }
       g.fillStyle = 'rgba(60,50,40,.15)'; g.fillRect(0, 0, 256, 7);
-      g.fillStyle = '#a34a45'; g.fillRect(20, 64, 96, 8); g.fillRect(140, 64, 96, 8);
+      g.fillStyle = '#d9d0bf'; g.fillRect(28, 66, 76, 9); g.fillRect(152, 66, 76, 9);
+    } else if (style === 'gallery') {       // open corridors: doors and windows in the shade, white columns
+      g.fillStyle = '#ece6d8'; g.fillRect(0, 0, 256, 256); pane(0, 26, 256, 230, '#57504a', '#8f867a');
+      for (const x of [34, 162]) { g.fillStyle = '#4d5a55'; g.fillRect(x, 84, 40, 172); pane(x + 46, 92, 34, 60, '#3d4a54', '#2a343c'); }
+      const f = g.createLinearGradient(0, 26, 0, 90); f.addColorStop(0, 'rgba(12,10,8,.75)'); f.addColorStop(1, 'rgba(12,10,8,0)'); g.fillStyle = f; g.fillRect(0, 26, 256, 64);
+      g.fillStyle = '#ece6d8'; g.fillRect(0, 0, 14, 256);
+    } else if (style === 'redbase') {       // red wall, white panels under green window frames
+      g.fillStyle = '#c4604c'; g.fillRect(0, 0, 256, 256);
+      for (const x of [14, 142]) { g.fillStyle = '#ece6da'; g.fillRect(x, 150, 100, 60); g.fillStyle = '#3c5f50'; g.fillRect(x, 52, 100, 100); pane(x + 7, 66, 86, 78); lines([x + 48], 5, 66, 78, '#3c5f50'); }
     } else if (style === 'redhall') {       // green window frames in pairs
       for (const x of [14, 142]) { g.fillStyle = '#3c5f50'; g.fillRect(x, 62, 100, 122); pane(x + 7, 78, 86, 72); lines([x + 48], 5, 78, 72, '#3c5f50'); g.fillStyle = '#ece6da'; g.fillRect(x + 4, 154, 92, 28); }
       g.fillStyle = 'rgba(50,40,30,.5)'; g.fillRect(0, 236, 256, 12);
     } else if (style === 'tower') {          // long window strips between white bands
       pane(0, 70, 256, 88, '#7c929c', '#3e4f59'); lines([0, 64, 128, 192], 5, 70, 88, '#c3cacd');
       g.fillStyle = 'rgba(40,52,64,.16)'; g.fillRect(0, 158, 256, 8); g.fillRect(0, 210, 256, 3);
+    } else if (style === 'flats') {          // small balconies and windows, one flat beside the other
+      pane(14, 60, 104, 120, '#4c5a66', '#2b353e'); g.fillStyle = '#e6eaea'; g.fillRect(10, 146, 112, 40); g.fillStyle = 'rgba(30,40,50,.3)'; g.fillRect(10, 186, 112, 5);
+      pane(152, 72, 76, 88, '#7b93a1', '#435561'); lines([188], 5, 72, 88, '#eef1f1'); g.fillStyle = 'rgba(40,50,60,.25)'; g.fillRect(146, 162, 88, 6);
+      g.fillStyle = 'rgba(40,52,64,.16)'; g.fillRect(0, 0, 256, 4); g.fillRect(236, 0, 6, 256);
     } else if (style === 'limehall') {       // white frames round blue glass
       pane(18, 44, 220, 140, '#7fa3b8', '#46647a'); lines([18, 88, 160, 230], 8, 44, 140, '#f4f7f7'); g.fillStyle = '#f4f7f7'; g.fillRect(18, 128, 220, 8);
       g.fillStyle = 'rgba(40,52,64,.14)'; g.fillRect(0, 184, 256, 8);
@@ -544,8 +558,12 @@ function buildings(scene, campus, kit) {
     const hip = !!b.roof || style === 'heritage';
     const parapet = style === 'grass' || style === 'auditorium' || hip || b.flat ? 0 : 0.9;
     const high = typeof top === 'function' ? top : top + parapet;
-    addWalls(walls[WALL[style] ?? style] ??= bucket(), rings, b.low, high, tint, { from: typeof top === 'function' ? b.ground + FLOOR * 3 : top, storey: STOREYS[style] ?? FLOOR, ends: ENDS(b) });
-    if (style === 'redhall' && b.top - b.ground > 7) addWalls(walls.redhall, rings.map((r) => grow(r, 0.12)), b.low, b.ground + (b.top - b.ground) / 2, new THREE.Color('#c96a55'), { from: top, storey: 3.3 });
+    addWalls(walls[style === 'tower' && !SLABS.test(b.name ?? '') ? 'flats' : WALL[style] ?? style] ??= bucket(), rings, b.low, high, tint, { from: typeof top === 'function' ? b.ground + FLOOR * 3 : top, storey: STOREYS[style] ?? FLOOR, ends: ENDS(b), other: HALL.has(style) && b.roof && b.top - b.ground > 7 ? (p, q, len) => (len > 7 && faces(b, p, q, len) ? (balconies(kit, b, p, q, len), walls.gallery ??= bucket()) : null) : null });
+    if (style === 'redhall' && b.top - b.ground > 4) {
+      const none = bucket(), mid = b.top - 6.6;         // two storeys in red below, white above, with a timber ledge under the top windows
+      addWalls(walls.redbase ??= bucket(), rings.map((r) => grow(r, 0.12)), b.low, mid, new THREE.Color('#ffffff'), { from: top, storey: 3.3, other: (p, q, len) => (len > 7 && faces(b, p, q, len) ? none : null) });
+      for (const r of rings) r.forEach((p, i) => { const q = r[(i + 1) % r.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy); if (len > 2) kit.box('#5e3a2e', (p[0] + q[0]) / 2 + (dy / len) * 0.35, (p[1] + q[1]) / 2 - (dx / len) * 0.35, b.top - 3.35, len + 0.6, 0.75, 0.14, Math.atan2(dy, dx)); });
+    }
     if (style === 'pinkhall') addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.15)), b.low, b.ground + 3.2, new THREE.Color('#96404a'));
     if (/Tamarind|Saraca|Residence 7|Graduate/.test(b.name ?? '')) addWalls(walls.hall ??= bucket(), rings.map((r) => grow(r, 0.15)), b.low, b.ground + 4, new THREE.Color('#c99a8e'), { from: b.ground + 4, storey: 4 });
     if (b.name === 'The Wave Sport Hall') waveRoof(kit, rings[0], b.top);
@@ -553,7 +571,11 @@ function buildings(scene, campus, kit) {
     else if (hip) hipRoof(pitched[SLATE] ??= bucket(), rings[0], b.top, 5, 1.4);
     else if (style === 'grass') { addCurved(lawn, rings, top); lawnEdge(kit, rings[0], top); } else addFlat(tops, rings, top, true, new THREE.Color(b.colour ?? ROOF[style] ?? '#b9bab6'));
     if (['slab', 'tower', 'drum', 'admin'].includes(style) && size > 260 && !b.over) rooftop(kit, rings, top, campus.panels, n);
-    if (PANEL(b)) strips(kit, rings[0], b, 13, 2.6, PANEL(b), 0.12);
+    if (PANEL(b)) hallPanels(walls.hall ??= bucket(), rings[0], b, PANEL(b));
+    if (style === 'tower') {
+      if (SLABS.test(b.name ?? '')) strips(kit, rings[0], b, 22, 2.2, '#4a535a', 0.14);
+      else { strips(kit, rings[0], b, 10, 1.4, '#38465e', 0.14); if (rings[0][0][1] < 720 && rings[0][0][0] < 700) strips(kit, rings[0], b, 6, 0.9, '#e0a59a', 0.1); }
+    }
     if (style === 'office') strips(kit, rings[0], b, 11, 1.7, '#4f8a35', 0.5);
     if (style === 'gaia') timberFins(kit, rings[0], b);
     if (b.over) {                                // the underside, with beams and lamps
@@ -608,11 +630,37 @@ const LIME = new THREE.Color('#bcd65a');
 // Halls 3, 12 and 16 have lime green end walls. Colours of the panels on Halls 12 to 15, from Street View.
 const ENDS = (b) => (b.style === 'limehall' || /^Blk (5[7-9]|60)$/.test(b.name ?? '') ? LIME : null);
 const PANEL = (b) => (/^Blk 6[1-4]$/.test(b.name ?? '') ? '#9dbfe2' : /^Blk 6[56]$/.test(b.name ?? '') ? '#dda462' : /^Blk (6[7-9]|7[0-4])$/.test(b.name ?? '') ? '#8d3a44' : ENDS(b) ? '#a9cb3c' : null);
+// Halls of residence wrap round a yard. The sides that look into the yard are open corridors with balcony walls.
+const SLABS = /Graduate|Tamarind|Saraca|Residence 7/;     // Nanyang Crescent: long bands of glass; all other high blocks have small balconies
+const HALL = new Set(['hall', 'redhall', 'limehall']);
+function faces(b, p, q, len) {
+  const nx = (q[1] - p[1]) / len, ny = -(q[0] - p[0]) / len, mx = (p[0] + q[0]) / 2 + nx, my = (p[1] + q[1]) / 2 + ny;
+  return b.rings.some((r) => r.some((c, i) => {
+    const d = r[(i + 1) % r.length], ex = d[0] - c[0], ey = d[1] - c[1], k = nx * ey - ny * ex;
+    if (Math.abs(k) < 1e-6) return false;
+    const t = ((c[0] - mx) * ey - (c[1] - my) * ex) / k, u = ((c[0] - mx) * ny - (c[1] - my) * nx) / k;
+    return t > 4 && t < 45 && u >= 0 && u <= 1;
+  }));
+}
+function balconies(kit, b, p, q, len) {
+  const dx = (q[0] - p[0]) / len, dy = (q[1] - p[1]) / len, a = Math.atan2(dy, dx), x = (p[0] + q[0]) / 2 + dy * 0.3, y = (p[1] + q[1]) / 2 - dx * 0.3, ground = Math.min(land(...p), land(...q));
+  for (let h = b.top - 3.3; h > ground + 1.6; h -= 3.3) kit.box(PANEL(b) ?? (b.style === 'redhall' ? '#b9604e' : '#efe8da'), x, y, h - 0.15, len - 0.5, 0.5, 1.2, a);
+}
 // Upright strips on the long walls: lime panels on the halls, climbing plants on the offices by Nanyang Drive.
 function strips(kit, ring, b, every, wide, color, thick) {
   ring.forEach((p, i) => {
     const q = ring[(i + 1) % ring.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), n = Math.floor(len / every);
     for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; kit.box(color, p[0] + dx * t + (dy / len) * thick * 0.5, p[1] + dy * t - (dx / len) * thick * 0.5, b.ground, wide, thick, b.top - b.ground - 0.3, Math.atan2(dy, dx)); }
+  });
+}
+// Blocks of colour round the upper windows of a hall, on the outer walls.
+function hallPanels(out, ring, b, color) {
+  const none = bucket(), tint = new THREE.Color(color);
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), bays = Math.max(1, Math.round(len / 4));
+    if (len < 9 || faces(b, p, q, len)) return;
+    const at = (t) => [p[0] + dx * t + (dy / len) * 0.06, p[1] + dy * t - (dx / len) * 0.06];
+    for (let k = 1; k < bays; k += 3) { const from = at(k / bays); addWalls(out, [[from, at((k + 1) / bays)]], b.top - 9.9, b.top - 0.05, tint, { from: b.top, storey: 3.3, other: (c) => (c === from ? null : none) }); }
   });
 }
 // A tiled roof made of sloping rings, worked out by tools/build_map.py.
