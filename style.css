@@ -63,6 +63,8 @@ kbd { display: inline-block; font: 700 13px Overpass, Arial, sans-serif; backgro
 .riding :is(#stick, #swing, #zip, #jump, #run) { visibility: hidden; }
 #settings-open { position: fixed; top: calc(194px + var(--t)); right: calc(16px + var(--r)); width: 170px; }
 
+#trip, #card.note, #settings-open { transition: opacity .4s; }
+.sky :is(#trip, #card.note, #settings-open) { opacity: 0; pointer-events: none; }
 #swing.off { opacity: .45; }
 
 /* Buses */
@@ -90,6 +92,63 @@ kbd { display: inline-block; font: 700 13px Overpass, Arial, sans-serif; backgro
 #list span { font-weight: 400; color: var(--mute); font-size: 14px; white-space: nowrap; }
 #list p { padding: 12px; color: var(--mute); }
 #map { touch-action: none; width: 100%; height: 100%; border-radius: 12px; cursor: pointer; background: #a9cf8c; }
+
+/* Finder */
+.chips { display: flex; gap: 6px; overflow-x: auto; flex: none; scrollbar-width: none; margin: -3px; padding: 3px; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; min-height: 40px; padding-inline: 13px; border-radius: 20px; font-size: 15px; }
+#only button { background: #fff; box-shadow: inset 0 0 0 2px #c7d0e2; }
+#only button[aria-pressed="true"] { background: var(--navy); box-shadow: none; }
+#list button { flex-wrap: wrap; row-gap: 0; padding-block: 7px 5px; }
+#list small { flex-basis: 100%; font-weight: 400; font-size: 14px; line-height: 1.3; color: var(--mute); }
+#list small.open::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #2c8a4b; }
+
+/* My classes */
+#classes { width: min(460px, calc(100% - 24px)); max-height: calc(100% - 20px); overflow-y: auto; border: 0; border-radius: 18px; padding: 18px; color: var(--navy); background: #fff; }
+#classes[open] { display: grid; gap: 14px; }
+#classes::backdrop { background: rgb(22 38 79 / .55); }
+#classes header, #talk header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#classes h2 { font-size: 26px; line-height: 1; font-weight: 900; }
+#classes > small, #class-empty { color: var(--mute); }
+#class-empty { display: grid; gap: 10px; justify-items: start; }
+#class-next { display: grid; gap: 4px; padding: 14px; border-radius: 12px; background: var(--soft); }
+#class-next small { font-weight: 700; color: var(--red); }
+#class-next b { font-size: 21px; line-height: 1.2; }
+#class-next button { margin-top: 8px; }
+#class-list { list-style: none; margin: 0; padding: 0; }
+#class-list:empty { display: none; }
+#class-list li { display: flex; gap: 4px; }
+#class-list button { background: none; padding-inline: 8px; }
+#class-list button:hover { background: var(--soft); }
+#class-list button:first-child { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: start; }
+#class-list button:last-child { width: 44px; color: var(--mute); }
+#class-list span { font-weight: 400; color: var(--mute); white-space: nowrap; }
+#class-form { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; border-top: 2px solid var(--soft); padding-top: 14px; }
+#class-form > * { grid-column: 1 / -1; }
+#class-form label { display: grid; gap: 3px; font-size: 15px; font-weight: 700; grid-column: span 3; }
+#class-form label:nth-of-type(n + 3) { grid-column: span 2; }
+#class-form :is(input, select) { width: 100%; height: 46px; border: 2px solid #c7d0e2; border-radius: 8px; padding: 3px 8px 0; font: 16px Overpass, Arial, sans-serif; color: inherit; background: #fff; user-select: text; -webkit-user-select: text; }
+#class-found { color: var(--mute); font-size: 15px; }
+#class-error { color: var(--red); font-weight: 700; font-size: 15px; }
+#class-form p:empty { display: none; }
+
+/* Talking to someone: a sheet at the bottom, so you still see them */
+#talk { width: min(560px, calc(100% - 20px)); max-height: min(66%, 520px); margin: auto auto calc(14px + var(--b)); border: 0; border-radius: 18px; padding: 16px 18px; color: var(--navy); background: #fff; box-shadow: 0 10px 40px rgb(22 38 79 / .3); }
+#talk[open] { display: flex; flex-direction: column; gap: 12px; }
+#talk::backdrop { background: none; }
+#talk h2 { font-size: 21px; line-height: 1.15; font-weight: 900; }
+#talk-close { flex: none; }
+#talk-say { min-height: 78px; overflow-y: auto; font-size: 17px; }
+#talk-say ul { margin: 4px 0 0; padding-left: 20px; }
+#talk-say table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+#talk-say td { padding: 6px 0 4px; border-top: 1px solid #dbe1ee; }
+#talk-say td:last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+#talk-ask { flex: none; }
+#talk-ask button { padding-inline: 12px; font-size: 15px; }
+body:has(#talk[open]) :is(#stick, #run, #swing, #zip, #jump, #bus, #keys, #pin, #settings-open) { visibility: hidden; }
+#talk-ask .asked { color: var(--mute); }
+#talk small { color: var(--mute); font-size: 13px; line-height: 1.35; }
+#talk a { color: inherit; }
 
 /* Settings */
 #settings { width: min(400px, calc(100% - 24px)); max-height: calc(100% - 20px); border: 0; border-radius: 18px; padding: 18px; color: var(--navy); background: #fff; }
@@ -166,5 +225,9 @@ kbd { display: inline-block; font: 700 13px Overpass, Arial, sans-serif; backgro
   #places[open] { gap: 8px; }
   #places h2 { font-size: 24px; }
   .list { gap: 6px; }
+  .chips button { min-height: 36px; }
+  #talk { width: min(460px, 56%); max-height: calc(100% - 16px); margin: auto calc(8px + var(--r)) calc(8px + var(--b)) auto; padding: 10px 14px; }
+  #talk[open] { gap: 8px; }
+  #talk-say { min-height: 48px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { #card { animation: none; } #keys { transition: none; } }

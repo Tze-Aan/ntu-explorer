@@ -17,6 +17,9 @@ const PARTS = [
   { geo: cap(0.09, 0.12).translate(0, -0.1, 0), color: 'top', at: [-0.27, 1.36, 0], swing: 0.8, lean: -0.12 },
   { geo: new THREE.SphereGeometry(0.175, 18, 14).scale(0.95, 1.1, 1), color: 'skin', at: [0, 1.63, 0] },
   { geo: new THREE.SphereGeometry(0.2, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.56).rotateX(0.42), color: 'hair', at: [0, 1.66, 0.012] },
+  { geo: new THREE.SphereGeometry(0.02, 8, 6).scale(1, 1.35, 0.5), color: 'face', at: [0.06, 1.645, -0.168] },
+  { geo: new THREE.SphereGeometry(0.02, 8, 6).scale(1, 1.35, 0.5), color: 'face', at: [-0.06, 1.645, -0.168] },
+  { geo: new THREE.TorusGeometry(0.036, 0.007, 5, 8, Math.PI).rotateZ(Math.PI), color: 'face', at: [0, 1.575, -0.168] },
   { geo: new THREE.BoxGeometry(0.33, 0.42, 0.17), color: 'bag', at: [0, 1.17, 0.22] },
 ];
 
@@ -24,13 +27,13 @@ export class People {
   constructor(scene, outfits) {
     this.meshes = PARTS.map((p) => {
       const m = new THREE.InstancedMesh(p.geo, new THREE.MeshLambertMaterial(), outfits.length);
-      m.castShadow = true; m.frustumCulled = false;
-      outfits.forEach((o, i) => m.setColorAt(i, new THREE.Color(o[p.color])));
+      m.castShadow = p.color !== 'face'; m.frustumCulled = false;
+      outfits.forEach((o, i) => m.setColorAt(i, new THREE.Color(o[p.color] ?? '#221a17')));
       m.userData = { poses: new Float32Array(outfits.length * 16), colors: m.instanceColor.array.slice() };
       scene.add(m);
       return m;
     });
-    this.at = outfits.map(() => [0, -1e6]);
+    this.at = outfits.map(() => [0, -1e6]); this.bare = outfits.map((o) => !o.bag);          // some carry no bag
     this.body = new THREE.Object3D();
     this.part = new THREE.Object3D();
     this.body.add(this.part);
@@ -44,6 +47,7 @@ export class People {
     this.body.rotation.set(act?.pitch ?? -0.1 * effort, -heading, act?.roll ?? 0, 'YXZ');
     this.body.updateMatrixWorld();
     PARTS.forEach((p, k) => {
+      if (p.color === 'bag' && this.bare[i]) return;                 // stays zero, so it is not drawn
       this.part.position.set(...p.at);
       const limb = act && p.swing && (p.color === 'legs' || p.color === 'shoes' ? act.legs : act.arms)[p.at[0] > 0 ? 0 : 1];
       this.part.rotation.set(limb ?? (p.swing ?? 0) * Math.sin(stride) * 0.95 * effort, 0, p.lean ?? 0);

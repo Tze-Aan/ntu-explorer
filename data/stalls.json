@@ -1,0 +1,10 @@
+[
+  {"id":"sample-stall-1","name":"Chicken rice stall","who":"auntie","shop":"Chicken rice (sample)","menu":[["Steamed chicken rice",4.2],["Roasted chicken rice",4.2],["Extra rice",0.6]]},
+  {"id":"sample-stall-2","name":"Mixed rice stall","who":"uncle","shop":"Mixed rice (sample)","menu":[["Rice, 1 meat, 1 vegetable",3.8],["Rice, 1 meat, 2 vegetables",4.4],["Rice, 3 vegetables",3.6]]},
+  {"id":"sample-stall-3","name":"Noodles stall","who":"auntie","shop":"Noodles (sample)","menu":[["Fishball noodles, dry or soup",4.0],["Minced pork noodles",4.5],["Laksa",4.8]]},
+  {"id":"sample-stall-4","name":"Mala stall","who":"uncle","shop":"Mala (sample)","menu":[["Vegetables, per 100 g",1.6],["Meat, per 100 g",2.6],["Instant noodles",1.0]]},
+  {"id":"sample-stall-5","name":"Malay food stall","who":"auntie","shop":"Malay food (sample)","menu":[["Nasi lemak set",4.8],["Mee rebus",4.0],["Mee soto",4.2]]},
+  {"id":"sample-stall-6","name":"Indian food stall","who":"uncle","shop":"Indian food (sample)","menu":[["Roti prata, plain",1.4],["Roti prata, egg",2.0],["Chicken biryani",6.0]]},
+  {"id":"sample-stall-7","name":"Western food stall","who":"auntie","shop":"Western food (sample)","menu":[["Chicken chop",6.5],["Fish and chips",6.5],["Spaghetti bolognese",5.5]]},
+  {"id":"sample-stall-8","name":"Drinks stall","who":"uncle","shop":"Drinks (sample)","menu":[["Kopi or teh",1.4],["Milo, iced",2.2],["Lime juice",2.0]]}
+]

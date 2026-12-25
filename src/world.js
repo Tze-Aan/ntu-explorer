@@ -21,7 +21,7 @@ export function buildWorld(scene, campus) {
   sun.castShadow = true;
   const detail = PHONE ? 1024 : 2048;
   sun.shadow.mapSize.set(detail, detail);
-  Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 80, bottom: -80, near: 10, far: 360 });
+  Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 80, bottom: -80, near: 10, far: 720 });
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.07;
   scene.add(sun, sun.target);
 
@@ -48,11 +48,15 @@ export function buildWorld(scene, campus) {
     // Trees between the camera and the player fade out, so leaves never fill the screen.
     leaves(distance) { SEE_THROUGH.value = distance; },
     // The sun's shadow only covers the area around the player, so it moves with them.
-    follow(x, y, z) {
-      forest(x, y);
-      const s = (160 / detail) * 8, sx = Math.round(x / s) * s, sz = Math.round(-y / s) * s, sy = Math.round(z);
+    // high: 0 on the ground, 1 far above the roofs, where the haze lifts and shadows reach further.
+    follow(x, y, z, high = 0) {
+      scene.fog.near = 170 + high * 330; scene.fog.far = 780 + high * 720;
+      forest(x, y, scene.fog.far - 20);
+      const wide = 80 + Math.round(high * 12) * 10, cam = sun.shadow.camera;
+      if (cam.right !== wide) { cam.left = cam.bottom = -wide; cam.right = cam.top = wide; cam.updateProjectionMatrix(); }
+      const s = ((wide * 2) / detail) * 8, sx = Math.round(x / s) * s, sz = Math.round(-y / s) * s, sy = Math.round(z);
       sun.target.position.set(sx, sy, sz);
-      sun.position.set(sx + 70, sy + 150, sz + 75);
+      sun.position.set(sx + 140, sy + 300, sz + 150);
     },
   };
 }
@@ -919,21 +923,24 @@ function trees(scene, campus) {
     if (wild.length) put(wild, simple, undergrowth, q.near, (kind, s) => { const n = noise(dummy.position.x + dummy.position.z); dummy.position.x += Math.cos(n * 40) * 2; dummy.position.z += Math.sin(n * 40) * 2; dummy.position.y += 0.2; dummy.scale.set(0.9 + n * 0.6, 0.5 + n * 0.7, 1.1); }, false, false);
     q.near.visible = false; scene.add(q.near, q.far);
   }
-  return (x, y) => {
+  return (x, y, sight = 760) => {
     for (const q of squares.values()) {
       const d = Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) - 80;       // metres to the edge of the square
-      q.near.visible = d < TREE_DETAIL; q.far.visible = !q.near.visible && d < 760;
+      q.near.visible = d < TREE_DETAIL; q.far.visible = !q.near.visible && d < sight;
     }
   };
 }
 
 // ---- Shop fronts and signposts -------------------------------------------------
+const FACE = {                    // or a compass bearing in degrees
+  S: 0, N: Math.PI, E: Math.PI / 2, W: -Math.PI / 2, SE: Math.PI / 4, NW: -Math.PI * 0.75 };
+const turned = (s) => FACE[s.face] ?? Math.PI - (s.face * Math.PI) / 180;
+// Which way a shop front looks, as [east, north].
+export const facing = (s) => [Math.sin(turned(s)), -Math.cos(turned(s))];
 function shops(scene, campus) {
-  const FACE = {                    // or a compass bearing in degrees
-    S: 0, N: Math.PI, E: Math.PI / 2, W: -Math.PI / 2, SE: Math.PI / 4, NW: -Math.PI * 0.75 };
   let front = null;
   for (const s of campus.shops) {
-    const turn = FACE[s.face] ?? Math.PI - (s.face * Math.PI) / 180, nx = Math.sin(turn), ny = -Math.cos(turn), g = new THREE.Group();
+    const turn = turned(s), [nx, ny] = facing(s), g = new THREE.Group();
     const map = canvasTexture(1024, 96, (c) => {
       c.fillStyle = s.color; c.fillRect(0, 0, 1024, 96);
       c.fillStyle = '#fff'; c.font = '700 64px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.label, 512, 52, 980);

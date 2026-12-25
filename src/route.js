@@ -76,7 +76,7 @@ export class Route {
     this.beam.material.opacity = 0.24 + 0.08 * Math.sin(performance.now() / 300);
     const me = [player.x, player.y], p = this.points;
     if (aloft) { this.left = dist(me, [this.place.x, this.place.y]); return false; }
-    if (dist(me, [this.place.x, this.place.y]) < 6 && Math.abs(player.z - this.place.z) < 2.5) return true;
+    if (dist(me, [this.place.x, this.place.y]) < (this.place.close ?? 6) && Math.abs(player.z - this.place.z) < 2.5) return true;
     if (p.length < 2) return false;
     // Find the closest stretch of the route near where the player last was.
     let best = Infinity, off = 0;

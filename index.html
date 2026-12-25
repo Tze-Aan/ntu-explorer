@@ -33,6 +33,7 @@
     <div id="trip-text"><b id="trip-name"></b><span id="trip-left"></span></div>
     <div class="row">
       <button id="places-open" class="primary">Where to?</button>
+      <button id="classes-open">My classes</button>
       <button id="auto" aria-pressed="false">Walk for me</button>
       <button id="stop" aria-label="End route">End route</button>
     </div>
@@ -40,7 +41,7 @@
   <canvas id="mini" width="340" height="340" role="button" tabindex="0" aria-label="Minimap. Opens the campus map"></canvas>
   <button id="settings-open">Settings</button>
   <div id="pin" hidden><span></span></div>
-  <p id="keys"><span class="touch-only">Left thumb walks. Swipe on the right to look, pinch to zoom.</span><span class="keys-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>F</kbd> hold to swing <kbd>Q</kbd> zip <kbd>E</kbd> bus <kbd>M</kbd> map · drag to look</span></p>
+  <p id="keys"><span class="touch-only">Left thumb walks. Swipe on the right to look, pinch to zoom.</span><span class="keys-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move <kbd>Shift</kbd> run <kbd>Space</kbd> jump <kbd>F</kbd> hold to swing <kbd>Q</kbd> zip <kbd>E</kbd> talk, bus <kbd>M</kbd> map · drag to look</span></p>
   <div id="stick" hidden><i></i></div>
   <button id="run" hidden aria-pressed="false">Run</button>
   <button id="swing" hidden>Swing</button>
@@ -51,7 +52,7 @@
     <h2 id="card-name"></h2>
     <p id="card-info"></p>
     <p id="card-stats"></p>
-    <div class="row"><button id="card-next" class="primary">Pick next place</button><button id="card-close">Keep exploring</button></div>
+    <div class="row"><button id="card-talk" class="primary" hidden>Talk</button><button id="card-next" class="primary">Pick next place</button><button id="card-close">Keep exploring</button></div>
   </article>
   <section id="bus" hidden aria-live="polite">
     <div><b id="bus-title"></b><span id="bus-text"></span></div>
@@ -65,10 +66,39 @@
   <div class="cols">
     <div class="list">
       <input id="search" type="search" placeholder="Search places" aria-label="Search places" autocomplete="off">
+      <div id="kinds" class="chips" role="group" aria-label="Show"></div>
+      <div id="only" class="chips" role="group" aria-label="Only" hidden></div>
       <ul id="list"></ul>
     </div>
     <canvas id="map" aria-label="Campus map. Click a place to go there"></canvas>
   </div>
+</dialog>
+<dialog id="classes" autofocus>
+  <header><h2>My classes</h2><button id="classes-close" aria-label="Close">Close</button></header>
+  <section id="class-next">
+    <small>Next class</small><b id="class-next-name"></b><span id="class-next-when"></span><p id="class-next-walk"></p>
+    <button id="class-go" class="primary">Take me there</button>
+  </section>
+  <div id="class-empty"><p>Add your timetable, and the game walks you to your next class.</p><button id="class-example">Try an example timetable</button></div>
+  <ul id="class-list"></ul>
+  <button id="class-clear">Remove the example classes</button>
+  <form id="class-form" autocomplete="off">
+    <b>Add a class</b>
+    <label>Venue<input id="class-venue" list="rooms" placeholder="LHS-TR+12" autocapitalize="characters" spellcheck="false" required></label><datalist id="rooms"></datalist>
+    <label>Module<input id="class-code" placeholder="Optional" autocapitalize="characters" spellcheck="false" maxlength="12"></label>
+    <p id="class-found"></p><p id="class-error" role="alert"></p>
+    <label>Day<select id="class-day"></select></label>
+    <label>Starts<input id="class-time" type="time" value="09:30" step="300" required></label>
+    <label>Length<select id="class-length"><option value="60">1 hour</option><option value="120">2 hours</option><option value="180">3 hours</option></select></label>
+    <button>Add class</button>
+  </form>
+  <small>Kept on this device only.</small>
+</dialog>
+<dialog id="talk" autofocus>
+  <header><h2 id="talk-name"></h2><button id="talk-close" aria-label="Close">Bye!</button></header>
+  <div id="talk-say" aria-live="polite"></div>
+  <div id="talk-ask" class="row"></div>
+  <small id="talk-note"></small>
 </dialog>
 <dialog id="settings" autofocus>
   <header><h2>Settings</h2><button id="settings-close" aria-label="Close">Close</button></header>
