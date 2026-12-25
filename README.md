@@ -127,7 +127,7 @@ These parts are best guesses from photos and plans, and should be checked on sit
 - The Arc's terraces.
 - Zebra crossings come from map data. Their yellow blocks, striped poles and black and white kerbs follow the usual pattern seen in Street View, not each crossing. Street lamps stand at even gaps.
 - Building sites for the new train line look as they did in July 2024 (Street View) and in Google Earth. They change often.
-- The halls: outlines, floors and positions are from map data. Walls, colours, name boards, porches and link bridges were drawn by eye after the photos on NTU's housing pages and Street View (2022 to 2024). Which Hall 6 block is yellow and which is blue is a guess, and so is the exact spot of each name board. Only the outside can be visited. Hall 1 is being renovated from June 2026 for about a year.
+- The halls: outlines, floors and positions are from map data. Walls, colours, name boards, porches and link bridges were drawn by eye after the photos on NTU's housing pages and Street View (2018 for Halls 8 to 11, 2021 to 2024 for the rest). Which Hall 6 block is yellow and which is blue is a guess, and so is the exact spot of each name board. Only the outside can be visited. Hall 1 is being renovated from June 2026 for about a year.
 - The AIA Canopy: laid out after an NTU event floor plan of October 2025 and photos. The steps up to the stage are a guess.
 - Open car parks: their outlines are from map data. The marked spaces, parked cars and trees between the rows are filled in by a rule (`tools/parking.py`).
 - Forest: its edges are from map data, but single trees are placed at random. The satellites see treetops, so 7 m is taken off the ground height there.
