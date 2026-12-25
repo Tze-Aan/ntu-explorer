@@ -25,10 +25,11 @@ Then open the address it prints. On Vercel, import this repository, choose the "
 | Up there: pull yourself to a roof ahead, or dash | Q again | Zip again |
 | Talk to someone, or join a conversation | E next to them, then Enter and 1 to 5 | The Talk or Join in button |
 | See who performs where and when, cheer at a show | E at a show | What's on, then the Cheer button |
-| Board a bus, press the bell, get off | E at a bus stop | The button that appears |
+| Board a bus | Walk in at an open door, or E | Walk in at an open door, or the Board button |
+| On the bus: press the bell, get off at a stop | E | The button that appears |
 | Map | M, then drag and scroll | Tap the minimap, then drag and pinch |
 
-Under Settings you can change how fast the camera turns, whether it follows by itself, and the colour of Orbie's shirt, and turn the sound off.
+Under Settings you can change how fast the camera turns, whether it follows by itself, and the colour of Orbie's shirt, turn the sound off, and hide the list of controls.
 
 ### On a phone
 
@@ -97,12 +98,13 @@ The groups, their names and their members are made up, on purpose. The kinds of 
 | Everyone else on campus | `src/people.js` |
 | Swinging, zipping and gliding | `src/swing.js` |
 | How high roofs are, measured from the 3D scene at the start | `src/skyline.js` (nothing to edit when the map changes) |
+| What is solid: every wall and ceiling you can see, taken from the 3D scene at the start | `src/solid.js` (nothing to edit when the map changes; leaves and signs have `userData.tree` or are sprites) |
 
 Positions are in metres: `x` is east and `y` is north of a point near the middle of the North Spine. `z` is height above Level 1; one level is 4.3 m.
 
 ## Campus buses
 
-Campus Loop Red and Blue run every day, the Campus Rider on weekdays and the Campus Weekend Rider on weekends (Singapore time). In the game a bus comes about every 75 seconds; real ones come every 5 to 13 minutes in term.
+Campus Loop Red and Blue run every day, the Campus Rider on weekdays and the Campus Weekend Rider on weekends (Singapore time). Buses stop at every stop and open their doors for a few seconds, with a green mat in front of each. You can only get on or off while the doors are open. In the game a bus comes about every 75 seconds; real ones come every 5 to 13 minutes in term.
 
 `data/buses.json` holds the whole of every route, but the game only shows what is inside its map. While you ride, it skips the parts outside. When the map grows, the extra stops appear by themselves. To refresh the routes:
 

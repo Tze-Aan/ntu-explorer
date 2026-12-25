@@ -1,6 +1,6 @@
 // Everything drawn on top of the 3D view: route card, minimap, place picker and place cards.
 import { status } from './time.js';
-import { settings, change, SHIRTS } from './settings.js';
+import { settings, change, onChange, SHIRTS } from './settings.js';
 import { TITLE, HERO, REAL_WALK_SPEED, PHONE } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -41,7 +41,14 @@ export class UI {
     new ResizeObserver(() => { if ($('places').open) this.drawBigMap(); }).observe($('map'));
     this.mapTouch();
     // Messages on small screens sit right under the panel at the top, however tall it is.
-    new ResizeObserver(() => document.body.style.setProperty('--under', `${$('trip').offsetTop + $('trip').offsetHeight}px`)).observe($('trip'));
+    const below = (id) => $(id).offsetTop + $(id).offsetHeight, room = new ResizeObserver(() => {
+      document.body.style.setProperty('--trip', `${below('trip')}px`);
+      document.body.style.setProperty('--under', `${$('keys').offsetTop < innerHeight / 2 ? below('keys') : below('trip')}px`);
+    });
+    room.observe($('trip')); room.observe($('keys'));
+    // The list of controls stays on the screen, unless switched off in the settings.
+    const help = () => { $('keys').hidden = !settings.help; }; help(); onChange(help);
+    $('help').checked = settings.help; $('help').onchange = () => change({ help: $('help').checked });
     const full = $('full'), page = document.documentElement;       // iPhones have no full screen button, only "Add to Home Screen"
     full.hidden = !PHONE || !document.fullscreenEnabled || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
     full.onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : page.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); };
@@ -66,7 +73,6 @@ export class UI {
   fail(message) { $('start').textContent = message; }
   playing() {
     $('title').hidden = true; $('hud').hidden = false;
-    setTimeout(() => { $('keys').style.opacity = 0; }, 14000);
   }
   get busy() { return !!document.querySelector('dialog[open]'); }
 
