@@ -122,7 +122,7 @@ floors += F(forecourt, 0, None, 'bands') + F(rect(-31.8, -51, 8.5, -42.3), TCT, 
 stairs = [(rect(-73, 188, -68.9, 198.2), (-71, 198.2), 0, (-71, 188.3), L2, None, None),       # both sides of the AIA Canopy
           (rect(-90, 195.2, -85.6, 204.4), (-87.8, 204.4), 0, (-87.8, 195.5), L2, None, None),
           (rect(-71.6, 202, -66.5, 214.2), (-71.6, 208), 0, (-67.8, 208), LANDING, None, 'timber'),   # the big timber steps under the mural
-          (rect(-74.8, 222.4, -72.6, 224.4), (-72.6, 223.4), 0, (-74.6, 223.4), STAGE_Z, None, 'timber'),
+          (rect(-77, 217.6, -75, 219.8), (-76, 217.6), 0, (-76, 219.6), STAGE_Z, None, 'timber'),
           (rect(-88, 217.6, -86, 219.8), (-87, 217.6), 0, (-87, 219.6), STAGE_Z, None, 'timber'),
           (rect(-39.6, 153, -34.6, 166.8), (-37, 153), 0, (-37, 166.4), L2, None, None),      # in the open courts
           (rect(-39.6, 10.5, -34.6, 24.5), (-37, 10.5), 0, (-37, 24.1), L2, None, None),

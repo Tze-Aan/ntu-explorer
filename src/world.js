@@ -97,9 +97,19 @@ class Kit {
     this.groups.get(key).list.push(dummy.matrix.clone());
   }
   build() {
-    for (const { geo, color, extra, list } of this.groups.values()) {
+    // Small groups of the same shape are drawn together, each piece with its own colour. That saves many separate drawings.
+    const large = [], small = new Map();
+    for (const g of this.groups.values()) {
+      const size = g.list.length * (g.geo.index ?? g.geo.attributes.position).count;
+      if (size > 9000 || g.geo === LEAF) { large.push(g); continue; }
+      const key = `${g.geo.uuid}${JSON.stringify(g.extra)}`;
+      if (!small.has(key)) small.set(key, { ...g, color: '#ffffff', list: [], tints: [] });
+      const to = small.get(key); to.list.push(...g.list); for (const _ of g.list) to.tints.push(g.color);
+    }
+    const tint = new THREE.Color();
+    for (const { geo, color, extra, list, tints } of [...large, ...small.values()]) {
       const m = new THREE.InstancedMesh(geo, lambert({ color, ...extra }, geo === LEAF ? 'leaf' : 'thing'), list.length);
-      list.forEach((x, i) => m.setMatrixAt(i, x));
+      list.forEach((x, i) => { m.setMatrixAt(i, x); if (tints) m.setColorAt(i, tint.set(tints[i])); });
       m.castShadow = !extra.transparent; m.receiveShadow = true; m.computeBoundingSphere(); m.userData.tree = geo === LEAF; this.scene.add(m);
     }
   }
