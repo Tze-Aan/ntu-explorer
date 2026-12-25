@@ -14,6 +14,7 @@ from shapely.prepared import prep
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shapes as real
+from parking import spaces
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'map-data'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'campus.json')
@@ -490,7 +491,14 @@ for q, z, x0, step in [(carpark_n.difference(unary_union(voids)), 0, None, None)
 for x0, y0, x1, y1, a in real.HALLS['bays']:       # open parking spaces at the halls
     for d in np.arange(0, math.dist((x0, y0), (x1, y1)) + .1, 2.6):
         t = d / math.dist((x0, y0), (x1, y1)); x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-        bays.append([round(x, 1), round(y, 1), round(land.at(x, y), 2), round(math.radians(a), 2), int(random.random() < .6)])
+        bays.append([round(x, 1), round(y, 1), round(land.at(x, y), 2), round(math.radians(a), 2), int(random.random() < .6), 1])
+
+marked, strips = spaces(parking, road, unary_union([built.buffer(.6), path, cycle]))
+strips = unary_union(strips) if strips else g.Polygon()
+parking = parking.difference(strips)
+luck = random.Random(4)                     # its own dice, so the trees elsewhere stay where they are
+for x, y, a in marked: bays.append([x, y, round(land.at(x, y), 2), a, int(luck.random() < .5), 1])
+print(len(marked), 'open parking spaces', round(strips.area), 'm2 of planting between them')
 
 # ---- Trees -------------------------------------------------------------------
 free = area.difference(unary_union([real.HALL_CLEAR, built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), cycle.buffer(1.5), water.buffer(2), pitch, parking, plaza, bands, *[l.buffer(1.6) for _, l in beside], *[g.Point(p[:2]).buffer(2) for p in lamps], sporty.buffer(5), dirt, works, motorway.buffer(5), real.box(-323, 538, -263, 580), *real.LAWN, unary_union([t.buffer(6) for t in tracks] + [s.buffer(3) for s in stations if not s.intersects(real.PIT)])]))
@@ -499,6 +507,12 @@ trees, cells, FOREST = [], {}, 7.6
 # Tall conifers on the lawn by the Administration Building
 for x, y in ((-46, -92), (-44, -98), (-47, -103), (-42, -107), (-39, -94), (-45, -112)):
     if g.Point(x, y).distance(built) > 1.5: trees.append([x, y, 1.0, 3])
+for q in polys(strips):                      # shade trees between the rows of parked cars
+    r = list(q.minimum_rotated_rectangle.exterior.coords); a, b = max(zip(r, r[1:]), key=lambda e: math.dist(*e)); L = math.dist(a, b)
+    mid = (sum(p[0] for p in r[:4]) / 4, sum(p[1] for p in r[:4]) / 4); way = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    for t in np.arange(-L / 2 + 3, L / 2 - 2, 9.5):
+        x, y = mid[0] + way[0] * t, mid[1] + way[1] * t
+        if q.contains(g.Point(x, y).buffer(.8)) and luck.random() < .85: trees.append([round(x, 1), round(y, 1), round(luck.uniform(.5, .72), 2), 0])
 for x, y in real.HALLS['palms']:
     if g.Point(x, y).distance(built.union(road)) > .8: trees.append([x, y, round(random.uniform(.8, 1.1), 2), 2])
 def add_tree(x, y, gap):
@@ -607,7 +621,7 @@ for x, y, z, h in pillars: block_out(g.Point(x, y).buffer(.4), z, z + h, .7)
 for b in real.HALLS['boards']: block_out(g.Point(b[2], b[3]).buffer(.6), -99, 99, .4)
 for x, y in columns: block_out(g.Point(x, y).buffer(.4), B5, B5 + 9, .7)
 for x, y, z, _ in tables: block_out(g.Point(x, y).buffer(.9), z, z + 1, .4)
-for x, y, z, a, car in bays:
+for x, y, z, a, car, *_ in bays:
     if car: block_out(shapely.affinity.rotate(rect(x - 2.2, y - .9, x + 2.2, y + .9), math.degrees(a)), z, z + 1.5, .5)
 for q, a, za, b, zb, *_ in stairs:                # you get on and off a stair at its ends, not over its sides
     L = math.dist(a, b); d = np.subtract(b, a) / L; span = g.LineString([a, b]).buffer(200, cap_style='flat').intersection(q)
@@ -767,7 +781,7 @@ json.dump({'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, '
            'terrain': land.export(), 'floors': [dict(rings=rings(q), z=round(z, 2), ceiling=c and round(c, 2), look=k, above=above, thin=thin) for q, z, c, k, above, thin in floors],
            'stairs': [dict(rings=rings(q), a=[round(v, 2) for v in a], za=round(za, 2), b=[round(v, 2) for v in b], zb=round(zb, 2), ceiling=c and round(c, 2), above=above) for q, a, za, b, zb, c, above in stairs],
            'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'lifts': lifts, 'halls': {k: real.HALLS[k] for k in ('boards', 'porches')}, 'gardens': [[round(v, 1) for v in q.bounds] for q in gardens], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
-           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water.difference(swim), swim=swim, plaza=plaza.difference(hive.buffer(5)), flag=plaza.intersection(hive.buffer(5)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, redpave=road.intersection(real.RED_ROAD), pavers=road.difference(motorway).intersection(real.PAVERS), road=road.difference(motorway), motorway=motorway, yellow=yellow, bands=bands, dirt=dirt, works=works).items()},
+           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water.difference(swim), swim=swim, plaza=plaza.difference(hive.buffer(5).union(real.NORTH_HILL)), flag=plaza.intersection(hive.buffer(5).union(real.NORTH_HILL)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, redpave=road.intersection(real.RED_ROAD), pavers=road.difference(motorway).intersection(real.PAVERS), road=road.difference(motorway), motorway=motorway, yellow=yellow, bands=bands, dirt=dirt, works=works).items()},
            'pads': [[c, shapes(q)] for c, q in pads], 'track': shapes(real.track_out.difference(real.field)), 'trackEnd': shapes(real.D_AREA), 'lanes': [[[round(v, 1) for v in p] for p in l] for l in real.LANES], 'lines': [[[round(v, 1) for v in p] for p in l] for l in real.LINES],
            'courts': real.COURTS, 'bays': bays, 'dashes': dashes, 'zebras': zebras, 'kerbs': kerbs, 'poles': poles, 'lamps': lamps, 'beside': [[k, [[round(x, 1), round(y, 1)] for x, y in l.coords]] for k, l in beside], 'strolls': strolls}, open(OUT, 'w'), separators=(',', ':'))
 print(len(buildings), 'buildings', len(pillars), 'pillars', len(trees), 'trees', len(panels), 'panels', os.path.getsize(OUT) // 1024, 'KB')

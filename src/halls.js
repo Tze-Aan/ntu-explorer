@@ -14,7 +14,7 @@ export function hallLook(b) {
   const n = b.name ?? '', [x, y] = b.rings[0][0];
   if (/^Blk 3[A-E]$/.test(n)) return { wall: 'louvre', tint: '#fbf9f2', ends: '#dfa033' };
   if (/^Blk 16[A-E]$/.test(n)) return { wall: 'louvre', tint: '#f5f0cd', ends: /[AB]$/.test(n) ? '#dfe39c' : '#f1eabc' };
-  if (/^Blk 1[78][A-D]$/.test(n)) return { wall: 'crespion', tint: '#f5f5f3', foot: '#aeb4b1' };
+  if (/^Blk 1[78][A-D]$/.test(n)) return { wall: 'crespion', tint: '#f5f5f3', foot: '#6f7876' };
   const six = { 'Blk 32': '#c9694f', 'Blk 33': '#d9a13b', 'Blk 34': '#4f9a63', 'Blk 35': '#4f7fae' }[n];   // green and red from photos; which of 33 and 35 is yellow is a guess
   if (six) return { wall: 'hall', tint: '#f0ebe2', bands: six };
   if (b.style === 'hall' && x > 440 && x < 612 && y > -195 && y < -86) return { tint: '#f7f9fb', panels: b.top - b.ground > 12 ? '#3a86d6' : null };

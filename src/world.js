@@ -315,6 +315,10 @@ async function ground(scene, campus, pause) {
     const l = Math.hypot(x1 - x0, y1 - y0), nx = (-(y1 - y0) / l) * 0.08, ny = ((x1 - x0) / l) * 0.08;
     return [[[x0 - nx, y0 - ny], [x1 - nx, y1 - ny], [x1 + nx, y1 + ny], [x0 + nx, y0 + ny]]];
   }), '#f3efe2', 10);
+  drape(campus.bays.filter((b) => b[5]).flatMap(([x, y, , a]) => {         // the lines of the open car parks follow the ground
+    const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c - v * s, y + u * s + v * c];
+    return [-1.25, 1.25].map((v) => [[at(-2.5, v - 0.06), at(2.5, v - 0.06), at(2.5, v + 0.06), at(-2.5, v + 0.06)]]);
+  }), '#eceff0', 10);
 }
 
 function brickTexture(a, b, line) {
@@ -581,6 +585,7 @@ function buildings(scene, campus, kit) {
     if (look.tint) tint.set(look.tint);
     addWalls(walls[pattern] ??= bucket(), rings, b.low, high, tint, { from: typeof top === 'function' ? b.ground + FLOOR * 3 : top, storey: STOREYS[style] ?? FLOOR, other: side });
     if (look.foot) addWalls(walls.plain ??= bucket(), rings.slice(0, 1).map((r) => grow(r, 0.15)), b.low, b.ground + (style === 'pinkhall' ? 3.2 : 2), new THREE.Color(look.foot));
+    if (style === 'pinkhall') strips(kit, rings[0], { ground: b.ground - 1, top: b.ground + 3.6 }, 4.6, 0.55, '#f3f3f1', 0.7);
     if (look.bands) for (let h = b.top - 0.7; h > b.ground + 2; h -= 3.3) addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.12)), h - 0.25, h + 0.65, new THREE.Color(look.bands));
     if (style === 'redhall' && b.top - b.ground > 4) {
       const none = { to: bucket() }, mid = b.top - 8.2;         // red below, white above, on a dark stone foot, with a timber ledge under the top windows
@@ -990,9 +995,9 @@ function table(kit, x, y, z, seat = '#c5352c') {
 // White lines and parked cars in the car parks under the decks.
 function carParks(campus, kit) {
   const paint = ['#e8e9ea', '#2f3a46', '#9aa3aa', '#8f2f2c', '#2f5a86', '#c9ccce', '#4a4f54'];
-  campus.bays.forEach(([x, y, z, a, car], i) => {
+  campus.bays.forEach(([x, y, z, a, car, open], i) => {
     const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c - v * s, y + u * s + v * c];
-    for (const v of [-1.25, 1.25]) kit.box('#eceff0', ...at(0, v), z, 4.8, 0.1, 0.02, a);
+    if (!open) for (const v of [-1.25, 1.25]) kit.box('#eceff0', ...at(0, v), z, 4.8, 0.1, 0.02, a);
     if (!car) return;
     const p = paint[Math.floor(noise(i) * paint.length)];
     kit.box(p, x, y, z + 0.32, 4.2, 1.75, 0.55, a); kit.box('#26313a', ...at(-0.15, 0), z + 0.87, 2.3, 1.55, 0.5, a); kit.box(p, ...at(-0.2, 0), z + 1.36, 1.9, 1.45, 0.06, a);
