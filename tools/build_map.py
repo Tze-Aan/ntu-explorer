@@ -430,6 +430,7 @@ for t in tracks:
     z = gaussian_filter1d(maximum_filter1d(land.heights([q.x for q in P], [q.y for q in P]), 25), 9, mode='nearest') + 10
     rail.append([[round(q.x, 1), round(q.y, 1), round(float(h), 1)] for q, h in zip(P, z)])
 
+dug = []
 for f in found:
     q, name, fl, style, base, top = f; key = id(f); q = g.polygon.orient(q)
     around = [land.at(x, y) for x, y in q.exterior.coords]
@@ -438,12 +439,15 @@ for f in found:
     low = .1 if raised else max(around) + CLEAR if over else min(around) - 1.5 if base is None else base
     if style == 'station': low = min((p for t in rail for p in t), key=lambda p: math.dist(p[:2], q.centroid.coords[0]))[2] - 3; top = low + 3.4
     if top is None: top = float(np.mean(around)) + (6 if style == 'reservoir' else 13 if style == 'sports' else max(1, fl) * (3.8 if style in ('slab', 'office') else 3.3))
+    if f[5] is None and not over and base is None and top < max(around) + 2.6:      # a low building on a slope still stands out of the ground on the uphill side
+        dug.append(name or tuple(round(v) for v in q.centroid.coords[0])); top = max(around) + 2.6
     kind, colour = real.roof(q, style)
     if key in middles: colour = '#8a7a68'
     m = list(whole[key].minimum_rotated_rectangle.exterior.coords) if key in whole else None
     buildings.append({'name': name, 'style': style, 'colour': colour, 'around': m and [[round(v, 1) for v in p] for p in m[:4]], 'roof': pitched(q, top, deepest=3.4 if real.mansard(q) else 16, tidy=style == 'brownhall') if kind == 'tile' and not over and q.area > 60 else None, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over or key in second else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
                       'rings': [[[round(a, 1), round(b, 1)] for a, b in r.coords[:-1]] for r in [q.exterior, *q.interiors]]})
 
+print(len(dug), 'low buildings raised out of the slope')
 # White stair towers at the corners of the halls: x, y, direction, foot, top
 lifts = []
 for p in real.LIFTS:
