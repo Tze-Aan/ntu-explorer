@@ -201,7 +201,7 @@ for q, p, name in raw:
         for part in big(q.intersection(tunnels)): found.append((part, name, fl, style, 'over', TOP.get(name)))
 # The viaduct stops where the station at Nanyang Crescent is still an open pit.
 tracks = [q for c in [t.difference(real.GAP) for t in tracks] for q in ([c] if c.geom_type == 'LineString' else c.geoms) if q.length > 40]
-for q, style in real.EXTRA: found.append((q, None, 1, style, None, None))
+for q, style, fl in real.EXTRA: found.append((q, None, fl, style, None, None))
 def block(q, style, base, top, name=None):
     for q in big(q): found.append((q, name, 0, style, base, top))
 for i, f in enumerate(found):
@@ -375,10 +375,11 @@ KNOWN = [(-118, 190, 0, 45), (-10, -72, 0, 25), (14, -66, .2, 15), (12, 40, 0, 2
          (50, -250, B2 - 1, 25), (130, -150, -20.5, 40), (215, -262, -21.7, 25), (40, -215, B2 - 1, 20), (10, -330, -14, 25), (80, -360, -16, 25), (4, -186, B3, 10),
          (150, -20, 1, 30), (100, 0, .5, 25), (-20, 25, 0, 40), (-118, 145, 0, 22)]
 buildings = []
-def pitched(q, z, slope=.42, eave=1.3, deepest=9):
+def pitched(q, z, slope=.42, eave=.8, deepest=16, tidy=False):
     """A tiled roof for any outline: one flat face for every wall, rising to a ridge in the middle.
 
     The outline is drawn further and further in. The strip that each wall sweeps over becomes its face."""
+    if tidy: q = max(polys(q.buffer(2, join_style='mitre').buffer(-2, join_style='mitre').simplify(2.4)), key=lambda p: p.area)      # sawtooth walls under a plain roof
     q = g.polygon.orient(q.simplify(.8))
     mitre = lambda d: polys(q.buffer(eave - d, join_style='mitre', mitre_limit=8).simplify(.02))
     walls = []                                                              # inward direction and offset of every wall
@@ -439,8 +440,20 @@ for f in found:
     kind, colour = real.roof(q, style)
     if key in middles: colour = '#8a7a68'
     m = list(whole[key].minimum_rotated_rectangle.exterior.coords) if key in whole else None
-    buildings.append({'name': name, 'style': style, 'colour': colour, 'around': m and [[round(v, 1) for v in p] for p in m[:4]], 'roof': pitched(q, top) if kind == 'tile' and not over and q.area > 60 else None, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over or key in second else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
+    buildings.append({'name': name, 'style': style, 'colour': colour, 'around': m and [[round(v, 1) for v in p] for p in m[:4]], 'roof': pitched(q, top, deepest=3.4 if real.mansard(q) else 16, tidy=style == 'brownhall') if kind == 'tile' and not over and q.area > 60 else None, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over or key in second else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
                       'rings': [[[round(a, 1), round(b, 1)] for a, b in r.coords[:-1]] for r in [q.exterior, *q.interiors]]})
+
+# White stair towers at the corners of the halls: x, y, direction, foot, top
+lifts = []
+for p in real.LIFTS:
+    p = g.Point(p)
+    near = [(g.Polygon(b['rings'][0]).buffer(0), b) for b in buildings if b['roof'] and b['top'] - b['ground'] > 8]
+    q, b = min(near, key=lambda n: n[0].exterior.distance(p))
+    if q.exterior.distance(p) > 9: print('no hall near the stair tower at', p); continue
+    c = list(g.polygon.orient(q.simplify(1)).exterior.coords)[:-1]; n = len(c)
+    k = min((i for i in range(n) if (c[i][0] - c[i - 1][0]) * (c[(i + 1) % n][1] - c[i][1]) > (c[i][1] - c[i - 1][1]) * (c[(i + 1) % n][0] - c[i][0])), key=lambda i: math.dist(c[i], p.coords[0]))
+    e = np.subtract(c[(k + 1) % n], c[k]); e = e / math.hypot(*e); x, y = np.add(c[k], e * 2.6) + np.array([-e[1], e[0]]) * 2.6
+    lifts.append([round(float(v), 2) for v in (x, y, math.atan2(e[1], e[0]), b['low'], b['top'] + 3.4)])
 
 # ---- Pillars that hold up the storeys above the covered floors --------------------
 solid_at = {}
@@ -746,7 +759,7 @@ json.dump({'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, '
            'hive': {'x': round(hc.x, 1), 'y': round(hc.y, 1), 'z': B5, 'towers': towers, 'columns': columns}, 'pillars': pillars,
            'terrain': land.export(), 'floors': [dict(rings=rings(q), z=round(z, 2), ceiling=c and round(c, 2), look=k, above=above, thin=thin) for q, z, c, k, above, thin in floors],
            'stairs': [dict(rings=rings(q), a=[round(v, 2) for v in a], za=round(za, 2), b=[round(v, 2) for v in b], zb=round(zb, 2), ceiling=c and round(c, 2), above=above) for q, a, za, b, zb, c, above in stairs],
-           'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'gardens': [[round(v, 1) for v in q.bounds] for q in gardens], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
+           'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'lifts': lifts, 'gardens': [[round(v, 1) for v in q.bounds] for q in gardens], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
            'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water.difference(swim), swim=swim, plaza=plaza.difference(hive.buffer(5)), flag=plaza.intersection(hive.buffer(5)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, road=road.difference(motorway), motorway=motorway, yellow=yellow, bands=bands, dirt=dirt, works=works).items()},
            'pads': [[c, shapes(q)] for c, q in pads], 'track': shapes(real.track_out.difference(real.field)), 'trackEnd': shapes(real.D_AREA), 'lanes': [[[round(v, 1) for v in p] for p in l] for l in real.LANES], 'lines': [[[round(v, 1) for v in p] for p in l] for l in real.LINES],
            'courts': real.COURTS, 'bays': bays, 'dashes': dashes, 'zebras': zebras, 'kerbs': kerbs, 'poles': poles, 'lamps': lamps, 'beside': [[k, [[round(x, 1), round(y, 1)] for x, y in l.coords]] for k, l in beside], 'strolls': strolls}, open(OUT, 'w'), separators=(',', ':'))

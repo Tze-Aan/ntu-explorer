@@ -143,13 +143,44 @@ function lakePavilion(campus, { kit, CYL }) {
 }
 
 // ---- Round the Administration Building and the School of Biological Sciences -----------
-function adminWalk(campus, { kit, CYL }) {
+function adminWalk(campus, { kit, CYL, hip }) {
   // The big round white canopy where the walkways meet
   const x = -51, y = -111, z = campus.height(x, y);
   kit.add(CYL, '#f1f0ea', x, y, 5.6, 10.6, 0.4, 10.6); kit.add(CYL, WHITE, x, y, (z + 5.6) / 2, 0.55, 5.6 - z, 0.55); kit.add(CYL, PALE, x, y, 5.95, 1.8, 0.35, 1.8);
   // The glass dome of the Nanyang Executive Centre
   const nec = campus.buildings.find((b) => b.name === 'Nanyang Executive Center');
-  if (nec) { kit.add(CYL, '#e9e6dd', 729, 652, nec.top + 2, 11.5, 5, 11.5); kit.add(DOME, '#7fa3ad', 729, 652, nec.top + 4.5, 10, 5, 10); }
+  if (nec) {
+    const Z = nec.top;
+    kit.add(CYL, '#e4ddd0', 731, 640, Z + 0.9, 18, 1.8, 18); kit.add(DOME, '#6f8f98', 731, 640, Z + 1.8, 16, 5.5, 16); kit.add(CYL, '#b8b4a8', 731, 640, Z + 7, 4.5, 0.9, 4.5); kit.add(DOME, '#8fb4bb', 731, 640, Z + 7.3, 3.8, 1.8, 3.8);
+    for (let i = 0; i < 20; i++) {                 // white ribs over the glass
+      const a = (i / 20) * Math.PI * 2, at = (r) => [731 + Math.cos(a) * r, 640 + Math.sin(a) * r, Z + 1.95 + 5.5 * Math.sqrt(1 - (r / 16) ** 2)];
+      kit.bar(WHITE, at(15.9), at(12), 0.22); kit.bar(WHITE, at(12), at(4.6), 0.22);
+    }
+    for (const [x, y, l, w, a] of [[787, 620, 20, 9.5, -0.09], [743, 615, 12, 6.5, -0.15], [706, 627, 14, 7.5, -0.3]]) hip({ x, y, l, w, a }, Z, 3.4);
+    for (const [x, y] of [[764, 619], [806, 630]]) { kit.add(CYL, '#efe9de', x, y, (nec.ground + Z + 4) / 2, 4.2, Z + 4 - nec.ground, 4.2); kit.add(CYL, '#cfc7b8', x, y, Z + 4.1, 4.5, 0.3, 4.5); }
+  }
+  // Hall 2's canteen: a glass lantern on the roof, and a terrace with small timber roofs
+  const hall2 = campus.buildings.find((b) => b.roof && Math.hypot(b.rings[0][0][0] - 648, b.rings[0][0][1] - 253) < 40 && b.style === 'hall');
+  if (hall2) hip({ x: 648, y: 264, l: 3.4, w: 3.3, a: 0.5 }, hall2.top + 5, 3.2, '#5f8794');
+  for (const [px, py] of [[690, 243], [680, 238]]) {
+    const f = campus.land(px, py); hip({ x: px, y: py, l: 3.2, w: 3.1, a: 0.5 }, f + 3.1, 2.4, '#b58a63');
+    for (const [u, v] of [[-2.6, -2.6], [2.6, -2.6], [2.6, 2.6], [-2.6, 2.6]]) kit.box('#8a6a4c', px + u, py + v, f, 0.22, 0.22, 3.2);
+  }
+  // North Hill: rows of square frames on the roof of the big low block
+  for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) {
+    const a = -0.72, x = 829 + i * 9.4 * Math.cos(a) - j * 11 * Math.sin(a), y = 852.5 + i * 9.4 * Math.sin(a) + j * 11 * Math.cos(a), b = campus.buildings.find((o) => o.colour === '#b5b0a5');
+    if (b) { kit.box('#cfcabf', x, y, b.top, 8, 9.4, 0.9, a); kit.box('#a5a195', x, y, b.top + 0.9, 6.8, 8.2, 0.05, a); }
+  }
+  // Hall 5: round cream stair towers in the narrow yards
+  for (const [x, y] of [[711.6, -74], [689, -93], [734, -97.7], [714.5, -112], [634.6, -132.5], [613, -145], [659, -151], [639, -165.5]]) {
+    const f = campus.land(x, y), top = Math.max(...campus.buildings.filter((b) => Math.hypot(b.rings[0][0][0] - x, b.rings[0][0][1] - y) < 60 && b.top - b.ground > 9).map((b) => b.top));
+    kit.add(CYL, '#efe8d9', x, y, (f + top + 1.6) / 2, 2.3, top + 1.6 - f, 2.3); kit.add(CYL, '#d9d0bf', x, y, top + 1.7, 2.5, 0.25, 2.5);
+  }
+  // White stair towers at the corners of the halls
+  for (const [x, y, a, low, top] of campus.lifts) {
+    kit.box('#f2ece1', x, y, low, 5.6, 5.6, top - low, a); kit.box('#dcd3c4', x, y, top, 6, 6, 0.35, a);
+    for (let h = low + 5; h < top - 4; h += 3.3) kit.box('#54656c', x, y, h, 1.1, 5.7, 1.5, a);
+  }
   // Round canopies on the covered walk by the Student Services Centre
   for (const [cx, cy, r] of [[217, 81, 5.5], [244, -116, 5]]) { const f = campus.height(cx, cy); kit.add(CYL, '#f1f0ea', cx, cy, f + 4, r, 0.3, r); kit.add(CYL, WHITE, cx, cy, f + 2, 0.3, 4, 0.3); }
   // The round pavilion on the lawn of the School of Biological Sciences

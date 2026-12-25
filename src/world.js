@@ -9,7 +9,7 @@ import { dress, fadeNear, skyDome, seeThrough, nearest, tick, SUN, HAZE, toned }
 export const FLOOR = 3.8;       // height of one storey
 
 const COLORS = {
-  grass: '#5b7a3d', wood: '#3a5127', pitch: '#3f7547', water: '#3c6a70',
+  grass: '#5b7a3d', wood: '#3a5127', pitch: '#33694a', water: '#3c6a70',
   plaza: '#c0b5a6', flag: '#a5a5a1', yellow: '#e0b53c', parking: '#8a8d90', swim: '#4aa3cc', motorway: '#a39d90', works: '#b8a184', path: '#b5a08f', pavement: '#a9a9a2', cycle: '#3f8fd6', road: '#74787b', dirt: '#b98f69', bands: '#ffffff',
 };
 // look: how the surface is weathered, see looks.js
@@ -37,7 +37,8 @@ export async function buildWorld(scene, campus, pause = async () => {}) {
   buildings(scene, campus, kit);
   await pause(0.75);
   northSpine(scene, campus, kit);
-  landmarks(campus, { box, scene, kit, toMesh, bucket, addFlat, lambert, canvasTexture, bush, CYL, BLOCK, LEAF });
+  const hip = (b, z, rise, color = '#8f5c4d') => { const g = bucket(); hipRoof(g, b, z, rise, 0.9); g.nor = []; scene.add(toMesh(g, lambert({ color, side: THREE.DoubleSide }, 'wall'), { cast: true })); };
+  landmarks(campus, { box, scene, kit, toMesh, bucket, addFlat, lambert, canvasTexture, bush, CYL, BLOCK, LEAF, hip });
   linkway(campus, kit);
   coveredWalks(scene, campus, kit);
   carParks(campus, kit);
@@ -532,7 +533,7 @@ const WALL = { office: 'limehall', brownhall: 'tower', reservoir: 'plain', stati
 const ROOF = { mural: '#8f938f', lkc: '#3d4654', reservoir: '#a9aca6', sports: '#d9dcda', station: '#dfe1de', pinkhall: '#c4beb1', slab: '#b9bab6', drum: '#b9bab6', drumlow: '#c4c5c0', shops: '#a9a59b', gaia: '#cfcac0', arc: '#7ba556', glass: '#8d989c', admin: '#aaa8a1', auditorium: '#8b9398', grass: '#7aad4c' };
 
 function buildings(scene, campus, kit) {
-  const walls = {}, tops = bucket(), lawn = bucket(), pitched = {};
+  const walls = {}, tops = bucket(), lawn = bucket(), caps = bucket(), pitched = {};
   campus.buildings.forEach((b, n) => {
     const style = b.style, rings = style === 'grass' ? b.rings.map(halve) : b.rings, tint = new THREE.Color(TINTS[style][n % TINTS[style].length]);
     const size = area(rings[0]);
@@ -548,7 +549,7 @@ function buildings(scene, campus, kit) {
     if (style === 'pinkhall') addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.15)), b.low, b.ground + 3.2, new THREE.Color('#96404a'));
     if (/Tamarind|Saraca|Residence 7|Graduate/.test(b.name ?? '')) addWalls(walls.hall ??= bucket(), rings.map((r) => grow(r, 0.15)), b.low, b.ground + 4, new THREE.Color('#c99a8e'), { from: b.ground + 4, storey: 4 });
     if (b.name === 'The Wave Sport Hall') waveRoof(kit, rings[0], b.top);
-    if (b.roof) tiledRoof(pitched[b.colour] ??= bucket(), b.roof);
+    if (b.roof) tiledRoof(caps, pitched[b.colour] ??= bucket(), tops, b.roof, b.top);
     else if (hip) hipRoof(pitched[SLATE] ??= bucket(), rings[0], b.top, 5, 1.4);
     else if (style === 'grass') { addCurved(lawn, rings, top); lawnEdge(kit, rings[0], top); } else addFlat(tops, rings, top, true, new THREE.Color(b.colour ?? ROOF[style] ?? '#b9bab6'));
     if (['slab', 'tower', 'drum', 'admin'].includes(style) && size > 260 && !b.over) rooftop(kit, rings, top, campus.panels, n);
@@ -580,9 +581,14 @@ function buildings(scene, campus, kit) {
     if (style === 'drum') bandedDrum(kit, rings[0], b);
   });
   for (const [style, b] of Object.entries(walls)) scene.add(toMesh(b, lambert({ map: wallTexture(style), vertexColors: true, side: THREE.DoubleSide }, 'wall', true), { cast: true }));
+  if (caps.idx.length) { caps.nor = []; const m = toMesh(caps, lambert({ color: '#b98a76', side: THREE.DoubleSide }, 'wall')); m.userData.tree = true; scene.add(m); }
   if (lawn.idx.length) scene.add(toMesh(lawn, lambert({ color: '#5f8a45' }, 'grass'), { cast: true }));
   scene.add(toMesh(tops, lambert({ vertexColors: true, side: THREE.DoubleSide }, 'wall'), { cast: true }));
-  const tiles = canvasTexture(64, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); g.fillStyle = 'rgba(0,0,0,.16)'; for (let i = 0; i < 64; i += 16) g.fillRect(i, 0, 5, 64); }, true);
+  const tiles = canvasTexture(256, 256, (g) => {       // rounded tiles in rows, some of them darker with age
+    g.fillStyle = '#f4efe9'; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const n = Math.abs(Math.sin(i * 12.9 + j * 78.2) * 43758.5) % 1; g.fillStyle = n > 0.6 ? `rgba(60,34,26,${(n - 0.6) * 0.6})` : `rgba(255,236,214,${n * 0.3})`; g.fillRect(i * 16, j * 16, 16, 16); }
+    for (let i = 0; i < 256; i += 16) { g.fillStyle = 'rgba(30,12,8,.26)'; g.fillRect(i, 0, 4, 256); g.fillStyle = 'rgba(255,240,225,.25)'; g.fillRect(i + 7, 0, 4, 256); g.fillStyle = 'rgba(30,12,8,.2)'; g.fillRect(0, i, 256, 2); }
+  }, true);
   for (const [color, b] of Object.entries(pitched)) { b.nor = []; scene.add(toMesh(b, lambert({ color, map: tiles, side: THREE.DoubleSide }, 'wall'), { cast: true })); }
 
   // Rows of solar panels, dark slate with thin pale seams.
@@ -610,12 +616,27 @@ function strips(kit, ring, b, every, wide, color, thick) {
   });
 }
 // A tiled roof made of sloping rings, worked out by tools/build_map.py.
-function tiledRoof(out, parts) {
+// Pale caps run along the ridges, and a flat middle is bare concrete.
+function tiledRoof(caps, out, flat, parts, eaves) {
+  const seen = new Set();
   for (const rings of parts) {
-    const { tris } = triangles(rings), pts = rings.flat();
+    const { tris } = triangles(rings), pts = rings.flat(), high = Math.max(...pts.map((p) => p[2]));
+    if (high - Math.min(...pts.map((p) => p[2])) < 0.05) { addFlat(flat, rings, high, true, new THREE.Color('#cbc4b6')); continue; }
+    // The tiles run down the slope: u goes along the eaves, v up to the ridge.
+    let low = null;
+    for (const r of rings) r.forEach((p, i) => { const q = r[(i + 1) % r.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (Math.abs(p[2] - q[2]) < 0.05 && p[2] < high - 0.1 && (!low || l > low.l)) low = { l, x: (q[0] - p[0]) / l, y: (q[1] - p[1]) / l }; });
+    low ??= { x: 1, y: 0 };
+    for (const r of rings) r.forEach((p, i) => {
+      const q = r[(i + 1) % r.length], key = `${Math.round((p[0] + q[0]) / 1.2)},${Math.round((p[1] + q[1]) / 1.2)}`;
+      if ((p[2] < eaves + 0.3 && q[2] < eaves + 0.3) || seen.has(key) || Math.hypot(q[0] - p[0], q[1] - p[1]) < 1.6) return;
+      seen.add(key);
+      const l = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = (-(q[1] - p[1]) / l) * 0.2, ny = ((q[0] - p[0]) / l) * 0.2, k = caps.pos.length / 3;
+      for (const [c, s] of [[p, 1], [p, -1], [q, 1], [q, -1]]) { caps.pos.push(c[0] + nx * s, c[2] + 0.12, -(c[1] + ny * s)); caps.uv.push(0, 0); }
+      caps.idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
+    });
     for (const t of tris) {
       const k = out.pos.length / 3;
-      for (const i of t) { const [x, y, h] = pts[i]; out.pos.push(x, h, -y); out.uv.push(x / 4, y / 4); }
+      for (const i of t) { const [x, y, h] = pts[i]; out.pos.push(x, h, -y); out.uv.push((x * low.x + y * low.y) / 6, (x * -low.y + y * low.x) / 6); }
       out.idx.push(k, k + 1, k + 2);
     }
   }
@@ -1073,9 +1094,9 @@ function trees(scene, campus) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
   };
   const kinds = [
-    { crown: blob([[0, 6.6, 0, 2.9, 2.5], [1.6, 5.6, 0.9, 2.1, 1.8], [-1.5, 5.8, -0.9, 2.2, 1.9]]), trunk: 5.2, thick: 0.24, greens: ['#5a9440', '#69a149', '#4c833c'] },
-    { crown: blob([[0, 9.2, 0, 3.8, 1.3], [4, 8.5, 1.2, 3.1, 1.05], [-3.9, 8.7, -1.2, 3.2, 1.05], [0.6, 8.4, -4.1, 3, 1], [-0.8, 8.3, 4.1, 3, 1], [6.2, 7.7, -2.4, 1.9, 0.7], [-6, 7.8, 2.6, 2, 0.7]]), limbs: true, trunk: 7, thick: 0.38, greens: ['#4e883b', '#5a9543', '#457c37'] },
-    { crown: palm(), trunk: 7, thick: 0.16, greens: ['#5f9440', '#6fa34a'], flat: true },
+    { crown: blob([[0, 6.6, 0, 2.9, 2.5], [1.6, 5.6, 0.9, 2.1, 1.8], [-1.5, 5.8, -0.9, 2.2, 1.9]]), trunk: 5.2, thick: 0.24, greens: ['#4a7f3c', '#578a42', '#3f7038'] },
+    { crown: blob([[0, 9.2, 0, 3.8, 1.3], [4, 8.5, 1.2, 3.1, 1.05], [-3.9, 8.7, -1.2, 3.2, 1.05], [0.6, 8.4, -4.1, 3, 1], [-0.8, 8.3, 4.1, 3, 1], [6.2, 7.7, -2.4, 1.9, 0.7], [-6, 7.8, 2.6, 2, 0.7]]), limbs: true, trunk: 7, thick: 0.38, greens: ['#3f7237', '#4a7d3c', '#386632'] },
+    { crown: palm(), trunk: 7, thick: 0.16, greens: ['#54873e', '#618f45'], flat: true },
     { flat: true, crown: cones(), trunk: 16, thick: 0.3, greens: ['#2f5a35', '#2a5232'] },
   ];
   // Rain trees fork low into long spreading branches.
