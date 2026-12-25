@@ -71,7 +71,9 @@ export class Skyline {
     return t ? LOW + ((((t - 1) >> 8) + ((t - 1) & 255) / 255) / 255) * RANGE : this.campus.height(x, y);
   }
   // Whether someone at height z would be inside a building. Floors can lie under or over one.
-  inside(x, y, z) { return this.blocksAt(x, y).some((b) => b.low < z + 1.6 && b.top > z + 0.5); }
+  inside(x, y, z) { return this.blocksAt(x, y).some((b) => b.low < z + 1.6 && b.top > z + 0.5 && (b.style !== 'grass' || z < this.top(x, y) - 0.8)); }      // the art school's lawn slopes, so ask how high it is here
+  // Whether a small thing, such as the camera, would be inside a wall or roof.
+  solid(x, y, z) { return this.blocksAt(x, y).some((b) => b.low < z + 0.15 && (b.style === 'grass' ? this.top(x, y) : b.top) > z - 0.15); }
   blocksAt(x, y) { return (this.blocks.get(`${Math.floor(x / 24)},${Math.floor(y / 24)}`) ?? []).filter((b) => insideRings(b.rings, x, y)); }
   // What is under your feet at a point if you are at height z, and how high you may rise there.
   // Gives null where something solid is in the way.

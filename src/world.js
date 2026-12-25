@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { insideRings } from './campus.js';
 import { cutIntoTiles } from './tiles.js';
 import { PHONE } from './config.js';
-import { dress, skyDome, seeThrough, tick, SUN, HAZE, toned } from './looks.js';
+import { dress, fadeNear, skyDome, seeThrough, nearest, tick, SUN, HAZE, toned } from './looks.js';
 
 export const FLOOR = 3.8;       // height of one storey
 
@@ -16,7 +16,8 @@ const lambert = (o, look = 'thing', rise) => dress(new THREE.MeshLambertMaterial
 const dummy = new THREE.Object3D();
 const BLOCK = new THREE.BoxGeometry(1, 1, 1);
 
-export function buildWorld(scene, campus) {
+// pause: called between the slow parts, so the loading bar can move.
+export async function buildWorld(scene, campus, pause = async () => {}) {
   scene.fog = new THREE.Fog(toned(HAZE), 170, 780);
   scene.add(skyDome(), new THREE.HemisphereLight('#d6e5f5', '#b0a78c', 2.05));
   const sun = new THREE.DirectionalLight('#ffe8c2', 3.5);
@@ -30,9 +31,10 @@ export function buildWorld(scene, campus) {
   land = (x, y) => campus.land(x, y);
   const kit = new Kit(scene);
   artSchoolYard(campus, kit);
-  ground(scene, campus);
+  await ground(scene, campus, pause);
   floors(scene, campus, kit);
   buildings(scene, campus, kit);
+  await pause(0.75);
   northSpine(scene, campus, kit);
   plazaCanopy(campus, kit);
   linkway(campus, kit);
@@ -45,12 +47,15 @@ export function buildWorld(scene, campus) {
   for (const p of campus.places) scene.add(signpost(p, campus));
   const SEATS = { r: '#c5352c', g: '#5d6468', n: '#6fae5b' };
   for (const [x, y, z, seat] of campus.tables) table(kit, x, y, z, SEATS[seat]);
+  await pause(0.9);
   kit.build();
   cutIntoTiles(scene);
 
   return {
     // Trees between the camera and the player fade out, so leaves never fill the screen.
     leaves: seeThrough,
+    // The same for people and signs right in front of the camera.
+    nearest,
     // Clouds and water move with the clock.
     tick,
     // The sun's shadow only covers the area around the player, so it moves with them.
@@ -175,7 +180,7 @@ function addWalls(out, rings, low, high, tint, { bay = 4, storey = FLOOR, from =
 }
 
 // ---- The hill ----------------------------------------------------------------
-function ground(scene, campus) {
+async function ground(scene, campus, pause) {
   const t = campus.terrain, z = (i, j) => t.cm[j * t.nx + i] / 100;
   const speck = canvasTexture(256, 256, (g) => {
     g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256);
@@ -203,12 +208,30 @@ function ground(scene, campus) {
         const p = tri.map((k) => [pts[k].x, pts[k].y]);
         const [x0, x1] = [0, 1].map((m) => Math.floor((Math[m ? 'max' : 'min'](...p.map((q) => q[0])) - t.x) / t.step));
         const [y0, y1] = [0, 1].map((m) => Math.floor((Math[m ? 'max' : 'min'](...p.map((q) => q[1])) - t.y) / t.step));
-        for (let j = Math.max(0, y0); j <= Math.min(t.ny - 2, y1); j++) for (let i = Math.max(0, x0); i <= Math.min(t.nx - 2, x1); i++) {
-          const X = t.x + i * t.step, Y = t.y + j * t.step, S = t.step;
+        for (let j = Math.max(0, y0); j <= Math.min(t.ny - 2, y1); j++) {
+         // Long thin triangles touch only a few squares of each row, so first find where the triangle runs in this row.
+         const Y = t.y + j * t.step, S = t.step; let from = Infinity, to = -Infinity;
+         for (let k = 0; k < 3; k++) {
+           const [ax, ay] = p[k], [bx, by] = p[(k + 1) % 3], low = Math.max(Y, Math.min(ay, by)), high = Math.min(Y + S, Math.max(ay, by));
+           if (low > high) continue;
+           for (const y of [low, high]) { const x = ay === by ? [ax, bx] : [ax + ((bx - ax) * (y - ay)) / (by - ay)]; from = Math.min(from, ...x); to = Math.max(to, ...x); }
+         }
+         for (let i = Math.max(0, x0, Math.floor((from - t.x) / S - 1e-6)); i <= Math.min(t.nx - 2, x1, Math.floor((to - t.x) / S + 1e-6)); i++) {
+          const X = t.x + i * t.step;
+          // Most need no cutting: small shapes that lie within one half of a square, and squares in the middle of big ones.
+          let whole = -1;
+          const [a, b, c] = p.map(([x, y]) => [(x - X) / S, (y - Y) / S]);
+          if (Math.min(a[0], b[0], c[0], a[1], b[1], c[1]) >= 0 && Math.max(a[0], b[0], c[0], a[1], b[1], c[1]) <= 1) {
+            const sums = [a[0] + a[1], b[0] + b[1], c[0] + c[1]];
+            if (Math.max(...sums) <= 1) whole = 0; else if (Math.min(...sums) >= 1) whole = 1;
+          }
+          const covers = (x, y) => [[a, b], [b, c], [c, a]].every(([q, r]) => (r[0] - q[0]) * (y - q[1]) - (r[1] - q[1]) * (x - q[0]) >= 0);
+          const full = whole < 0 && covers(0, 0) && covers(1, 0) && covers(0, 1) && covers(1, 1);
           for (const half of [0, 1]) {
-            let poly = p;
+            if (whole === 1 - half) continue;
+            let poly = full ? (half ? [[X + S, Y], [X + S, Y + S], [X, Y + S]] : [[X, Y], [X + S, Y], [X, Y + S]]) : p;
             const edges = half ? [[X + S, Y, X + S, Y + S], [X + S, Y + S, X, Y + S], [X, Y + S, X + S, Y]] : [[X, Y, X + S, Y], [X + S, Y, X, Y + S], [X, Y + S, X, Y]];
-            for (const [ax, ay, bx, by] of edges) {
+            if (!full && whole < 0) for (const [ax, ay, bx, by] of edges) {
               const side = (q) => (bx - ax) * (q[1] - ay) - (by - ay) * (q[0] - ax), next = [];
               poly.forEach((q, k) => {
                 const r = poly[(k + 1) % poly.length], a = side(q), d = side(r);
@@ -228,6 +251,7 @@ function ground(scene, campus) {
             for (let k = 0; k < poly.length; k++) out.nor.push(nx / l, S / l, -ny / l);
             for (let k = 1; k < poly.length - 1; k++) out.idx.push(base, base + k, base + k + 1);
           }
+         }
         }
       }
     }
@@ -244,8 +268,10 @@ function ground(scene, campus) {
   });
   drape(kerbs, '#c9c6bb', 12);
   const brick = brickTexture('#ffffff', '#d9cfc8', 'rgba(90,50,30,.28)');
-  ['wood', 'pitch', 'plaza', 'flag', 'parking', 'road', 'yellow', 'pavement', 'path', 'cycle', 'water'].forEach((name, i) =>
-    drape(campus.ground[name], COLORS[name], i + 1, name === 'wood' ? speck : ['path', 'plaza', 'flag'].includes(name) ? brick : null, ['path', 'plaza', 'flag'].includes(name) ? 2 : 8, { wood: 'grass', pitch: 'grass', water: 'water' }[name]));
+  for (const [i, name] of ['wood', 'pitch', 'plaza', 'flag', 'parking', 'road', 'yellow', 'pavement', 'path', 'cycle', 'water'].entries()) {
+    await pause(0.05 + i * 0.05);
+    drape(campus.ground[name], COLORS[name], i + 1, name === 'wood' ? speck : ['path', 'plaza', 'flag'].includes(name) ? brick : null, ['path', 'plaza', 'flag'].includes(name) ? 2 : 8, { wood: 'grass', pitch: 'grass', water: 'water' }[name]);
+  }
   drape(campus.dashes.map(([x0, y0, x1, y1]) => {
     const l = Math.hypot(x1 - x0, y1 - y0), nx = (-(y1 - y0) / l) * 0.08, ny = ((x1 - x0) / l) * 0.08;
     return [[[x0 - nx, y0 - ny], [x1 - nx, y1 - ny], [x1 + nx, y1 + ny], [x0 + nx, y0 + ny]]];
@@ -1092,7 +1118,7 @@ function signpost(p, campus) {
     c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText(p.name, 40, 69, 944);
   });
   map.repeat.x = w / 1024;
-  const board = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, alphaTest: 0.4 }));
+  const board = new THREE.Sprite(fadeNear(new THREE.SpriteMaterial({ map, transparent: true, alphaTest: 0.4 }), 1.8));
   board.scale.set((w / 128) * 0.62, 0.62, 1); board.position.y = 2.65;
   g.add(totem, board);
   // stand beside the spot, on the same level as it

@@ -1,20 +1,32 @@
 // Everything the guide can take you to: places, food outlets, study spots, class venues and people to talk to.
 import * as THREE from '../vendor/three.module.min.js';
 import { facing } from './world.js';
+import { fadeNear } from './looks.js';
 import { turn, outfit } from './people.js';
 import { status, singapore, teaching } from './time.js';
 
 const plain = (s) => s.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/([A-Z])0+(?=\d)/g, '$1');      // "lhn-tr+01" and "LHN TR1" are the same room
 const LEVEL = 4.3;
 
+// Other words people type for the same thing. Add yours here: [what they type, what the data calls it].
+const SAME = [
+  [/\b(mc ?ds?|macs|maccas|mcdonalds|macdonalds?)\b/g, 'mcdonald'], [/\b(canteen|can|fc)\s*(\d+)\b/g, 'food court $2'], [/\b(bbt|boba)\b/g, 'bubble tea'], [/\b(sbux|starbs)\b/g, 'starbucks'],
+  [/\b(loo|wc|restrooms?|washrooms?|bathrooms?)\b/g, 'toilet'], [/\b(bank|cash|atms|withdraw\w*)\b/g, 'atm'], [/\b(fitness|workout)\b/g, 'gym'], [/\b(doctor|dental|uhs|health)\b/g, 'clinic'],
+  [/\b(musollahs?|musollas?|surau|pray|praying)\b/g, 'prayer'], [/\b(printers?|printing|photocop\w*|scan\w*)\b/g, 'print'], [/\b(convenience( store)?|7-?11|7-?eleven)\b/g, 'cheers'],
+  [/\blwn\b/g, 'lee wee nam'], [/\blkc\b/g, 'lee kong chian'], [/\btct\b/g, 'tan chin tuan'], [/\blhs\b|\binnovation hub\b/g, 'hive'], [/\blhn\b/g, 'the arc'], [/\bnbs\b/g, 'gaia'], [/\bwkw(sci)?\b/g, 'communication'],
+];
+const simple = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '');
+// Whether a text has a word in it. Numbers must match whole ("1" is not "14"), and short words only at the start of a word.
+const has = (text, word) => (word.length > 3 ? text.includes(word) : new RegExp(`(^|[^a-z0-9])${word.replace(/[^a-z0-9]/g, '\\$&')}${/^\d+$/.test(word) ? '(?!\\d)' : ''}`).test(text));
+
 export async function loadGuide(campus) {
   const get = async (f) => { const r = await fetch(new URL(`../data/${f}.json`, import.meta.url)); if (!r.ok) throw new Error(`${f}.json did not load (${r.status})`); return r.json(); };
-  const [food, study, venues, stalls, profs] = await Promise.all(['food', 'study', 'venues', 'stalls', 'profs'].map(get));
-  return new Guide(campus, food, study, venues, stalls, profs);
+  const [food, study, venues, stalls, profs, services] = await Promise.all(['food', 'study', 'venues', 'stalls', 'profs', 'services'].map(get));
+  return new Guide(campus, food, study, venues, stalls, profs, services);
 }
 
 export class Guide {
-  constructor(campus, food, study, venues, stalls, profs) {
+  constructor(campus, food, study, venues, stalls, profs, services) {
     this.campus = campus; this.venues = venues; this.checked = food.checked;
     this.keepers = [];                       // people who stand still and can be talked to
     const shop = (label) => campus.shops.find((s) => s.label === label);
@@ -27,11 +39,12 @@ export class Guide {
     this.stalls = stalls.map((o) => this.staff({ ...o, kind: 'Eat', role: 'stall', info: 'A sample stall with sample prices, until the real ones are collected.' }, shop(o.shop)));
     this.profs = profs.list.map((o) => this.staff({ ...o, kind: 'Prof', role: 'prof', checked: profs.checked, info: `${o.code} ${o.title}. A made-up prof with real module information.` }, null, at(o)));
     this.study = study.list.map((o) => {
-      const place = campus.places.find((p) => p.id === o.place), extra = { what: o.what, area: o.area, quiet: o.quiet, hours: o.hours, note: o.note };
+      const place = campus.places.find((p) => p.id === o.place), extra = { what: o.what, area: o.area, quiet: o.quiet, hours: o.hours, note: o.note, print: o.print };
       if (place) return Object.assign(place, extra);
       const p = at(o); return { id: o.id, name: o.name, kind: 'Study', x: p.x, y: p.y, z: p.z, info: `${o.what}. ${o.area}.${o.quiet ? ` ${o.quiet}.` : ''}`, ...extra };
     });
-    this.all = [...campus.places, ...this.food, ...this.stalls, ...this.study.filter((s) => !campus.places.includes(s)), ...this.profs];
+    this.services = services.list.map(({ pos, ...o }) => { const p = campus.nearestWalkable(...pos); return { ...o, kind: 'Help', x: p.x, y: p.y, z: p.z }; });
+    this.all = [...campus.places, ...this.services, ...this.food, ...this.stalls, ...this.study.filter((s) => !campus.places.includes(s)), ...this.profs];
   }
 
   // Puts someone in front of a shop, or on free ground near a point.
@@ -77,7 +90,7 @@ export class Guide {
     g.fillStyle = '#fff'; g.beginPath(); g.roundRect(4, 4, 120, 80, 26); g.moveTo(48, 80); g.lineTo(64, 108); g.lineTo(80, 80); g.fill();
     g.fillStyle = '#d8322a'; for (const x of [36, 64, 92]) { g.beginPath(); g.arc(x, 44, 9, 0, 7); g.fill(); }
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
-    const material = new THREE.SpriteMaterial({ map });
+    const material = fadeNear(new THREE.SpriteMaterial({ map }), 1.8);
     this.keepers.forEach((k, i) => {
       people.pose(first + i, k.x, k.y, k.z, k.heading, 0, 0);
       k.bubble = new THREE.Sprite(material); k.bubble.scale.set(0.5, 0.44, 1); k.bubble.position.set(k.x, k.z + 2.2, -k.y); k.bubble.visible = false; scene.add(k.bubble);
@@ -144,12 +157,15 @@ export class Guide {
   // ---- Finder ----
   // kind: '', Eat, Study, Learn or Prof. only: a set of open, halal, veg and quiet.
   search(text, kind, only, player) {
-    const q = text.trim().toLowerCase(), t = singapore();
-    let list = kind === 'Eat' ? [...this.food, ...this.stalls] : kind === 'Study' ? this.study : kind === 'Prof' ? this.profs : kind === 'Learn' ? this.campus.places.filter((p) => p.kind === 'Learn') : q ? this.all : this.campus.places;
+    const q = SAME.reduce((s, [from, to]) => s.replace(from, to), simple(text.trim())), words = q.split(/[\s,]+/).filter(Boolean), t = singapore();
+    let list = kind === 'Eat' ? [...this.food, ...this.stalls] : kind === 'Study' ? this.study : kind === 'Prof' ? this.profs : kind === 'Help' ? [...this.services, ...this.campus.places.filter((p) => p.kind === 'Help')] : kind === 'Learn' ? this.campus.places.filter((p) => p.kind === 'Learn') : q ? this.all : this.campus.places;
     list = list.map((p) => ({ p, now: p.hours ? status(p.hours, t) : null, far: Math.hypot(p.x - player.x, p.y - player.y) + Math.abs(p.z - player.z) * 4 }))
-      .filter(({ p, now }) => `${p.name} ${p.info} ${p.what ?? ''} ${p.area ?? ''} ${p.halal ?? ''} ${p.muslim ?? ''} ${p.veg ?? ''} ${p.code ?? ''} ${(p.menu ?? []).map((m) => m[0]).join(' ')} ${{ Eat: 'food', Study: 'study', Learn: 'class', Live: 'hall', Play: 'sport', Prof: 'prof module', Help: 'help' }[p.kind] ?? ''}`.toLowerCase().includes(q)
-        && (!only.has('open') || now?.open) && (!only.has('halal') || p.halal) && (!only.has('veg') || p.veg) && (!only.has('quiet') || p.quiet));
-    if (kind) list.sort((a, b) => (kind === 'Eat' || kind === 'Study' ? (b.now?.open === true) - (a.now?.open === true) : 0) || a.far - b.far);
+      .filter(({ p, now }) => { const all = simple(`${p.name} ${p.info} ${p.what ?? ''} ${p.area ?? ''} ${p.halal ?? ''} ${p.muslim ?? ''} ${p.veg ?? ''} ${p.code ?? ''} ${(p.menu ?? []).map((m) => m[0]).join(' ')} ${p.print ?? ''} ${{ Eat: 'food', Study: 'study', Learn: 'class', Live: 'hall', Play: 'sport', Prof: 'prof module', Help: 'help' }[p.kind] ?? ''}`); return words.every((w) => has(all, w))
+        && (!only.has('open') || now?.open) && (!only.has('halal') || p.halal) && (!only.has('veg') || p.veg) && (!only.has('quiet') || p.quiet); });
+    // What you typed is most likely a name, so those come first.
+    const rank = ({ p }) => { const n = simple(p.name); return n.startsWith(q) ? 0 : words.every((w) => has(n, w)) ? 1 : 2; };
+    if (q) list.sort((a, b) => rank(a) - rank(b) || a.far - b.far);
+    else if (kind) list.sort((a, b) => (kind === 'Eat' || kind === 'Study' || kind === 'Help' ? (b.now?.open === true) - (a.now?.open === true) : 0) || a.far - b.far);
     if (!list.length && q) { const v = this.venue(text); if (v) list = [{ p: v, now: null, far: Infinity }]; }
     return list;
   }
@@ -165,6 +181,9 @@ export class Timetable {
   }
   sort() { this.list.sort((a, b) => a.day - b.day || a.start - b.start); }
   save() { this.sort(); try { localStorage.setItem(KEY, JSON.stringify(this.list)); } catch { /* private mode */ } }
+  // Is this class in the list already, and which other classes are at the same time?
+  same(c) { return this.list.some((o) => o.day === c.day && o.start === c.start && o.venue === c.venue && o.code === c.code); }
+  clashes(c) { return this.list.filter((o) => o !== c && o.day === c.day && o.start < c.start + c.mins && c.start < o.start + o.mins); }
   add(c) { this.list.push(c); this.save(); }
   remove(c) { this.list = this.list.filter((o) => o !== c); this.save(); }
   // The class that is on now or comes next. wait is in minutes, and below zero once it has started.

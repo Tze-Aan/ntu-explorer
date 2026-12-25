@@ -27,7 +27,7 @@ Then open the address it prints. On Vercel, import this repository, choose the "
 | Board a bus, press the bell, get off | E at a bus stop | The button that appears |
 | Map | M, then drag and scroll | Tap the minimap, then drag and pinch |
 
-Under Settings you can change how fast the camera turns, whether it follows by itself, and the colour of Orbie's shirt.
+Under Settings you can change how fast the camera turns, whether it follows by itself, and the colour of Orbie's shirt, and turn the sound off.
 
 ### On a phone
 
@@ -40,10 +40,10 @@ Your character is Orbie, named after the golden orb-weaver spiders of Singapore'
 ## My classes, food, study spots and people
 
 - **My classes** keeps your timetable on your own device and walks you to the next class. It knows 224 venues by the name on the timetable (`LHS-TR+12`, `LT19A`) and most blocks by unit number (`NS4-05-79`). Rooms inside buildings are not in the game, so the route ends at the block and the card says which level to go to.
-- **Where to?** can show only food or study spots, by what is open now, halal certified, vegetarian or quiet.
+- **Where to?** can show only food or study spots, by what is open now, halal certified, vegetarian or quiet. **Help** lists the clinic, gym, ATMs, toilets and prayer rooms. Search knows everyday words such as "macs", "canteen 9" and "printing".
 - **Stall owners and profs** stand under a speech bubble. Everything they say comes from the data files. Real shops give their real hours and dietary information, without prices. The eight stalls in the South Spine canteen are samples with made-up menus and prices. The profs are made up, and their modules are real.
 
-Sources, all from December 2026: NTU's outlet directory, facilities booking list, library pages, academic calendar and module pages (each prof links to theirs).
+Sources, all from December 2026: NTU's outlet directory, facilities booking list, library pages, academic calendars and module pages (each prof links to theirs). The clinic's hours come from [NTU](https://www.ntu.edu.sg/life-at-ntu/health-safety-and-emergency/health-care), the gym from [NTU](https://ntu.edu.sg/life-at-ntu/recreational-spaces-facilities/sports-recreation-centre/sports-facilities/north-hill-gym), ATMs and toilets from OpenStreetMap, and the prayer rooms from a [community list](https://www.musollahsg.com/ntu.html) without a date.
 
 ## What to edit
 
@@ -56,8 +56,12 @@ Sources, all from December 2026: NTU's outlet directory, facilities booking list
 | Sample stalls, their menus and prices | `data/stalls.json` (the sign is in `data/shops.json`) |
 | Profs and modules | `data/profs.json` |
 | Study spots and library hours | `data/study.json` |
+| Clinic, gym, ATMs, toilets and prayer rooms | `data/services.json` |
+| Everyday words the search understands | `SAME` at the top of `src/guide.js` |
+| Sounds | `src/sound.js` (made by code, nothing to download) |
+| Picture and words shown when the link is shared | `icons/share.jpg` and the `og:` lines in `index.html` |
 | Class venues and where each block is | `data/venues.json` |
-| Term dates and public holidays | `src/time.js` (add the new ones every year) |
+| Term dates and public holidays | `src/time.js` (add the new ones every year; 2027-28 is NTU's early version, to be confirmed in February 2027) |
 | What people can be asked | `src/talk.js` |
 | Bus routes and stops | `tools/build_buses.py`, then run it (below) |
 | How buses look and drive, and the captains' names | `src/buses.js` (speed and gap between buses: `src/config.js`) |
@@ -96,6 +100,7 @@ These parts are best guesses from photos and plans, and should be checked on sit
 
 - Shops: positions come from NTU's official directory (December 2026). Shop fronts are generic.
 - Entrances to LT19A and LT2A.
+- ATMs, toilets and prayer rooms: only the ones found in open sources are listed, and the prayer rooms may have moved.
 - Where the food outlets outside the two spines stand. Their keepers wait near the right hall or building.
 - Which stairs or lift lead to the tutorial rooms above the North and South Spine.
 - The everyday covered route between the spines. The game uses Level 1.
@@ -126,4 +131,4 @@ The map is made only from the open data above. Photos and Street View were used 
 
 ## Credits
 
-Bus routes and stop positions from OpenStreetMap; stop names and order checked against [NTU's campus shuttle page](https://www.ntu.edu.sg/about-us/visiting-ntu/internal-campus-shuttle) in December 2026. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License, via [Overture Maps Foundation](https://overturemaps.org). Ground heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Also SRTM data via [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). 3D rendering by [three.js](https://threejs.org) (MIT, see `vendor/three.LICENSE`).
+Bus routes and stop positions from OpenStreetMap; stop names and order checked against [NTU's campus shuttle page](https://www.ntu.edu.sg/about-us/visiting-ntu/internal-campus-shuttle) in December 2026. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License, via [Overture Maps Foundation](https://overturemaps.org). Ground heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Also SRTM data via [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/). 3D rendering by [three.js](https://threejs.org) (MIT, see `vendor/three.LICENSE`). Font: [Overpass](https://overpassfont.org) (SIL Open Font License, see `vendor/fonts/overpass.LICENSE`).

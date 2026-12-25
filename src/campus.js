@@ -4,11 +4,22 @@
 
 const COST = [0, 1, 1.3, 0, 2.2, 1.9];      // by grid letter: b covered walkway or deck, c open path or plaza, e grass, f road
 
-export async function loadCampus() {
+const SIZE = 2.6e6;                           // roughly how many bytes campus.json unpacks to, for the loading bar
+
+// loaded: called with how much of the map has arrived, from 0 to 1.
+export async function loadCampus(loaded = () => {}) {
   const get = async (f) => {
     const r = await fetch(new URL(`../data/${f}.json`, import.meta.url));
     if (!r.ok) throw new Error(`${f}.json did not load (${r.status})`);
-    return r.json();
+    if (f !== 'campus' || !r.body) return r.json();
+    const parts = [], reader = r.body.getReader();
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); size += value.length; loaded(Math.min(1, size / SIZE));
+    }
+    return JSON.parse(await new Blob(parts).text());
   };
   const [data, places, shops, buses] = await Promise.all(['campus', 'places', 'shops', 'buses'].map(get));
   return new Campus({ ...data, buses }, places, shops);
@@ -238,9 +249,9 @@ export class Campus {
     if (k < this.layer) return this.height(x, y);
     return this.height(x, y, this.height(x, y) - 1.5);
   }
-  nearestWalkable(x, y, z) {
+  nearestWalkable(x, y, z, reach = 16) {
     let best = null, bd = Infinity;
-    for (let i = -16; i <= 16; i++) for (let j = -16; j <= 16; j++) {
+    for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
       const t = this.index(x + i * this.cell, y + j * this.cell);
       if (t < 0) continue;
       const [px, py] = this.point(t), flat = Math.hypot(px - x, py - y);
@@ -254,10 +265,49 @@ export class Campus {
     return best ?? { x, y, z: this.height(x, y, z) };
   }
 
+  // Walks in a straight line, step by step as the player would. Gives the height at the end, or null if something is in the way.
+  stroll(x, y, z, tx, ty) {
+    const n = Math.ceil(Math.hypot(tx - x, ty - y) / 0.25), dx = (tx - x) / n, dy = (ty - y) / n;
+    let h = z;
+    for (let i = 1; i <= n; i++) {
+      const gx = x + dx * i, gy = y + dy * i, [px, py] = this.move(gx - dx, gy - dy, h, dx, dy, 0.42);
+      if (Math.hypot(px - gx, py - gy) > 0.06) return null;
+      h = this.height(px, py, h);
+    }
+    return h;
+  }
+  // From a spot off the paths, such as beside a wall: the way on foot to the first walkable square.
+  // The closest square may well be on the other side of the wall, so this feels its way round in small steps.
+  wayOut(x, y, z) {
+    const STRIDE = 0.8, queue = [{ x, y, z, i: 0, j: 0 }], seen = new Set(['0,0']);
+    for (let n = 0; n < queue.length && n < 1500; n++) {
+      const a = queue[n], t = this.index(a.x, a.y);
+      for (const k of t < 0 ? [] : [t, t + this.layer]) {
+        if (!this.cost[k] || Math.abs(this.level(k) - a.z) > 0.7) continue;
+        const [px, py] = this.point(k), h = this.stroll(a.x, a.y, a.z, px, py);
+        if (h === null) continue;
+        const steps = [[px, py, h]];
+        for (let b = a; b; b = b.from) steps.unshift([b.x, b.y, b.z]);
+        const way = [steps[0]];                 // leave out the steps that a straight walk can skip
+        for (let i = 0; i < steps.length - 1;) { let j = steps.length - 1; while (j > i + 1 && this.stroll(...steps[i], ...steps[j]) === null) j--; way.push(steps[j]); i = j; }
+        return { k, way };
+      }
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const i = a.i + di, j = a.j + dj, key = `${i},${j}`;
+        if (seen.has(key)) continue;
+        const nx = x + i * STRIDE, ny = y + j * STRIDE, h = this.stroll(a.x, a.y, a.z, nx, ny);
+        if (h !== null) { seen.add(key); queue.push({ x: nx, y: ny, z: h, i, j, from: a }); }
+      }
+    }
+    return null;
+  }
+
   // Gives the turns of the best route as [x, y, height].
   findPath(from, to) {
-    const start = this.nearestWalkable(from.x, from.y, from.z).k, goal = this.nearestWalkable(to.x, to.y, to.z).k;
-    if (start === undefined || goal === undefined) return null;
+    const goal = this.nearestWalkable(to.x, to.y, to.z).k;
+    if (goal === undefined) return null;
+    const exit = this.wayOut(from.x, from.y, from.floor ?? from.z), start = exit?.k ?? this.nearestWalkable(from.x, from.y, from.z, 60).k;
+    if (start === undefined) return null;
     const { nx, cost, layer, links } = this, n = cost.length;
     const best = (this.scratch ??= new Float32Array(n)).fill(Infinity), prev = (this.back ??= new Int32Array(n)).fill(-1), done = (this.done ??= new Uint8Array(n)).fill(0);
     const gx = goal % layer % nx, gy = Math.floor((goal % layer) / nx);
@@ -293,7 +343,7 @@ export class Campus {
       }
       p[2] = h;
     });
-    return out;
+    return exit && exit.way.length > 2 ? [...exit.way.slice(0, -1), ...out] : out;
   }
 
   // Replaces zig-zags with straight lines wherever that is no worse to walk.

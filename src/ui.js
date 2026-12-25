@@ -5,7 +5,7 @@ import { TITLE, HERO, REAL_WALK_SPEED, PHONE } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 const KIND = { Eat: 'Food', Study: 'Study spot', Learn: 'Classes', Visit: 'Worth a visit', Help: 'Student help', Live: 'Halls', Play: 'Sport', Prof: 'Prof' };
-const SHOW = [['', 'All'], ['Eat', 'Food'], ['Study', 'Study'], ['Learn', 'Classes'], ['Prof', 'Profs']];
+const SHOW = [['', 'All'], ['Eat', 'Food'], ['Study', 'Study'], ['Learn', 'Classes'], ['Prof', 'Profs'], ['Help', 'Help']];
 const ONLY = { Eat: [['open', 'Open now'], ['halal', 'Halal certified'], ['veg', 'Vegetarian']], Study: [['open', 'Open now'], ['quiet', 'Quiet area']] };
 export const metres = (m) => (m < 1000 ? `${Math.max(5, Math.round(m / 5) * 5)} m` : `${(m / 1000).toFixed(1)} km`);
 export const realWalk = (m) => { const n = Math.max(1, Math.round(m / REAL_WALK_SPEED / 60)); return `about ${n} min${n > 1 ? 's' : ''} in real life`; };
@@ -40,6 +40,8 @@ export class UI {
     };
     new ResizeObserver(() => { if ($('places').open) this.drawBigMap(); }).observe($('map'));
     this.mapTouch();
+    // Messages on small screens sit right under the panel at the top, however tall it is.
+    new ResizeObserver(() => document.body.style.setProperty('--under', `${$('trip').offsetTop + $('trip').offsetHeight}px`)).observe($('trip'));
     const full = $('full'), page = document.documentElement;       // iPhones have no full screen button, only "Add to Home Screen"
     full.hidden = !PHONE || !document.fullscreenEnabled || matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
     full.onclick = () => { (document.fullscreenElement ? document.exitFullscreen() : page.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); };
@@ -48,6 +50,7 @@ export class UI {
     $('settings-close').onclick = () => box.close();
     box.onclick = (e) => { if (e.target === box) box.close(); };
     turn.value = settings.turn; auto.checked = settings.follow;
+    $('sound').checked = settings.sound; $('sound').onchange = () => change({ sound: $('sound').checked });
     turn.oninput = () => change({ turn: +turn.value });
     auto.onchange = () => change({ follow: auto.checked });
     for (const [name, [cloth]] of Object.entries(SHIRTS)) {
@@ -59,7 +62,7 @@ export class UI {
     document.onfullscreenchange = () => { full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; };
   }
 
-  ready() { $('start').disabled = false; $('start').textContent = 'Walk me to The Hive'; $('roam').hidden = false; }
+  ready() { $('start').disabled = false; $('start').textContent = 'Walk me to The Hive'; $('roam').hidden = false; $('loading').hidden = true; }
   fail(message) { $('start').textContent = message; }
   playing() {
     $('title').hidden = true; $('hud').hidden = false;
@@ -118,12 +121,12 @@ export class UI {
     const rows = found.map(({ p, now, far }) => {
       const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
       b.append(p.name, s); b.onclick = () => this.choose(p); li.append(b);
-      s.textContent = far < 12 ? 'You are here' : this.kind === 'Eat' || this.kind === 'Study' ? metres(far) : KIND[p.kind];
-      const more = [now?.text, p.halal ?? p.muslim, p.veg, p.quiet, p.role === 'prof' && `${p.code} ${p.title}`, p.role === 'stall' && 'Sample menu', p.venue && p.info].filter(Boolean);
+      s.textContent = far < 12 ? 'You are here' : ['Eat', 'Study', 'Help'].includes(this.kind) ? metres(far) : KIND[p.kind];
+      const more = [now?.text, p.halal ?? p.muslim, p.veg, p.quiet, p.print, p.role === 'prof' && `${p.code} ${p.title}`, p.role === 'stall' && 'Sample menu', (p.venue || (p.kind === 'Help' && this.kind === 'Help')) && p.info].filter(Boolean);
       if (more.length) { const d = document.createElement('small'); d.textContent = more.join(' · '); d.classList.toggle('open', !!now?.open); b.append(d); }
       return li;
     });
-    if (!rows.length) { const p = document.createElement('p'); p.textContent = this.only.size ? 'Nothing matches. Try fewer filters.' : 'No match. Try "chicken", "quiet" or a room such as LHS-TR+12.'; rows.push(p); }
+    if (!rows.length) { const p = document.createElement('p'); p.textContent = this.only.size ? 'Nothing matches. Try fewer filters.' : 'No match. Try "chicken", "quiet", "ATM" or a room such as LHS-TR+12.'; rows.push(p); }
     $('list').replaceChildren(...rows);
   }
 

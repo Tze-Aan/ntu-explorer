@@ -16,22 +16,35 @@ import { loadGuide } from './guide.js';
 import { Classes } from './classes.js';
 import { Talk } from './talk.js';
 import { SHADOWS, TONE } from './looks.js';
+import { Sound } from './sound.js';
 
 const canvas = document.getElementById('view');
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// The loading bar. Waits a moment too, so that the browser gets to draw it.
+function loading(share) {
+  const bar = document.getElementById('loading'), now = Math.round(share * 100);
+  bar.firstElementChild.style.transform = `translateX(${now - 100}%)`; bar.setAttribute('aria-valuenow', now);
+  return new Promise((r) => { setTimeout(r, 60); requestAnimationFrame(() => setTimeout(r)); });          // a hidden tab draws nothing, so do not wait for that
+}
+
 async function main() {
-  const [campus] = await Promise.all([loadCampus(), document.fonts.load('700 62px Overpass').catch(() => {})]);
+  // Signs are painted with the game's font. If it takes too long, plain letters will do.
+  const font = Promise.race([document.fonts.load('700 62px Overpass').catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
+  const [campus] = await Promise.all([loadCampus((share) => loading(share * 0.4)), font]);
+  await loading(0.42);
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = SHADOWS;
   renderer.toneMapping = TONE;
   let sharpness = Math.min(devicePixelRatio, PHONE ? 1.6 : 2);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.2, 3000);
-  const world = buildWorld(scene, campus);
+  const world = await buildWorld(scene, campus, (share) => loading(0.42 + share * 0.38));
+  await loading(0.82);
   const buses = new Buses(scene, campus);
   const guide = await loadGuide(campus);
+  await loading(0.9);
   const skyline = new Skyline(renderer, scene, campus);        // measured before anything that moves is added
   const people = new People(scene, [...campus.strolls.map((_, i) => outfit(i)), ...buses.crew, ...guide.outfits()]);
   buses.seat(people, campus.strolls.length); guide.seat(scene, people, campus.strolls.length + buses.crew.length);
@@ -50,7 +63,7 @@ async function main() {
   // Remember where you were, so refreshing the page does not send you back to the start.
   const save = () => {
     const at = buses.riding ? buses.boardedAt : swing.aloft ? swing.lastStep : player;       // never start again on a roof or a bus
-    try { sessionStorage.setItem('explorer-trip', JSON.stringify({ x: at.x, y: at.y, z: at.floor, yaw: view.yaw, to: route.place?.id })); } catch { /* private mode */ }
+    try { sessionStorage.setItem('explorer-trip', JSON.stringify({ x: at.x, y: at.y, z: at.floor, yaw: view.yaw, to: route.place?.id, name: route.place?.name })); } catch { /* private mode */ }
   };
   let saved = null;
   try { saved = JSON.parse(sessionStorage.getItem('explorer-trip')); } catch { /* private mode */ }
@@ -71,9 +84,14 @@ async function main() {
   };
   const ui = new UI(campus, guide, {
     start(guided) { playing = true; ui.playing(); view.yaw = player.heading + (still ? 0 : 2.75); follow.cut(); follow.faceFront(1.4); if (guided) go(campus.places.find((p) => p.id === FIRST_ROUTE)); canvas.focus(); },
-    go, stop, auto() { auto = !auto; ui.setAuto(auto); },
+    go, stop,
+    auto() {
+      auto = !auto; ui.setAuto(auto);
+      if (auto && route.place && !swing.aloft && !buses.riding && route.off > 1.5) { const was = onFoot; route.replan(player); onFoot = was || route.total; }      // you wandered off the line
+    },
     player: () => player, route: () => route, talk: talkTo, soon: () => soon,
   });
+  const sound = new Sound();
   const classes = new Classes(guide, { go, player: () => player });
   let soon = classes.soon();
   setInterval(() => { soon = classes.soon(); }, 5000);
@@ -81,7 +99,7 @@ async function main() {
   const useBus = () => {                         // board, get off, or press the bell
     if (!playing || skipping) return;
     if (buses.canLeave) getOff();
-    else if (buses.riding) { buses.bell = true; panel.say('Ding! Stopping at the next stop.'); } else {
+    else if (buses.riding) { buses.bell = true; sound.bell(); panel.say('Ding! Stopping at the next stop.'); } else {
       const b = !swing.aloft && buses.openBus(player);
       if (!b) { if (panel.person) talkTo(panel.person.target); return; }
       buses.board(b, player); auto = false; ui.setAuto(false);
@@ -115,7 +133,7 @@ async function main() {
     Object.assign(player, { x: at.x, y: at.y, z: at.z, floor: at.z, heading: saved.yaw }); view.yaw = saved.yaw;
     playing = true; ui.playing();
     const to = guide.find(saved.to);
-    if (to) go(to);
+    if (to) go(to.venue && typeof saved.name === 'string' ? { ...to, name: saved.name.slice(0, 80) } : to);        // the name has the module code of your class in it
   }
   setInterval(() => playing && save(), 2000);
 
@@ -135,6 +153,11 @@ async function main() {
       // Look a little way ahead to walk smoothly. If a corner gets in the way, follow the line itself for a moment.
       if (down || route.left < nearest - 0.1 || route.left > nearest + 5) { nearest = route.left; caught = tries = 0; } else caught += dt;
       if (caught > 0.5) { careful = 1.2; caught = 0; tries++; }
+      if (tries > 6 && !swing.aloft) {          // no way through: hop over, or under a roof slip past to the start of the line
+        nearest = Infinity; tries = 0;
+        if (!swing.covered()) swing.takeOff(13);
+        else { const [x, y, z] = route.points[0]; Object.assign(player, { x, y, z, floor: z }); route.replan(player); }
+      }
       careful -= dt;
       const [x, y] = down ? [down.x, down.y] : route.ahead(careful > 0 ? 0.25 : 1.6);
       angle = Math.atan2(x - player.x, y - player.y) + (tries > 1 && caught < 0.3 ? (tries % 2 ? 1.2 : -1.2) : 0);      // still stuck: step to one side
@@ -179,6 +202,7 @@ async function main() {
     follow.high = swing.high; follow.rising = swing.mode === 'launch';
     const wide = innerWidth < innerHeight ? 72 : 60;
     follow.update(dt, buses.riding ? 'bus' : swing.mode === 'roof' ? 'roof' : swing.aloft ? 'air' : 'foot', moving ? Math.min(1, player.effort * 1.5) : 0, moving === 'auto', Math.hypot(swing.v.x, swing.v.y), controls.takeLook(), wide);
+    hero.root.visible = view.dist > 0.75;                        // pressed into a corner: look past the player, not through
   }
 
   const v = new THREE.Vector3();
@@ -223,7 +247,7 @@ async function main() {
     hero.update(dt, player, act); swing.show(dt, hero);
     moveCamera(dt, moving); talk.look(dt, camera, player, campus);
     if (route.update(player, dt, swing.aloft || !!buses.riding)) {
-      const p = wanted = route.place; stop();
+      const p = wanted = route.place; stop(); sound.arrive();
       const game = seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
       ui.card(p, rode > 30 ? `You came by campus bus, in ${game}. Walking the route is ${metres(onFoot)}, ${realWalk(onFoot)}.` : swung > 30 ? `You swung over in ${game}. Walking the route is ${metres(onFoot)}, ${realWalk(onFoot)}.` : walked > 30 ? `You walked ${metres(walked)} in ${game}. That is ${realWalk(walked)}.` : 'That was close by.');
       if (!swing.aloft && !buses.riding && innerHeight > 500) follow.faceFront(6, innerWidth < innerHeight);
@@ -231,10 +255,10 @@ async function main() {
     people.watch(player.x, player.y); people.commit();
     document.getElementById('swing').classList.toggle('off', !swing.aloft && swing.covered());
     camera.updateMatrixWorld();
-    world.follow(player.x, player.y, swing.aloft ? campus.height(player.x, player.y, player.z) : player.z, swing.high); world.leaves(view.dist); if (!still) world.tick(performance.now() / 1000); discover(); showPin();
+    world.follow(player.x, player.y, swing.aloft ? campus.height(player.x, player.y, player.z) : player.z, swing.high); world.leaves(view.dist); world.nearest(talk.open ? 0.5 : Math.max(0.5, Math.min(2.4, view.dist * 0.5))); if (!still) world.tick(performance.now() / 1000); discover(); showPin();
     const k = !swing.aloft && !buses.riding && guide.near(player, wanted);
     panel.person = k ? { target: k.target, name: k.target.role === 'food' ? `Staff at ${k.target.name}` : k.target.name, line: k.target.role === 'prof' ? `Teaches ${k.target.code}, ${k.target.title}` : k.target.role === 'stall' ? 'Sample menu and prices' : k.target.what } : null;
-    ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route); panel.update(player, !swing.aloft);
+    ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route); panel.update(player, !swing.aloft); sound.update(dt, player, swing, buses.riding);
   }
   function frame(now) {
     if (PHONE && now - last < 10) return;                       // 60 pictures a second is plenty, even on a 120 Hz phone
@@ -252,6 +276,7 @@ async function main() {
       if (before && time > before * 0.94) { sharpness = Math.min(sharpness / 0.8, PHONE ? 1.6 : 2); settled = true; resize(); } else if (time > 1 / (PHONE ? 40 : 32) && sharpness > least) { before = time; sharpness = Math.max(least, sharpness * 0.8); resize(); } else before = 0;
     }
   }
+  await loading(1);
   renderer.setAnimationLoop(frame);
   // Phones sometimes take the graphics memory back while you use another app. Start again where you were.
   canvas.addEventListener('webglcontextlost', () => { if (playing) save(); });
@@ -266,7 +291,7 @@ async function main() {
   }, 3000);
   ui.ready();
   // Handy when testing from the browser console.
-  window.explorer = { hero, follow, buses, panel, useBus, world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, guide, classes, talkTo, go: (id) => go(guide.find(id)), auto: () => { auto = true; ui.setAuto(true); } };
+  window.explorer = { sound, hero, follow, buses, panel, useBus, world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, guide, classes, talkTo, go: (id) => go(guide.find(id)), auto: () => { auto = true; ui.setAuto(true); } };
 }
 
 main().catch((e) => {

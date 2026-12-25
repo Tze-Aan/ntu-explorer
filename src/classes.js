@@ -35,7 +35,9 @@ export class Classes {
     const v = this.check(true), time = $('class-time').value.match(/^(\d\d):(\d\d)/);
     if (!v) { $('class-venue').focus(); return; }
     if (!time) { $('class-error').textContent = 'Pick the time your class starts.'; return; }
-    this.table.add({ code: $('class-code').value.trim().toUpperCase().slice(0, 12), venue: v.name, day: +$('class-day').value, start: +time[1] * 60 + +time[2], mins: +$('class-length').value });
+    const c = { code: $('class-code').value.trim().toUpperCase().slice(0, 12), venue: v.name, day: +$('class-day').value, start: +time[1] * 60 + +time[2], mins: +$('class-length').value };
+    if (this.table.same(c)) { $('class-error').textContent = 'This class is in your list already.'; return; }
+    this.table.add(c);
     $('class-code').value = $('class-venue').value = $('class-found').textContent = $('class-error').textContent = ''; document.activeElement?.blur?.();
     this.draw(); this.box.scrollTop = 0;
   }
@@ -60,7 +62,10 @@ export class Classes {
     }
     $('class-list').replaceChildren(...table.list.map((c) => {
       const li = document.createElement('li'), go = document.createElement('button'), s = document.createElement('span'), x = document.createElement('button');
-      s.textContent = `${DAYS[c.day].slice(0, 3)} ${clock(c.start)}`; go.append(label(c), s); go.onclick = () => this.go(c);
+      s.textContent = `${DAYS[c.day].slice(0, 3)} ${clock(c.start)}`; go.append(label(c), s);
+      const other = table.clashes(c);          // allowed, because some classes only meet every other week
+      if (other.length) { const w = document.createElement('small'); w.textContent = `Same time as ${other.map(label).join(' and ')}`; go.append(w); }
+      go.onclick = () => this.go(c);
       x.textContent = '✕'; x.ariaLabel = `Remove ${label(c)}`; x.onclick = () => { table.remove(c); this.draw(); };
       li.append(go, x); return li;
     }));

@@ -52,8 +52,22 @@ function grainTexture() {
   t.needsUpdate = true;
   return t;
 }
-const shared = { grain: { value: grainTexture() }, clock: { value: 0 }, seeThrough: { value: 0 }, sunWay: { value: SUN } };
+const shared = { grain: { value: grainTexture() }, clock: { value: 0 }, seeThrough: { value: 0 }, near: { value: 2.4 }, sunWay: { value: SUN } };
 export const seeThrough = (metres) => { shared.seeThrough.value = metres; };       // see "leaf" below
+// People, name boards and speech bubbles closer to the camera than this fade out, so they never fill the screen.
+export const nearest = (metres) => { shared.near.value = metres; };
+export function fadeNear(material, times = 1) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.near = shared.near;
+    shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying float vAway;\nvoid main() {').replace('#include <fog_vertex>', '#include <fog_vertex>\nvAway = -mvPosition.z;');
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', `varying float vAway; uniform float near;
+      void main() {
+        float dots = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+        if (smoothstep(near * ${(times * 0.65).toFixed(2)}, near * ${times.toFixed(2)}, vAway) <= dots * 0.98) discard;`);
+  };
+  material.customProgramCacheKey = () => `near${times}`;
+  return material;
+}
 export const tick = (seconds) => { shared.clock.value = seconds; };
 
 // The sky, seen in one direction. Windows and water use it for their reflections.
