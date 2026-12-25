@@ -86,37 +86,6 @@ export const outfit = (i) => ({
   bag: pick(['#33415c', '#22262b', '#7a4b32', '#4c9a6a', '#b0b5ba'], i * 2),
 });
 
-// Students who stroll back and forth between places, so the campus feels lived in.
-export class Strollers {
-  constructor(lines, people, firstIndex, campus) {
-    this.campus = campus;
-    this.people = people;
-    this.list = lines.map((pts, i) => {
-      const len = [0];
-      for (let k = 1; k < pts.length; k++) len.push(len[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
-      const total = len.at(-1);
-      return { i: firstIndex + i, pts, len, total, at: (total * ((i * 0.37) % 1)), dir: i % 2 ? 1 : -1, speed: 1.3 + (i % 5) * 0.12, side: ((i % 3) - 1) * 0.7, heading: 0, k: 1 };
-    });
-  }
-  update(dt) {
-    for (const s of this.list) {
-      s.at += s.dir * s.speed * dt;
-      if (s.at > s.total) { s.at = s.total; s.dir = -1; }
-      if (s.at < 0) { s.at = 0; s.dir = 1; }
-      while (s.k < s.len.length - 1 && s.len[s.k] < s.at) s.k++;
-      while (s.k > 1 && s.len[s.k - 1] > s.at) s.k--;
-      const a = s.pts[s.k - 1], b = s.pts[s.k], l = s.len[s.k] - s.len[s.k - 1] || 1, t = (s.at - s.len[s.k - 1]) / l;
-      const dx = (b[0] - a[0]) / l, dy = (b[1] - a[1]) / l;
-      s.heading = turn(s.heading, Math.atan2(dx * s.dir, dy * s.dir), dt * 5);
-      const x = a[0] + dx * l * t + dy * s.side, y = a[1] + dy * l * t - dx * s.side;
-      const z = this.campus.height(x, y, a[2] + (b[2] - a[2]) * t + 0.4);
-      s.z = s.z === undefined ? z : s.z + (z - s.z) * Math.min(1, dt * 9);
-      s.x = x; s.y = y;
-      this.people.pose(s.i, x, y, s.z, s.heading, s.at * 2.3, 0.45);
-    }
-  }
-}
-
 // Turns angle a towards b by at most the given amount, the short way round.
 export function turn(a, b, max) {
   const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));

@@ -1,0 +1,40 @@
+{
+"names":["Wei Jie","Priya","Nurul","Jun Hao","Hui Min","Arjun","Farah","Kai Xin","Marcus","Siti","Zhi Hao","Ananya","Xin Yi","Haziq","Rachel","Yong Sheng","Kavya","Daniel","Mei Ling","Irfan","Jia Hui","Rohan","Chloe","Boon Kiat","Aisyah","Ethan","Shu Ting","Vikram","Jasmine","Ryan","Li Ting","Amir","Nicole","Zheng Yang","Divya","Joel","Yu Xuan","Hafiz","Sarah","Ming Wei","Sneha","Isaac","Qi En","Danish","Megan","Jun Wei","Lakshmi","Bryan","Si Hui","Iskandar","Claire","Tze Yang","Meera","Lucas","Jing Wen","Syafiq","Amanda","Kok Leong","Deepa","Gabriel","Wen Xuan","Nadia","Adam","Ying Ying","Karthik","Emma","Jia Jun","Zara","Benedict","Hui Shan","Faris","Olivia"],
+"courses":["Mechanical Engineering","Computer Science","Business","Psychology","Civil Engineering","Biological Sciences","Accountancy","Materials Engineering","Communication Studies","Mathematics","Electrical Engineering","Sociology","Chemistry","English","Data Science","Economics"],
+"kinds":[
+ {"id":"mugger","about":"Lives in the library","topics":["study","exams","sleep"],"hi":["Oh, hi! Good timing, I needed a break from my notes.","Hi. I have exactly four minutes before I must feel guilty."]},
+ {"id":"foodie","about":"Plans the day around lunch","topics":["food","supper","weather"],"hi":["Hello! Have you eaten?","Hey! Quick question: rice or noodles?"]},
+ {"id":"hall","about":"Knows everyone in hall","topics":["hall","supper","cca"],"hi":["Eh, hello! Which hall are you from?","Hey! I feel like I have seen you at a hall event."]},
+ {"id":"commuter","about":"Travels in from the far east","topics":["commute","bus","weather"],"hi":["Hi! Sorry, I just got here. It took a while.","Hey. If I look tired, it is the train ride."]},
+ {"id":"clubber","about":"In three clubs, maybe four","topics":["cca","sleep","friends"],"hi":["Hey hey! Are you here for the meeting? No? Never mind, hi!","Hello! Do you want to join a club? Any club?"]},
+ {"id":"freshie","about":"First year, a little lost","topics":["lost","stars","friends"],"hi":["Hi! Do you know where we are? No, really.","Hello! You look like you know the way around."]},
+ {"id":"senior","about":"Final year, nearly there","topics":["fyp","jobs","change"],"hi":["Hey. Ah, you still have hope in your eyes. Nice.","Hi! Enjoy this place while you can. It goes fast."]},
+ {"id":"exchange","about":"On exchange for a semester","topics":["exchange","food","weather"],"hi":["Hi! I am on exchange, so I say hi to everybody.","Hello! Is it always this warm? Everyone says yes."]},
+ {"id":"coder","about":"Building something, probably","topics":["code","sleep","ai"],"hi":["Hey. Wait, let me save my file. Okay, hi.","Hi! Do you want to see a bug? It is a really good one."]},
+ {"id":"nature","about":"Stops for every bird","topics":["wildlife","walks","weather"],"hi":["Shh, there was a hornbill. Never mind, it left. Hi!","Hello! Did you hear that bird just now?"]},
+ {"id":"artist","about":"Carries a sketchbook everywhere","topics":["art","walks","sleep"],"hi":["Hi! Stay there, the light is really good on you.","Hey. I am drawing people today. You have a good pose."]},
+ {"id":"sporty","about":"On the way to or from training","topics":["sport","food","walks"],"hi":["Hey! Walk with me? I am cooling down.","Hi! Do not mind the sweat. It is mostly humidity."]},
+ {"id":"thinker","about":"Asks big questions at odd hours","topics":["sim","change","friends"],"hi":["Hello. Have we had this conversation before?","Hi. You move differently from everyone else here."]},
+ {"id":"planner","about":"Has a colour-coded timetable","topics":["stars","exams","bus"],"hi":["Hi! You are in my ten-minute buffer. Perfect.","Hello! I planned for one unexpected chat today, so this works."]},
+ {"id":"believer","about":"Trusts the bell curve","topics":["bellcurve","exams","food"],"hi":["Greetings. May your GPA rise.","Hello, friend. May the curve bend your way."]}
+],
+"join":["Oh hey, join us! We were just talking about {about}.","Come, come, we need a third opinion. It's about {about}.","Hi! Squeeze in. You are just in time for {about}."],
+"again":["Oh, it's you again! Hello, hello.","Hey, my friend from just now!","You're back! I was hoping you would come by."],
+"bye":["See you around!","Okay, bye! Take care.","Catch you later!","Bye! Drink some water."],
+"nonews":["Nothing new from me. Try {place}, there's a crowd there now.","My group chat is quiet today. People at {place} might know more."],
+"hellos":["Eh, {name}!","{name}! Long time no see!","Hey {name}, eaten already?","{name}! Later, I'm late!","Yo, {name}."],
+"back":["Yo!","Hello, hello!","Heyyy.","Later, okay?","Haha, bye!"],
+"excuse":["Oops, sorry!","Excuse me, sorry!","After you!"],
+"why":{
+ "Learn":["Just cutting through {place}.","{place}. A friend is waiting there."],
+ "class":["{code}, near {place}. I'm early for once.","I have {code} by {place}. I may or may not have done the tutorial.","{code}, over at {place}. Wish me luck."],
+ "Eat":["{place}. I'm so hungry I could eat my notes.","Getting food at {place}. The queue had better be short."],
+ "Study":["{place}, to study. Or to sit near people who study.","I'm going to {place}. I need a table and some silence."],
+ "Visit":["{place}. I just want a walk and some air.","I'm meeting someone at {place}."],
+ "Help":["{place}. I have a form to sort out.","I'm off to {place}. Paperwork, the real final boss."],
+ "Live":["Back to {place}. My bed misses me.","{place}. I have laundry waiting. It has been waiting since Tuesday."],
+ "Play":["{place}, to sweat a little.","Training at {place}. My legs already know."],
+ "Prof":["To look for {place}. I have one question, and nine follow-up questions."],
+ "break":["No classes until {term}, so I'm taking it slow. ","It's the break until {term}. Bliss. "]
+}
+}

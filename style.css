@@ -158,6 +158,28 @@ body:has(#talk[open]) :is(#stick, #run, #swing, #zip, #jump, #bus, #keys, #pin, 
 #talk small { color: var(--mute); font-size: 13px; line-height: 1.35; }
 #talk a { color: inherit; }
 
+/* What people around you say */
+#bubbles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#bubbles p { position: absolute; left: 0; top: 0; width: max-content; max-width: min(224px, 60vw); padding: 7px 11px 5px; border-radius: 12px 12px 12px 3px; background: rgb(255 255 255 / .94); font-size: 14px; line-height: 1.25; box-shadow: 0 2px 8px rgb(22 38 79 / .2); }
+#bubbles b { display: block; font-size: 12px; color: var(--mute); }
+
+/* Talking with students: a film with black bars, and words along the bottom */
+#scene { width: min(720px, 100%); max-width: none; min-height: 226px; max-height: 62%; overflow-y: auto; margin: auto auto 0; border: 0; border-radius: 18px 18px 0 0; padding: 16px 20px calc(16px + var(--b)); color: #fff; background: var(--navy); }
+#scene[open] { display: flex; flex-direction: column; gap: 10px; outline: none; }
+#scene::backdrop { background: linear-gradient(#0a1020 0 7vh, transparent 7vh); }
+#scene header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+#scene h2 { font-size: 21px; line-height: 1.15; font-weight: 900; color: #ffd24a; }
+#scene small { color: #b9c4de; font-size: 14px; }
+#scene-text { font-size: 19px; line-height: 1.4; min-height: 2.8em; }
+#scene-text i { visibility: hidden; font-style: normal; }
+#scene-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#scene button { flex: none; background: #2b3e70; color: #fff; }
+#scene button:hover { background: #3a5090; }
+#scene-next { align-self: flex-end; min-width: 110px; }
+#scene #scene-next { background: var(--red); }
+#scene-bye { min-height: 40px; padding-inline: 12px; font-size: 15px; }
+body:has(#scene[open]) #hud > :not(#fade) { visibility: hidden; }
+
 /* Settings */
 #settings { width: min(400px, calc(100% - 24px)); max-height: calc(100% - 20px); border: 0; border-radius: 18px; padding: 18px; color: var(--navy); background: #fff; }
 #settings[open] { display: grid; gap: 14px; }
@@ -263,6 +285,12 @@ body:has(#talk[open]) :is(#stick, #run, #swing, #zip, #jump, #bus, #keys, #pin, 
   #talk { width: min(460px, 56%); max-height: calc(100% - 16px); margin: auto calc(8px + var(--r)) calc(8px + var(--b)) auto; padding: 10px 14px; }
   #talk[open] { gap: 8px; }
   #talk-say { min-height: 48px; font-size: 16px; }
+  #scene { min-height: 0; padding: 9px 16px calc(9px + var(--b)); }
+  #scene[open] { gap: 5px; }
+  #scene header div { display: flex; align-items: baseline; gap: 10px; }
+  #scene-text { font-size: 17px; line-height: 1.3; min-height: 2.6em; }
+  #scene-next { position: absolute; right: 16px; bottom: calc(9px + var(--b)); }
+  #scene-choices button { min-height: 40px; padding-inline: 12px; font-size: 15px; }
 }
 /* A very short one */
 @media (max-height: 310px) {

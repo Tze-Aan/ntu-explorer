@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { START, FIRST_ROUTE, WALK_SPEED, RUN_SPEED, PHONE } from './config.js';
 import { loadCampus } from './campus.js';
 import { buildWorld } from './world.js';
-import { People, Strollers, outfit } from './people.js';
+import { People } from './people.js';
 import { Route } from './route.js';
 import { Controls } from './controls.js';
 import { UI, metres, realWalk } from './ui.js';
@@ -15,12 +15,16 @@ import { Buses, BusPanel } from './buses.js';
 import { loadGuide } from './guide.js';
 import { Classes } from './classes.js';
 import { Talk } from './talk.js';
+import { loadLife, forecast } from './life.js';
+import { Scene, Bubbles } from './scene.js';
+import { Secrets } from './secrets.js';
 import { SHADOWS, TONE } from './looks.js';
 import { Sound } from './sound.js';
 
 const canvas = document.getElementById('view');
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const names = (list) => list.map((s) => s.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
 
 // The loading bar. Waits a moment too, so that the browser gets to draw it.
 function loading(share) {
@@ -43,12 +47,12 @@ async function main() {
   const world = await buildWorld(scene, campus, (share) => loading(0.42 + share * 0.38));
   await loading(0.82);
   const buses = new Buses(scene, campus);
-  const guide = await loadGuide(campus);
+  const guide = await loadGuide(campus), life = await loadLife(campus, guide);
   await loading(0.9);
   const skyline = new Skyline(renderer, scene, campus);        // measured before anything that moves is added
-  const people = new People(scene, [...campus.strolls.map((_, i) => outfit(i)), ...buses.crew, ...guide.outfits()]);
-  buses.seat(people, campus.strolls.length); guide.seat(scene, people, campus.strolls.length + buses.crew.length);
-  const strollers = new Strollers(campus.strolls, people, 0, campus);
+  const people = new People(scene, [...life.outfits(), ...buses.crew, ...guide.outfits()]);
+  life.seat(people, 0); buses.seat(people, life.list.length); guide.seat(scene, people, life.list.length + buses.crew.length);
+  const secrets = new Secrets(scene, campus, life.talk.secrets), bubbles = new Bubbles();
   const route = new Route(scene, campus);
 
   const home = campus.places.find((p) => p.id === START);
@@ -92,6 +96,17 @@ async function main() {
     player: () => player, route: () => route, talk: talkTo, soon: () => soon,
   });
   const sound = new Sound();
+  const cut = new Scene(life, { sound, secrets, closed(place, secret) {                 // after a talk with students
+    const s = secret && secrets.find(secret);
+    if (place) go(place);
+    if (s) ui.secret(s, secrets);
+  } });
+  ui.secrets = secrets;
+  const chatWith = (found) => { auto = false; ui.setAuto(false); document.getElementById('card').hidden = true; cut.start(found, player); };
+  const askWeather = () => forecast().then((w) => { life.weather = w; });
+  askWeather(); setInterval(() => { if (!document.hidden) askWeather(); }, 30 * 60000);
+  let left = 0;                                // campus life goes on while you are in another app
+  document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); else if (left && !cut.open) life.skip(Math.min(600, (Date.now() - left) / 1000)); });
   const classes = new Classes(guide, { go, player: () => player });
   let soon = classes.soon();
   setInterval(() => { soon = classes.soon(); }, 5000);
@@ -101,7 +116,7 @@ async function main() {
     if (buses.canLeave) getOff();
     else if (buses.riding) { buses.bell = true; sound.bell(); panel.say('Ding! Stopping at the next stop.'); } else {
       const b = !swing.aloft && buses.openBus(player);
-      if (!b) { if (panel.person) talkTo(panel.person.target); return; }
+      if (!b) { if (panel.person?.found) chatWith(panel.person.found); else if (panel.person) talkTo(panel.person.target); return; }
       buses.board(b, player); auto = false; ui.setAuto(false);
       panel.say(`${b.captain}: Welcome aboard! Hold on tight.`);
     }
@@ -231,8 +246,9 @@ async function main() {
 
   let last = performance.now(), slow = 0, frames = 0, before = 0, settled = false, odd = false;
   function step(dt) {
-    strollers.update(dt); guide.update(dt, player, talk.open ? talk.with : null);
-    buses.update(dt, player, strollers.list, playing && !swing.aloft && !buses.riding);
+    if (playing) cut.update(dt, player);
+    life.update(dt, playing ? player : { x: 90, y: 170 }, playing && !swing.aloft && !buses.riding ? player : null); guide.update(dt, player, talk.open ? talk.with : null); secrets.boar?.update(dt, player);
+    buses.update(dt, player, life.list, playing && !swing.aloft && !buses.riding);
     if (!playing) {
       const t = still ? 0 : performance.now() / 1000 * 0.05;       // slow flight around the spines behind the title
       camera.position.set(120 + Math.sin(t + 0.75) * 250, 78, 200 + Math.cos(t + 0.75) * 250);
@@ -245,7 +261,9 @@ async function main() {
     else { if (!ui.busy) moving = movePlayer(dt); if (!swing.aloft) buses.bump(player); }
     const act = buses.riding ? { pitch: buses.pose.pitch, roll: 0, arms: [[0.5, 0.5], [0.5, 0.5]], legs: [[1.5, -1.4], [1.5, -1.4]] } : swing.pose();
     hero.update(dt, player, act); swing.show(dt, hero);
-    moveCamera(dt, moving); talk.look(dt, camera, player, campus);
+    moveCamera(dt, moving); talk.look(dt, camera, player, campus); cut.look(dt, camera, player, campus);
+    if (cut.open) hero.root.visible = true;
+    if (swing.aloft && playing) life.sighting(player, campus.places.reduce((a, b) => (Math.hypot(b.x - player.x, b.y - player.y) < Math.hypot(a.x - player.x, a.y - player.y) ? b : a)).name);
     if (route.update(player, dt, swing.aloft || !!buses.riding)) {
       const p = wanted = route.place; stop(); sound.arrive();
       const game = seconds < 90 ? `${Math.round(seconds)} seconds` : `${Math.round(seconds / 60)} minutes`;
@@ -255,9 +273,12 @@ async function main() {
     people.watch(player.x, player.y); people.commit();
     document.getElementById('swing').classList.toggle('off', !swing.aloft && swing.covered());
     camera.updateMatrixWorld();
-    world.follow(player.x, player.y, swing.aloft ? campus.height(player.x, player.y, player.z) : player.z, swing.high); world.leaves(view.dist); world.nearest(talk.open ? 0.5 : Math.max(0.5, Math.min(2.4, view.dist * 0.5))); if (!still) world.tick(performance.now() / 1000); discover(); showPin();
-    const k = !swing.aloft && !buses.riding && guide.near(player, wanted);
-    panel.person = k ? { target: k.target, name: k.target.role === 'food' ? `Staff at ${k.target.name}` : k.target.name, line: k.target.role === 'prof' ? `Teaches ${k.target.code}, ${k.target.title}` : k.target.role === 'stall' ? 'Sample menu and prices' : k.target.what } : null;
+    world.follow(player.x, player.y, swing.aloft ? campus.height(player.x, player.y, player.z) : player.z, swing.high); world.leaves(view.dist); world.nearest(talk.open || cut.open ? 0.5 : Math.max(0.5, Math.min(2.4, view.dist * 0.5))); if (!still) world.tick(performance.now() / 1000); discover(); showPin();
+    const free = !swing.aloft && !buses.riding, k = free && guide.near(player, wanted), group = free && !k && !ui.busy && life.close(player);
+    bubbles.update(free && !ui.busy ? life.heardBy(player) : [], camera, campus);
+    const card = document.getElementById('card'), secret = free && !ui.busy && (card.hidden || card.classList.contains('note')) && secrets.here(player);
+    if (secret) { ui.secret(secret, secrets); sound.arrive(); }
+    panel.person = k ? { target: k.target, name: k.target.role === 'food' ? `Staff at ${k.target.name}` : k.target.name, line: k.target.role === 'prof' ? (k.target.code ? `Teaches ${k.target.code}, ${k.target.title}` : `${k.target.tag}: ${k.target.title}`) : k.target.role === 'stall' ? 'Sample menu and prices' : k.target.what } : group ? { found: group, name: names(group.group), line: group.circle ? (group.circle.chat ? `Talking about ${life.talk.about[group.circle.chat.script.topic]}` : 'Taking a break') : life.describe(group.lead), action: group.circle ? 'Join in' : 'Talk' } : null;
     ui.trip(route.place, route.left, route.climb); ui.mini(player, view.yaw, route); panel.update(player, !swing.aloft); sound.update(dt, player, swing, buses.riding);
   }
   function frame(now) {
@@ -291,7 +312,7 @@ async function main() {
   }, 3000);
   ui.ready();
   // Handy when testing from the browser console.
-  window.explorer = { sound, hero, follow, buses, panel, useBus, world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, guide, classes, talkTo, go: (id) => go(guide.find(id)), auto: () => { auto = true; ui.setAuto(true); } };
+  window.explorer = { life, cut, secrets, chatWith, sound, hero, follow, buses, panel, useBus, world, swing, skyline, controls, player, view, route, campus, renderer, scene, camera, step, frame, guide, classes, talkTo, go: (id) => go(guide.find(id)), auto: () => { auto = true; ui.setAuto(true); } };
 }
 
 main().catch((e) => {
