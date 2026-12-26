@@ -37,7 +37,7 @@ export class Guide {
       return this.staff(t, o.shop ? shop(o.shop) : null, o.shop ? null : at(o));
     });
     this.stalls = stalls.map((o) => this.staff({ ...o, kind: 'Eat', role: 'stall', info: 'A sample stall with sample prices, until the real ones are collected.' }, shop(o.shop)));
-    this.profs = profs.list.map((o) => this.staff({ ...o, kind: 'Prof', role: 'prof', checked: profs.checked, info: `${o.code} ${o.title}. A made-up prof with real module information.` }, null, at(o)));
+    this.profs = profs.list.map((o) => this.staff({ ...o, kind: 'Prof', role: 'prof', checked: profs.checked, info: o.code ? `${o.code} ${o.title}. A made-up prof with real module information.` : `${o.title}. A made-up prof.` }, null, at(o)));
     this.study = study.list.map((o) => {
       const place = campus.places.find((p) => p.id === o.place), extra = { what: o.what, area: o.area, quiet: o.quiet, hours: o.hours, note: o.note, print: o.print };
       if (place) return Object.assign(place, extra);
@@ -91,9 +91,18 @@ export class Guide {
     g.fillStyle = '#d8322a'; for (const x of [36, 64, 92]) { g.beginPath(); g.arc(x, 44, 9, 0, 7); g.fill(); }
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
     const material = fadeNear(new THREE.SpriteMaterial({ map }), 1.8);
+    const colors = { Research: '#7fe0ff', 'Hall Life': '#9df07f', Admin: '#ffb38a' };
     this.keepers.forEach((k, i) => {
       people.pose(first + i, k.x, k.y, k.z, k.heading, 0, 0);
       k.bubble = new THREE.Sprite(material); k.bubble.scale.set(0.5, 0.44, 1); k.bubble.position.set(k.x, k.z + 2.2, -k.y); k.bubble.visible = false; scene.add(k.bubble);
+      if (k.target.role !== 'prof') return;
+      // Profs have their name over their head instead, with the module they teach or what else they do.
+      const tag = `[${k.target.code ?? k.target.tag}]`, plate = document.createElement('canvas'), p = plate.getContext('2d'), font = '700 44px Overpass, Arial, sans-serif';
+      p.font = font; const gap = p.measureText(`${tag} `).width; plate.width = Math.ceil(gap + p.measureText(k.target.name).width + 40); plate.height = 68;
+      p.font = font; p.fillStyle = 'rgb(12 18 38 / .72)'; p.beginPath(); p.roundRect(0, 0, plate.width, 68, 10); p.fill();
+      p.textBaseline = 'middle'; p.fillStyle = colors[k.target.tag] ?? '#ffd24a'; p.fillText(tag, 20, 38); p.fillStyle = '#fff'; p.fillText(k.target.name, 20 + gap, 38);
+      const face = new THREE.CanvasTexture(plate); face.colorSpace = THREE.SRGBColorSpace;
+      k.bubble.material = new THREE.SpriteMaterial({ map: face, fog: false }); k.wide = plate.width / 68; k.bubble.center.set(0.5, 0); k.bubble.position.y = k.z + 1.98;
     });
   }
   // People turn towards you when you come close, and wave.
@@ -101,11 +110,13 @@ export class Guide {
     const now = performance.now() / 1000;
     this.keepers.forEach((k, i) => {
       const d = Math.hypot(k.x - player.x, k.y - player.y), close = (d < 6 || k === talking) && Math.abs(k.z - player.z) < 2.5;
-      k.bubble.visible = d < 30 && !talking && Math.abs(k.z - player.z) < 7;
-      if (!close && !k.awake) return;
-      const to = close ? Math.atan2(player.x - k.x, player.y - k.y) : k.home;
+      k.bubble.visible = d < (k.wide ? 45 : 30) && !talking && Math.abs(k.z - player.z) < 7;
+      if (k.wide && k.bubble.visible) { const tall = Math.max(0.24, Math.min(0.75, (d + 4) * 0.028)); k.bubble.scale.set(tall * k.wide, tall, 1); }       // far away it grows a little, so that it can still be read
+      const { guest } = k;                     // a student who has come to ask something
+      if (!close && !k.awake && !guest) return;
+      const to = close ? Math.atan2(player.x - k.x, player.y - k.y) : guest ? Math.atan2(guest.x - k.x, guest.y - k.y) : k.home;
       k.heading = turn(k.heading, to, dt * 4); k.awake = close || Math.abs(Math.sin((k.heading - to) / 2)) > 0.01;
-      this.people.pose(this.first + i, k.x, k.y, k.z, k.heading, 0, 0, close && d > 3.4 && !talking ? { pitch: 0, roll: 0, arms: [2.7 + Math.sin(now * 8) * 0.25, 0], legs: [0, 0] } : null);
+      this.people.pose(this.first + i, k.x, k.y, k.z, k.heading, 0, 0, close && d > 3.4 && !talking ? { pitch: 0, roll: 0, arms: [2.7 + Math.sin(now * 8) * 0.25, 0], legs: [0, 0] } : guest && k.speaking && !close ? { pitch: 0, roll: 0, arms: [0.6 + Math.sin(now * 5) * 0.35, 0.3], legs: [0, 0] } : null);
     });
   }
   // The person close enough to talk to. The one you were on your way to goes first.

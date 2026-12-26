@@ -25,6 +25,13 @@ export async function loadCampus(loaded = () => {}) {
   return new Campus({ ...data, buses }, places, shops);
 }
 
+// A number that changes whenever the walkable ground does. Walks worked out beforehand are only used on the map they were made for.
+export function fingerprint(map) {
+  let h = 7;
+  for (const row of [...map.grid, ...Object.values(map.under)]) for (let i = 0; i < row.length; i += 3) h = (h * 31 + row.charCodeAt(i)) | 0;
+  return h >>> 0;
+}
+
 export function insideRings(rings, x, y) {
   let inside = false;
   for (let k = 0; k < rings.length; k++) {                  // asked very often while the map loads, so kept plain

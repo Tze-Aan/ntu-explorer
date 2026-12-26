@@ -48,6 +48,9 @@
 <link rel="modulepreload" href="src/guide.js">
 <link rel="modulepreload" href="src/classes.js">
 <link rel="modulepreload" href="src/talk.js">
+<link rel="modulepreload" href="src/life.js">
+<link rel="modulepreload" href="src/scene.js">
+<link rel="modulepreload" href="src/secrets.js">
 <link rel="modulepreload" href="src/sound.js">
 <link rel="modulepreload" href="src/shows.js">
 <link rel="modulepreload" href="src/acts.js">
@@ -68,6 +71,7 @@
 </section>
 
 <div id="hud" hidden>
+  <div id="bubbles" aria-hidden="true"></div>
   <section id="trip" aria-live="polite">
     <div id="trip-text"><b id="trip-name"></b><span id="trip-left"></span></div>
     <div class="row">
@@ -140,6 +144,12 @@
   <div id="talk-say" aria-live="polite"></div>
   <div id="talk-ask" class="row"></div>
   <small id="talk-note"></small>
+</dialog>
+<dialog id="scene" tabindex="-1" autofocus>
+  <header><div><h2 id="scene-name"></h2><small id="scene-about"></small></div><button id="scene-bye">Leave</button></header>
+  <p id="scene-text" aria-hidden="true"></p><p id="scene-read" aria-live="polite"></p>
+  <div id="scene-choices" class="row"></div>
+  <button id="scene-next" class="primary">Next</button>
 </dialog>
 <dialog id="shows" autofocus>
   <header><h2>What's on</h2><span id="shows-seen"></span><button id="shows-close" aria-label="Close">Close</button></header>

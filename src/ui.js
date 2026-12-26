@@ -113,10 +113,17 @@ export class UI {
     if (small) this.cardTimer = setTimeout(() => { $('card').hidden = true; }, 9000);
   }
 
+  // A small thing to find, now found.
+  secret(s, all) {
+    $('card-kind').textContent = `Secret ${all.found.size} of ${all.list.length}`; $('card-name').textContent = s.name; $('card-info').textContent = s.found; $('card-stats').textContent = '';
+    $('card-talk').hidden = true; $('card-next').classList.add('primary');
+    clearTimeout(this.cardTimer); $('card').classList.remove('note'); $('card').hidden = true; void $('card').offsetWidth; $('card').hidden = false;
+  }
+
   // ---- Place picker ----
   openPlaces() {
     $('card').hidden = true; $('search').value = ''; this.kind = ''; this.only.clear();
-    $('found').textContent = `${this.found.size} of ${this.campus.places.length} places found`;
+    $('found').textContent = `${this.found.size} of ${this.campus.places.length} places, ${this.secrets?.found.size ?? 0} of ${this.secrets?.list.length ?? 0} secrets found`;
     // On a small screen the map opens close to where you are. On a big one it shows the whole campus.
     const me = this.on.player();
     this.at = { zoom: Math.min(innerWidth, innerHeight) < 600 ? 2.2 : 1, x: me.x, y: me.y };
@@ -130,7 +137,7 @@ export class UI {
       const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('span');
       b.append(p.name, s); b.onclick = () => this.choose(p); li.append(b);
       s.textContent = far < 12 ? 'You are here' : ['Eat', 'Study', 'Help'].includes(this.kind) ? metres(far) : KIND[p.kind];
-      const more = [now?.text, p.halal ?? p.muslim, p.veg, p.quiet, p.print, p.role === 'prof' && `${p.code} ${p.title}`, p.role === 'stall' && 'Sample menu', (p.venue || (p.kind === 'Help' && this.kind === 'Help')) && p.info].filter(Boolean);
+      const more = [now?.text, p.halal ?? p.muslim, p.veg, p.quiet, p.print, p.role === 'prof' && `${p.code ?? `${p.tag}:`} ${p.title}`, p.role === 'stall' && 'Sample menu', (p.venue || (p.kind === 'Help' && this.kind === 'Help')) && p.info].filter(Boolean);
       if (more.length) { const d = document.createElement('small'); d.textContent = more.join(' · '); d.classList.toggle('open', !!now?.open); b.append(d); }
       return li;
     });

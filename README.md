@@ -23,7 +23,7 @@ Then open the address it prints. On Vercel, import this repository, choose the "
 | Swing | Hold F | Hold Swing, slide your thumb to turn |
 | Shoot up above the rooftops for a view of campus | Q | Zip |
 | Up there: pull yourself to a roof ahead, or dash | Q again | Zip again |
-| Talk to someone | E next to them | The Talk button |
+| Talk to someone, or join a conversation | E next to them, then Enter and 1 to 5 | The Talk or Join in button |
 | See who performs where and when, cheer at a show | E at a show | What's on, then the Cheer button |
 | Board a bus | Walk in at an open door, or E | Walk in at an open door, or the Board button |
 | On the bus: press the bell, get off at a stop | E | The button that appears |
@@ -38,6 +38,16 @@ It plays upright or sideways. On Android, tap Settings, then Full screen, or use
 Phones get softer shadows and simpler trees in the distance, and the picture gets less sharp by itself if the phone cannot keep up. The settings are the places that mention `PHONE` in `src/`.
 
 Your character is Orbie, named after the golden orb-weaver spiders of Singapore's forests. The golden silk holds on to walls and trees ahead of him, never to a roof overhead, and a gold ring shows where it will hold next. In open ground it becomes a sail and Orbie glides. Guided routes wait while you are in the air and carry on from where you land, and new places are only found on foot.
+
+## Campus life
+
+72 students go about their day by themselves. Where they head depends on the time in Singapore and on whether it is term: canteens at lunch, halls at night, lecture theatres on a school day. They stop to talk, visit profs, and pass news on to each other, so what one of them tells you may have come from someone on the other side of campus. It carries on where you can't see it, and catches up (by up to 10 minutes) when you come back from another app.
+
+Walk up to a group and join in, or stop someone on their own. Each student has a few topics they care about. Eight secrets are hidden around campus: people drop hints, and then you can go and look.
+
+Everyone is made up, and so is everything they say to each other. Conversations are written in `data/chatter.json`, not made by an AI while you play. The weather they mention is the real two-hour forecast from [data.gov.sg](https://data.gov.sg) ([licence](https://data.gov.sg/open-data-licence)). The facts behind the secrets come from [NTU's Campus Art Trail](https://www.ntu.edu.sg/life-at-ntu/museum/campus-art-trail) and [Roots.gov.sg](https://www.roots.gov.sg/places/places-landing/places/national-monuments/former-nanyang-university-library-and-administration-building-memorial-and-arch).
+
+Profs have their name and module over their heads, such as `[MH1810] Prof Cal Culus`. Some mostly do research, look after a hall or run a school, and their tag says that instead.
 
 ## My classes, food, study spots and people
 
@@ -57,6 +67,8 @@ The groups, their names and their members are made up, on purpose. The kinds of 
 
 | To change | Edit |
 |---|---|
+| Student names, courses, personalities and greetings | `data/students.json` |
+| Conversations, news and secrets. `A`, `B` and `C` are the speakers, `replies` is what you can say | `data/chatter.json` |
 | The names of the game and character, speeds, first route | `src/config.js` (and `<title>` in `index.html`) |
 | Places, their descriptions and positions | `data/places.json` |
 | Shop signs | `data/shops.json` |
@@ -147,7 +159,10 @@ for t in "buildings building" "transportation segment" "base infrastructure" "ba
 done
 python3 tools/fetch_terrain.py map-data
 python3 tools/build_map.py map-data
+node tools/build_walks.mjs
 ```
+
+The last step works out the walks that students take. Run it again after moving a place or a prof as well. If it is left out after the map changes, the students fall back to the shorter walks inside `campus.json`.
 
 The map is made only from the open data above. Photos and Street View were used to look and compare, never copied.
 
