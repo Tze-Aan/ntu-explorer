@@ -24,9 +24,14 @@ DROP = [(803, 303), (784, 308), (822, 298), (875, 283), (870, 323), (858, 328), 
 def dropped(q): return any(q.contains(g.Point(p)) or q.distance(g.Point(p)) < 1 for p in DROP)
 
 HALLS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'halls.json')))      # name boards, porches, palms and parking at the halls
-HALL_CLEAR = unary_union([g.Point(b[2], b[3]).buffer(5) for b in HALLS['boards']] + [g.Point(b[1], b[2]).buffer(9) for b in HALLS['porches']] + [g.Point(x, y).buffer(r) for x, y, r in HALLS['clear']] + [g.LineString([b[:2], b[2:4]]).buffer(4) for b in HALLS['bays']])
+HALL_CLEAR = unary_union([g.Point(b[2], b[3]).buffer(5) for b in HALLS['boards']] + [g.Point(b[1], b[2]).buffer(9) for b in HALLS['porches']] + [g.Point(x, y).buffer(r) for x, y, r in HALLS['clear']] + [g.LineString([b[:2], b[2:4]]).buffer(4) for b in HALLS['bays']] + [box(792, 629, 808, 653)])
 RED_YARD = g.Point(54, 584).buffer(13)                                                    # the yard with the round island at Hall 3
 RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9).union(g.Point(56, 588).buffer(16))                                 # the brick road between Halls 3 and 16
+# Car parks and brick yards that the open map leaves out, after satellite views
+CAR_PARKS = [P([(-101.8, -317.2), (-86.4, -300.2), (-61.6, -322.6), (-77, -339.6)])]           # between S1 and S2
+CAR_AISLES = unary_union([g.LineString([(-95.4, -303.6), (-64.2, -331.8)]).buffer(2.9)])                     # the lane between the rows
+BRICK_YARD = unary_union([box(794.6, 631.5, 806.5, 651)])                                 # in front of the Nanyang Executive Centre
+BRICK_ROAD = unary_union([box(800, 585, 818, 690), box(838, 640, 985, 870)])                      # and the drives of Nanyang Meadows
 LAYBY = g.Polygon([(52, -203.6), (75.4, -227), (72.6, -229.2), (49.4, -206)])                   # brick lay-by on the road side of South Spine
 PAVERS = unary_union([g.Point(b[1], b[2]).buffer(27) for b in HALLS['porches']])
 UMBRELLAS = [(87.5, -351.5), (90.6, -357.4), (96, -360.8)]                      # white umbrella roofs outside the South Spine canteen
@@ -46,6 +51,8 @@ YARDS += [P([(98.7, 829.5), (110.8, 838.7), (116.2, 831.5), (103.7, 822.8), (99,
 SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2, 'redhall'), ((437, 591), 4, 'redhall'),       # the main buildings of Halls 8 to 11
         ((468, -138), 3, 'hall'), ((-19, 523), 1, 'hall'),
         ((533, 114), 1, 'hall'), ((924, 1118), 2, 'hall'), ((582, -46), 2, 'hall'), ((726, 1172), 1, 'hall')]                          # Students Walk: one long floor under a red roof; Nanyang Avenue's north end                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
+HIGH = [((181, -106), -9.6)]                                                              # Block S3.1: three storeys above the car park
+def high(q): return next((h for p, h in HIGH if q.distance(g.Point(p)) < 1), None)
 def seen(q, fl, style):
     for p, f, s in SEEN:
         if q.contains(g.Point(p)): return f, s
