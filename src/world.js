@@ -40,7 +40,7 @@ export async function buildWorld(scene, campus, pause = async () => {}) {
   await pause(0.75);
   northSpine(scene, campus, kit);
   const hip = (b, z, rise, color = '#8f5c4d') => { const g = bucket(); hipRoof(g, b, z, rise, 0.9); g.nor = []; scene.add(toMesh(g, lambert({ color, map: tiles, side: THREE.DoubleSide }, 'wall'), { cast: true })); };
-  halls(campus, { scene, kit, lambert, canvasTexture, CYL, hip });
+  halls(campus, { scene, kit, lambert, canvasTexture, CYL, LEAF, hip });
   landmarks(campus, { box, scene, kit, toMesh, bucket, addFlat, lambert, canvasTexture, bush, CYL, BLOCK, LEAF, hip });
   linkway(campus, kit);
   coveredWalks(scene, campus, kit);

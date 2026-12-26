@@ -20,12 +20,13 @@ P, box = g.Polygon, g.box
 # ---- Not buildings: courts, pools, steps and covered walks that the map calls buildings ----
 DROP = [(803, 303), (784, 308), (822, 298), (875, 283), (870, 323), (858, 328), (860, 287), (847, 290), (910, 529), (741, 501), (765, 500),
         (375, 273), (-306, 475), (-276, 525), (-270, 486), (-291, 578), (-132, -81), (58, -25), (-60, 274), (-245, -418), (-238, -389), (246, -96), (860, 478), (396, -160),
-        (899, 315), (884, 319), (890, 279), (772, 423), (-428, 518), (-343, 514), (479, 1052), (453, 620), (452, 749)]
+        (899, 315), (884, 319), (890, 279), (772, 423), (-428, 518), (-343, 514), (479, 1052), (453, 620), (452, 749), (702, -148), (529, 989), (452, 717)]
 def dropped(q): return any(q.contains(g.Point(p)) or q.distance(g.Point(p)) < 1 for p in DROP)
 
 HALLS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'halls.json')))      # name boards, porches, palms and parking at the halls
 HALL_CLEAR = unary_union([g.Point(b[2], b[3]).buffer(5) for b in HALLS['boards']] + [g.Point(b[1], b[2]).buffer(9) for b in HALLS['porches']] + [g.Point(x, y).buffer(r) for x, y, r in HALLS['clear']] + [g.LineString([b[:2], b[2:4]]).buffer(4) for b in HALLS['bays']])
-RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9)                                 # the brick road between Halls 3 and 16
+RED_YARD = g.Point(54, 584).buffer(13)                                                    # the yard with the round island at Hall 3
+RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9).union(g.Point(56, 588).buffer(16))                                 # the brick road between Halls 3 and 16
 PAVERS = unary_union([g.Point(b[1], b[2]).buffer(27) for b in HALLS['porches']])
 # ---- Yards inside buildings, open to the sky ----
 YARDS = [P([(-244, -74), (-206, -74), (-203, -102), (-241, -108)]),                      # Biological Sciences: a lawn with a round pavilion
@@ -34,6 +35,15 @@ YARDS = [P([(-244, -74), (-206, -74), (-203, -102), (-241, -108)]),             
 EXTRA = [(P([(632, 272), (647, 275), (671, 262), (671, 238), (645, 236), (622, 244)]), 'hall', 1),      # the roof over the middle of Hall 2
          (rect(480, 1057, 41, 38, 28).difference(rect(481, 1057, 17, 14, 28)), 'hall', 3)]                 # the square block with a garden in the middle beside Graduate Hall 2
 SLOTS = [(703, -84), (727, -108), (625, -138), (652, -161)]                               # Hall 5: rings round a narrow yard
+# The map outlines of Halls 9 to 11 include the open porch at the entrance, which is drawn by itself.
+YARDS += [shapely.affinity.rotate(box(x - 5.2, y - 4.6, x + 5.2, y + 4.6), -face, origin=(x, y)) for _, x, y, face in HALLS['porches']]
+# How many storeys a building has, and its walls, where Street View shows something else than the map: a point inside it, storeys, style
+SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2, 'redhall'), ((437, 591), 4, 'redhall'),       # the main buildings of Halls 8 to 11
+        ((468, -138), 3, 'hall'), ((-19, 523), 1, 'hall')]                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
+def seen(q, fl, style):
+    for p, f, s in SEEN:
+        if q.contains(g.Point(p)): return f, s
+    return fl, style
 def opened(q):
     q = q.difference(unary_union(YARDS))
     if q.geom_type == 'Polygon' and not q.interiors and any(q.contains(g.Point(p)) for p in SLOTS):
@@ -53,11 +63,11 @@ ROOFS = [(box(-40, 440, 140, 660), ('limehall',), 'tile', '#a8654c'), (box(600, 
          (box(-140, 535, 420, 1010), H, 'tile', '#7a5344'),                                 # Halls 12 to 15
          (box(250, -90, 760, 400), H, 'tile', '#96634c'), (box(590, -440, 800, -200), H, 'tile', '#85503f'),
          (box(-60, 160, 100, 285), H, 'flat', '#d9d6cd')]
-TILED = [((648, -84), '#96634c'), ((791, 548), '#7d4f45'), ((748, 567), '#7d4f45'), ((647, 1066), '#7a5344'), ((242, 275), '#96634c'), ((236, 253), '#96634c')]
+TILED = [((-19, 523), '#747a7d'), ((648, -84), '#96634c'), ((791, 548), '#7d4f45'), ((748, 567), '#7d4f45'), ((647, 1066), '#7a5344'), ((242, 275), '#96634c'), ((236, 253), '#96634c')]
 CAPS = [((685, -123), '#8fa9a6'), ((751, 639), '#d8cfc0'), ((477, 308), '#a3a5a2'), ((437, 286), '#a9aaa5'), ((476, 333), '#a9aaa8'), ((-36, -258), '#ddd6c6'), ((-71, -285), '#ddd6c6'), ((741, 247), '#c9c5ba'), ((-184, 536), '#9fb3b6'), ((827, 856), '#b5b0a5'), ((715, -300), '#9a5a4e'), ((640, -330), '#9a5a4e'), ((-252, -60), '#a9a8a2'), ((-298, -120), '#a7a69f'),
         ((-126, 156), '#c9c5bb'), ((-126, 159), '#c9c5bb'), ((-143, 214), '#d5d1c8'), ((-243, 75), '#a3a29a'), ((-194, 76), '#b08a5f'), ((-161, 74), '#cbb88f'), ((-131, 75), '#4f7480'),
         ((-234, 161), '#a9a79f'), ((180, 124), '#7f8f5c'), ((178, 360), '#e3e2dc'), ((-64, 396), '#5f6468'), ((912, 380), '#8b929c'), ((761, 471), '#a5a59f'),
-        ((-19, 523), '#e9e8e2'), ((-393, 347), '#cfd0cd'), ((770, 521), '#8d9396'), ((726, 503), '#cfd2cf'), *[(p, '#a9adab') for p in ((909, 460), (924, 460), (926, 469), (933, 473), (935, 455), (936, 461), (942, 472))], ((230, -381), '#c9c3b6')]
+        ((-393, 347), '#cfd0cd'), ((770, 521), '#8d9396'), ((726, 503), '#cfd2cf'), *[(p, '#a9adab') for p in ((909, 460), (924, 460), (926, 469), (933, 473), (935, 455), (936, 461), (942, 472))], ((230, -381), '#c9c3b6')]
 # High blocks with tiled roofs round a flat middle: Nanyang Heights, Nanyang View, the Meadows
 MANSARD = [box(520, 560, 720, 700), box(850, 590, 930, 640)]
 def mansard(q): return any(b.contains(q.representative_point()) for b in MANSARD)
@@ -175,7 +185,8 @@ GAP = P([(-100, 240), (-40, 240), (80, 360), (66, 400), (20, 400), (-110, 290)])
 WORKS = box(-460, -440, -225, 100)
 POND = P([(829 + 11 * math.cos(i * 1.257), 86 + 11 * math.sin(i * 1.257)) for i in range(5)])
 LAWN = [P([(222, -70), (232, -128), (300, -118), (345, -80), (335, 0), (262, 0), (262, -55)]), P([(25, -110), (80, -60), (104, -40), (106, -62), (60, -112), (35, -140)]), P([(130, -440), (150, -440), (110, -390), (60, -420), (40, -440)])]
-COVERED = [[(-33.7, -151.6), (8, -189.5)], [(207, 90), (207, 190)], [(244, -112), (238, -57)], [(-321.5, 538), (-321.5, 449)]]
+COVERED = [[(453, -130), (462, -124.6), (471, -119.4)],       # up the slope to Hall 4
+           [(-33.7, -151.6), (8, -189.5)], [(207, 90), (207, 190)], [(244, -112), (238, -57)], [(-321.5, 538), (-321.5, 449)]]
 
 # Things that run beside a road, seen in Street View. Kind, road, from, to, how far from the middle of the road, and a point on the right side.
 #   site = green fence of a building site, hedge = low hedge, tall = high hedge, rail = crash barrier

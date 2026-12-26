@@ -195,6 +195,7 @@ for q, p, name in raw:
     if any(q.intersection(o).area > .5 * q.area for o in (north, plaza_b, south, admin_link)): continue
     fl = p.get('num_floors') or FLOORS.get(name) or (1 if q.area < 160 else 3)
     style = STYLE.get(name) or hall_style(name, q, fl)
+    fl, style = real.seen(q, fl, style)
     if style == 'reservoir': fl = 1
     if name and 'Pavilion' in name and 'Lake' not in name: style, fl = 'pavilion', 1
     for q in big(real.opened(q).difference(unary_union([f[0] for f in floors] + [t[0] for t in stairs]).buffer(.05))):
@@ -287,7 +288,8 @@ for s, p, name in load('segment'):
     elif c in ('service', 'unknown', 'track'): roads.append(s.buffer(2.6))
 built = unary_union([solid, opened])
 motorway = unary_union(motorways).intersection(area).difference(built)
-road = unary_union(roads + motorways).intersection(area).difference(built)
+islands = unary_union([g.Point(x, y).buffer(r) for x, y, r in real.HALLS['islands']])       # planted, in the middle of the road
+road = unary_union(roads + motorways).intersection(area).difference(built).difference(islands)
 # The blue cycling path runs along the outer, forest side of Nanyang Crescent and Nanyang Drive (Street View, July 2024).
 def road_named(*names): return unary_union([s for s, p, n in load('segment') if p['subtype'] == 'road' and n in names]).intersection(area)
 loop = shapely.line_merge(road_named('Nanyang Crescent', 'Nanyang Drive').intersection(unary_union([g.box(-330, 95, 545, 1200), g.box(700, 370, 1000, 1100)])))
@@ -622,6 +624,7 @@ for q in gardens: block_out(q, L2, L2 + 1)
 for x, y, r in rounds: block_out(g.Point(x, y).buffer(r), L2, 30)
 for x, y, r in fins: block_out(g.Point(x, y).buffer(r), L2, 9)
 for x, y, z, h in pillars: block_out(g.Point(x, y).buffer(.4), z, z + h, .7)
+for x, y, r in real.HALLS['islands']: block_out(g.Point(x, y).buffer(r - .3), -99, 99, .3)
 for b in real.HALLS['boards']: block_out(g.Point(b[2], b[3]).buffer(.6), -99, 99, .4)
 for x, y in columns: block_out(g.Point(x, y).buffer(.4), B5, B5 + 9, .7)
 for x, y, z, _ in tables: block_out(g.Point(x, y).buffer(.9), z, z + 1, .4)
@@ -784,8 +787,8 @@ json.dump({'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, '
            'hive': {'x': round(hc.x, 1), 'y': round(hc.y, 1), 'z': B5, 'towers': towers, 'columns': columns}, 'pillars': pillars,
            'terrain': land.export(), 'floors': [dict(rings=rings(q), z=round(z, 2), ceiling=c and round(c, 2), look=k, above=above, thin=thin) for q, z, c, k, above, thin in floors],
            'stairs': [dict(rings=rings(q), a=[round(v, 2) for v in a], za=round(za, 2), b=[round(v, 2) for v in b], zb=round(zb, 2), ceiling=c and round(c, 2), above=above) for q, a, za, b, zb, c, above in stairs],
-           'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'lifts': lifts, 'halls': {k: real.HALLS[k] for k in ('boards', 'porches')}, 'gardens': [[round(v, 1) for v in q.bounds] for q in gardens], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
-           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water.difference(swim), swim=swim, plaza=plaza.difference(hive.buffer(5).union(real.NORTH_HILL)), flag=plaza.intersection(hive.buffer(5).union(real.NORTH_HILL)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, redpave=road.intersection(real.RED_ROAD), pavers=road.difference(motorway).intersection(real.PAVERS), road=road.difference(motorway), motorway=motorway, yellow=yellow, bands=bands, dirt=dirt, works=works).items()},
+           'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'lifts': lifts, 'halls': {k: real.HALLS[k] for k in ('boards', 'porches', 'islands')}, 'gardens': [[round(v, 1) for v in q.bounds] for q in gardens], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
+           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water.difference(swim), swim=swim, plaza=plaza.difference(hive.buffer(5).union(real.NORTH_HILL)), flag=plaza.intersection(hive.buffer(5).union(real.NORTH_HILL)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, redpave=road.intersection(real.RED_ROAD).union(real.RED_YARD.difference(unary_union([built, islands, path]))), pavers=road.difference(motorway).intersection(real.PAVERS), road=road.difference(motorway), motorway=motorway, yellow=yellow, bands=bands, dirt=dirt, works=works).items()},
            'pads': [[c, shapes(q)] for c, q in pads], 'track': shapes(real.track_out.difference(real.field)), 'trackEnd': shapes(real.D_AREA), 'lanes': [[[round(v, 1) for v in p] for p in l] for l in real.LANES], 'lines': [[[round(v, 1) for v in p] for p in l] for l in real.LINES],
            'courts': real.COURTS, 'bays': bays, 'dashes': dashes, 'zebras': zebras, 'kerbs': kerbs, 'poles': poles, 'lamps': lamps, 'beside': [[k, [[round(x, 1), round(y, 1)] for x, y in l.coords]] for k, l in beside], 'strolls': strolls}, open(OUT, 'w'), separators=(',', ':'))
 print(len(buildings), 'buildings', len(pillars), 'pillars', len(trees), 'trees', len(panels), 'panels', os.path.getsize(OUT) // 1024, 'KB')
