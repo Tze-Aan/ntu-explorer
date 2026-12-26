@@ -8,7 +8,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 
 C = 5            # metres between height points
 CANOPY = 7.0     # how much higher the satellites see the ground in a forest
-LEVEL1 = 52.0    # height of Level 1 above sea level, read from the surface models
+LEVEL1 = 56.5    # height of Level 1 above sea level: the forecourt of Tan Chin Tuan LT is at about 58 in the surface models
 
 pool = ThreadPoolExecutor(4)
 def distance(q, pts):

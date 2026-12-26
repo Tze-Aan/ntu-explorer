@@ -12,6 +12,8 @@ export function landmarks(campus, t) {
   foodLane(campus, t);
   southSpine(campus, t);
   aiaCanopy(campus, t);
+  roundTower(campus, t);
+  koufu(campus, t);
   deckGardens(campus, t);
   libraryRing(campus, t);
   heritageGround(campus, t);
@@ -62,8 +64,8 @@ function plazaRoof(campus, { scene, kit, toMesh, bucket, lambert, canvasTexture 
   for (const x of [-87, -76.2]) tree(x, 224, 1.1, 0.55);
   // Big slow ceiling fans
   for (const [x, y] of [[-80, 204], [-80, 215], [-37, 134], [-37, 158], [-37, 182]]) { const h = HIGH(x, y) - 3.2; kit.bar('#3b4043', [x, y, h], [x, y, h + 3], 0.1); for (let i = 0; i < 5; i++) { const a = i * 1.2566; kit.bar('#53595c', [x, y, h], [x + Math.cos(a) * 3, y + Math.sin(a) * 3, h], 0.32, null, 0.06); } }
-  // White flat roofs on both sides of the open lane to the west, and a square one over the bridge on Level 2.
-  for (const [x, y, w, d, h] of [[-123, 190, 27, 5.6, 3.5], [-123, 177.8, 27, 5.6, 3.5], [-98, 184, 15.4, 9.4, 8.4]]) {
+  // White flat roofs on both sides of the open lane to the west.
+  for (const [x, y, w, d, h] of [[-123, 190, 27, 5.6, 3.5], [-123, 177.8, 27, 5.6, 3.5]]) {
     kit.box(WHITE, x, y, h, w, d, 0.35);
     for (const u of [-w / 2 + 1, w / 2 - 1]) for (const v of [-d / 2 + 0.5, d / 2 - 0.5]) kit.box(WHITE, x + u, y + v, campus.land(x + u, y + v), 0.28, 0.28, h - campus.land(x + u, y + v));
   }
@@ -95,6 +97,85 @@ function foodLane(campus, { scene, kit, toMesh, bucket, addFlat, lambert, bush, 
     for (const [u, h, r] of [[-0.3, 1.05, 0.4], [0.32, 1.35, 0.36], [0.05, 1.85, 0.46]]) bush(kit, x + u, y, z + h, r, i);
   });
 }
+// Block N2.1's round tower: white panels below, two floors of glass set back behind columns, a white ring, and leaning glass with crossed white fins.
+function roundTower(campus, { scene, kit, toMesh, bucket, lambert, wallTexture, canvasTexture, addFlat, CYL }) {
+  const at = (deg, off, h) => { const a = turnTo(deg); return [-136 + (26.6 + off) * Math.cos(a), 211.2 + (20.4 + off) * Math.sin(a), h]; };
+  const band = (to, a0, a1, o0, h0, o1, h1, wide = 4) => {
+    const n = Math.round((a1 - a0) / 5);
+    for (let i = 0; i < n; i++) {
+      const p = a0 + ((a1 - a0) * i) / n, q = a0 + ((a1 - a0) * (i + 1)) / n, k = to.pos.length / 3;
+      for (const [d, o, h] of [[p, o0, h0], [q, o0, h0], [q, o1, h1], [p, o1, h1]]) { const [x, y, z] = at(d, o, h); to.pos.push(x, z, -y); to.uv.push((d * 0.42) / wide, h / 4.3); }
+      to.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    }
+  };
+  const glass = bucket(), white = bucket(), grey = bucket();
+  band(glass, 90, 248, 0.2, 0, 2, 8.4); band(white, 90, 270, 0.9, -2.6, 0.9, 0.1); band(white, 90, 270, 0.9, 0.1, 0.2, 0.1); band(white, 90, 270, -1.6, -2.6, 0.9, -2.6); band(white, 90, 270, 3, 8.4, 3, 9.6); band(white, 90, 270, 0, 8.4, 3, 8.4);
+  band(grey, 248, 270, 0.1, 0, 0.9, 3.5); band(glass, 248, 270, 0.9, 3.5, 2, 8.4);
+  scene.add(toMesh(glass, lambert({ map: wallTexture('glass'), color: '#b9d4ea', side: THREE.DoubleSide }), { cast: true }));
+  scene.add(toMesh(white, lambert({ color: '#efefeb', side: THREE.DoubleSide }), { cast: true })); scene.add(toMesh(grey, lambert({ color: '#b4b5b0', side: THREE.DoubleSide }), { cast: true }));
+  for (let d = 92; d < 268; d += 4.2) for (const s of [-1, 1]) if (d + s * 3 < 270 && d + s * 3 > 90 && (d < 246 || s < 0)) kit.bar('#f2f3f1', at(d, 0.55, 0.1), at(d + s * 3, 2.35, 8.4), 0.13, null, 0.26);
+  for (let d = 97; d < 268; d += 17) { const [x, y] = at(d, -0.5); kit.add(CYL, '#e9e9e5', x, y, -5.6, 0.45, 6, 0.45); }
+  const lid = bucket(); addFlat(lid, [Array.from({ length: 37 }, (_, i) => at(90 + i * 5, 3).slice(0, 2))], 8.9, true, null, 4); scene.add(toMesh(lid, lambert({ color: '#a9aaa6' }), { cast: true }));
+  for (const [x, y, w, d, h] of [[-143, 222, 9, 6, 2.2], [-150, 214, 12, 1, 1], [-150, 210, 12, 1, 1], [-146, 203, 7, 5, 1.8], [-141, 212, 5, 7, 2.4]]) kit.box('#c9c9c4', x, y, 8.9, w, d, h);
+  // The way in from the road, four storeys below the plaza: tinted glass, brass doors and a flat glass porch
+  const g0 = campus.land(-168.5, 185) + 0.1, X = -166.75;
+  for (const [x, a, b] of [[-163.3, 150.6, 168], [X, 176, 189.6]]) { const h = campus.land(x - 1.5, (a + b) / 2) + 1; kit.box('#24343f', x, (a + b) / 2, h, 0.3, b - a, 2.6); for (let y = a + 0.1; y < b; y += 3.2) kit.box('#d9dcda', x - 0.1, y, h, 0.3, 0.16, 2.6); }
+  kit.box('#2c3a42', X - 0.15, 183, g0, 0.4, 9, 3.5); for (const y of [180.4, 182.1, 183.9, 185.6]) kit.box('#a98f56', X - 0.4, y, g0, 0.14, 0.2, 2.8); kit.box('#a98f56', X - 0.4, 183, g0 + 2.8, 0.2, 5.6, 0.45);
+  kit.box('#8fb3bd', -169.6, 183, g0 + 4, 5.8, 13, 0.1, 0, { transparent: true, opacity: 0.55 }); for (let y = 176.7; y <= 189.6; y += 2.52) kit.box('#dfe3e2', -169.6, y, g0 + 3.86, 5.8, 0.14, 0.26); for (const x of [-172.4, -166.8]) kit.box('#dfe3e2', x, 183, g0 + 3.86, 0.16, 13, 0.26);
+  for (const y of [178.4, 187.6]) kit.add(CYL, '#efe9da', -169, y, g0 + 1.9, 0.5, 4.2, 0.5);
+  const name = canvasTexture(256, 96, (g) => { g.fillStyle = '#5a6f8f'; g.font = '700 76px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N2.1', 128, 52); });
+  const [x, y] = [-162.9, 206], sign = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.6), new THREE.MeshLambertMaterial({ map: name, transparent: true, alphaTest: 0.3 })); sign.position.set(x - 0.15, -10, -y); sign.rotation.y = -Math.PI / 2; scene.add(sign);
+}
+// Koufu, the food court on Level 2 of Block N2.1, and the covered deck in front of it. Drawn after visitors' photos of 2021 and 2026.
+function koufu(campus, { scene, kit, canvasTexture, CYL }) {
+  const L2 = 4.3, PANE = { transparent: true, opacity: 0.3 }, STEEL = '#a4a8aa';
+  const wall = (a, b, z, h, sill = 0.9) => {                    // a white sill, tinted glass and slim posts
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), t = Math.atan2(dy, dx), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = Math.max(1, Math.round(len / 2.2));
+    if (sill) kit.box('#f0f0ec', ...m, z, len, 0.22, sill, t);
+    kit.box('#6fb6cf', ...m, z + sill, len, 0.05, h - sill, t, PANE); kit.box('#e6e8e7', ...m, z + h - 0.12, len, 0.14, 0.12, t);
+    for (let i = 0; i <= n; i++) kit.box('#dfe3e3', a[0] + (dx * i) / n, a[1] + (dy * i) / n, z + sill, 0.08, 0.14, h - sill, t);
+  };
+  const curve = [[-134.7, 174.9], [-140.3, 174.3], [-143.3, 173.4]], west = [[-146.3, 172.5], [-150.8, 170.6], [-155.9, 167.2], [-160.2, 162.6]];
+  for (const l of [[[-107.2, 174.9], ...curve], west]) for (let i = 1; i < l.length; i++) wall(l[i - 1], l[i], L2, 3.7);
+  for (const l of [[[-140.3, 174.3], [-146.2, 172.6]], west]) for (let i = 1; i < l.length; i++) wall(l[i - 1], l[i], 0, 3.85);
+  // The front: steel posts, glass doors folded open in the middle, a pale timber board with the name
+  kit.box('#dccbb0', -102.8, 174.9, L2 + 2.6, 8.8, 0.3, 0.72); kit.box('#f3f3ef', -96.5, 174.9, L2, 3.8, 0.25, 3.3); kit.box(STEEL, -102.8, 174.98, L2 + 2.42, 8.8, 0.3, 0.2);
+  for (const x of [-107.1, -105, -100.7, -98.5]) kit.box(STEEL, x, 174.9, L2, 0.2, 0.3, 2.45);
+  for (const x of [-106.05, -99.6]) { kit.box('#bfe0e4', x, 174.9, L2 + 0.05, 1.95, 0.05, 2.35, 0, PANE); kit.box('#f4f4f2', x, 174.94, L2 + 1.5, 1.9, 0.04, 0.12, 0, { transparent: true, opacity: 0.7 }); }
+  for (const x of [-104.8, -100.9]) { kit.box('#bfe0e4', x, 173.9, L2 + 0.05, 0.05, 1.7, 2.35, 0, PANE); kit.box(STEEL, x, 173.2, L2 + 0.6, 0.06, 0.06, 1.4); }
+  const board = (w, h, paint, x, y, z, turn, px = 512) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: canvasTexture(px, Math.round((px * h) / w), paint), transparent: true, alphaTest: 0.2 })); m.position.set(x, z, -y); m.rotation.y = turn; scene.add(m); };
+  const words = (text, ink, back, size = 0.62) => (g, w, h) => { if (back) { g.fillStyle = back; g.fillRect(0, 0, w, h); } g.fillStyle = ink; g.font = `700 ${Math.round(h * size)}px Overpass, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h * 0.54, w * 0.94); };
+  board(3, 0.6, words('Koufu', '#1ba0dc', null, 0.95), -102.6, 175.08, L2 + 2.96, Math.PI);
+  // Walls round the deck: windows towards the plaza on both sides of the way in, white panels to the north
+  for (const [a, b] of [[174.9, 180], [186, 189.3]]) { kit.box('#f1f1ed', -94.6, (a + b) / 2, L2, 0.24, b - a, 0.95); kit.box('#f1f1ed', -94.6, (a + b) / 2, L2 + 2.5, 0.24, b - a, 0.8); kit.box('#a9d2cf', -94.6, (a + b) / 2, L2 + 0.95, 0.05, b - a, 1.55, 0, PANE); for (const y of [a + 0.1, (a + b) / 2, b - 0.1]) kit.box('#54585a', -94.6, y, L2 + 0.95, 0.14, 0.12, 1.55); }
+  kit.box('#f1f1ed', -94.6, 183, L2 + 2.6, 0.24, 6, 0.7); kit.box('#e9ebea', -100.9, 189.3, L2, 12.6, 0.2, 3.3); for (let x = -106; x < -95; x += 1.2) kit.box('#cfd3d3', x, 189.17, L2, 0.05, 0.05, 3.3);
+  kit.box('#eeeeea', -99.4, 182.1, L2 + 3.32, 16.4, 15.2, 0.5); kit.box('#f2f2ee', -99.4, 182.1, L2 + 3.8, 15.4, 8.6, 0.6);
+  for (const [x, y] of campus.koufu.posts) if (y > 175) kit.add(CYL, '#eeeeea', x, y, L2 + 1.65, 0.4, 3.3, 0.4); else { kit.add(CYL, '#4d6a3c', x, y, L2 + 1.85, 0.42, 3.7, 0.42); }
+  // The stalls: a pale counter with a warm front, a bright back wall with menu boards, a timber board and a green hedge above
+  const x0 = -140.3, x1 = -101, n = 13, w = (x1 - x0) / n, mid = (x0 + x1) / 2, long = x1 - x0;
+  kit.box('#f3ead8', mid, 154, L2, long, 0.2, 3.7, 0, { emissive: '#f3ead8', emissiveIntensity: 0.18 });
+  const front = (x, wide) => { kit.box('#d9c08e', x, 159.3, L2 + 2.35, wide, 0.24, 0.62, 0, { emissive: '#ffd98a', emissiveIntensity: 0.22 }); kit.box('#33502b', x, 159.36, L2 + 2.97, wide, 0.36, 0.73); };
+  front(mid, long); front(-145.3, 10);
+  const known = { 3: 'MIXED RICE', 4: 'CANTONESE ROAST DUCK', 8: 'VIETNAMESE CUISINE' };          // the other stalls have no name here, because no photo shows them
+  for (let i = 0; i < n; i++) {
+    const x = x0 + (i + 0.5) * w;
+    kit.box('#ecebe6', x - w / 2, 156.8, L2, 0.12, 5, 2.4); kit.box('#d8d6cf', x, 158.6, L2 + 0.95, w - 0.1, 0.9, 0.07); kit.box('#cfa04a', x, 158.95, L2, w - 0.1, 0.12, 0.95);
+    kit.box('#cfe6ea', x, 158.7, L2 + 1.02, w - 0.9, 0.5, 0.42, 0, { transparent: true, opacity: 0.4 });
+    for (const u of [-0.75, 0.75]) kit.box(['#fff3d8', '#fbe6c0', '#f2f6ee'][i % 3], x + u, 154.14, L2 + 1.75, 1.3, 0.06, 0.75, 0, { emissive: '#fff0cc', emissiveIntensity: 0.5 });
+    for (const u of [-0.8, 0, 0.8]) { kit.bar('#6b6b6b', [x + u, 158.2, L2 + 1.75], [x + u, 158.2, L2 + 3.7], 0.02); kit.add(CYL, '#d9d9d6', x + u, 158.2, L2 + 1.7, 0.13, 0.2, 0.13); }
+    if (known[i]) board(w - 0.4, 0.42, words(known[i], '#5a3d1f', null, 0.7), x, 159.44, L2 + 2.66, Math.PI);
+  }
+  board(5, 0.42, words('TRAY RETURN STATION', '#5a3d1f', null, 0.75), -145.3, 159.44, L2 + 2.66, Math.PI);
+  kit.box('#f0efe9', -145.3, 158.9, L2, 10, 0.2, 2.4); for (let x = -149; x < -141; x += 1.7) { kit.box('#5b7f96', x, 159.15, L2 + 0.5, 1.3, 0.3, 1.4); for (let k = 0; k < 4; k++) kit.box('#dfe5e8', x, 159.32, L2 + 0.6 + k * 0.34, 1.2, 0.08, 0.05); }
+  kit.box('#f0efe9', -150.3, 155.7, L2, 0.2, 7.2, 3.7); kit.box('#f0efe9', -100.95, 155, L2, 0.2, 9, 3.7);
+  // The curved stairs from the lane: glass sides round the landing, and a sloping glass roof
+  for (let i = 0; i < 8; i++) { const p = Math.PI / 2 + (i * Math.PI) / 8, q = p + Math.PI / 8, A = [-115.6 + 2.25 * Math.cos(p), 182.1 + 2.25 * Math.sin(p)], B = [-115.6 + 2.25 * Math.cos(q), 182.1 + 2.25 * Math.sin(q)], t = Math.atan2(B[1] - A[1], B[0] - A[0]); kit.box('#f0f0ec', (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, 2, 0.95, 0.12, 0.65, t); kit.box('#7cc0d4', (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, 2.65, 0.9, 0.05, 1, t, { transparent: true, opacity: 0.42 }); }
+  // The closed link to Block N2, on two levels
+  kit.box('#e9eae6', -138.3, 143.3, -0.4, 4.4, 13.4, 9); for (const s of [-1, 1]) for (const z of [1, 5.3]) kit.box('#4f6b7a', -138.3 + s * 2.22, 143.3, z, 0.04, 12.6, 1.7);
+  // The big screen at the south end of the shop court
+  kit.box('#1d1f22', -37, 128.9, 3.3, 8.8, 0.45, 4.9); board(8.3, 4.4, (g, a, b) => { const f = g.createLinearGradient(0, 0, a, b); f.addColorStop(0, '#1c3f7c'); f.addColorStop(1, '#c8323a'); g.fillStyle = f; g.fillRect(0, 0, a, b); words('NTU EXPLORER', '#ffffff', null, 0.16)(g, a, b); }, -37, 129.16, 5.75, Math.PI);
+}
+
 // The round end of South Spine: hanging lamps in the canteen hall, white umbrella roofs outside, and the way in from the road.
 function southSpine(campus, { scene, kit, toMesh, bucket, lambert, bush, CYL, LEAF }) {
   for (const deg of [-115, -88, -61, -34, -7]) { const a = turnTo(deg), x = 117.9 + 22 * Math.cos(a), y = -324.7 + 22 * Math.sin(a), h = -11.6; kit.bar('#55585a', [x, y, h], [x, y, -9.1], 0.04); kit.add(CYL, '#fff6da', x, y, h, 0.42, 0.36, 0.42, 0, 0, 0, { emissive: '#fff6da', emissiveIntensity: 0.7 }); }

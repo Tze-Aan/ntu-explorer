@@ -41,7 +41,7 @@ export async function buildWorld(scene, campus, pause = async () => {}) {
   northSpine(scene, campus, kit);
   const hip = (b, z, rise, color = '#8f5c4d') => { const g = bucket(); hipRoof(g, b, z, rise, 0.9); g.nor = []; scene.add(toMesh(g, lambert({ color, map: tiles, side: THREE.DoubleSide }, 'wall'), { cast: true })); };
   halls(campus, { scene, kit, lambert, canvasTexture, CYL, LEAF, hip });
-  landmarks(campus, { box, scene, kit, toMesh, bucket, addFlat, lambert, canvasTexture, bush, CYL, BLOCK, LEAF, hip });
+  landmarks(campus, { box, scene, kit, toMesh, bucket, addFlat, lambert, canvasTexture, wallTexture, bush, CYL, BLOCK, LEAF, hip });
   linkway(campus, kit);
   coveredWalks(scene, campus, kit);
   carParks(campus, kit);
@@ -50,7 +50,7 @@ export async function buildWorld(scene, campus, pause = async () => {}) {
   const forest = trees(scene, campus), blades = tufts(scene, campus);
   shops(scene, campus);
   for (const p of campus.places) scene.add(signpost(p, campus));
-  const SEATS = { g: '#5d6468', l: '#8ccf2e', y: '#efb63a', b: '#3f7fc4' };
+  const SEATS = { g: '#5d6468', l: '#8ccf2e', y: '#efb63a', b: '#3f7fc4', p: '#e0356f' };
   for (const [x, y, z, seat, turn] of campus.tables) table(kit, x, y, z, SEATS[seat], turn);
   await pause(0.9);
   kit.build();
@@ -394,6 +394,12 @@ function floors(scene, campus, kit) {
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = ['#c9c4ba', '#c2bdb3', '#cec9c0'][Math.floor(noise(i * 5 + j) * 3)]; g.fillRect(i * 64, j * 64, 64, 64); }
       g.strokeStyle = 'rgba(80,70,60,.3)'; g.lineWidth = 2; for (let i = 0; i < 256; i += 64) { g.strokeRect(i, -4, 64, 264); g.strokeRect(-4, i, 264, 64); }
     }, true), 4.8],
+    umber: [canvasTexture(256, 256, (g) => {       // dark brown stone tiles of the deck in front of Koufu
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) { g.fillStyle = ['#6f635b', '#695d55', '#756961'][Math.floor(noise(i * 5 + j) * 3)]; g.fillRect(i * 128, j * 64, 128, 64); g.strokeStyle = 'rgba(30,22,18,.35)'; g.strokeRect(i * 128, j * 64, 128, 64); }
+    }, true), 2.4],
+    cocoa: [canvasTexture(256, 256, (g) => {       // shiny brown tiles inside Koufu
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = ['#94796a', '#8d7264', '#9a8071'][Math.floor(noise(i * 7 + j) * 3)]; g.fillRect(i * 64, j * 64, 64, 64); g.strokeStyle = 'rgba(60,40,30,.28)'; g.strokeRect(i * 64, j * 64, 64, 64); }
+    }, true), 2.4],
     tarmac: [canvasTexture(128, 128, (g) => { g.fillStyle = '#7f8386'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 260; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.08)'; g.fillRect(noise(i) * 126, noise(i + 400) * 126, 2, 2); } }, true), 6],
     stripe: [canvasTexture(256, 256, (g) => {      // the banded floor of the linkway
       ['#2f3338', '#d98a4a', '#2f3338', '#c9793c'].forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * 64, 256, 64); });
@@ -401,7 +407,7 @@ function floors(scene, campus, kit) {
       for (let i = 0; i < 256; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); }
     }, true), 2.2],
   };
-  const white = new THREE.Color('#e9eae7'), sides = bucket(), tops = {}, ceil = { plain: bucket(), blue: bucket(), dark: bucket(), hall: bucket(), panels: bucket() }, over = bucket(), roof = bucket(), parapets = bucket();
+  const white = new THREE.Color('#e9eae7'), sides = bucket(), tops = {}, ceil = { plain: bucket(), blue: bucket(), dark: bucket(), hall: bucket(), panels: bucket(), white: bucket(), grid: bucket() }, over = bucket(), roof = bucket(), parapets = bucket();
   const TOP = campus.southTop;
   const every = [...campus.floors, ...campus.stairs];
   for (const f of every) {
@@ -410,7 +416,7 @@ function floors(scene, campus, kit) {
     addWalls(sides, f.rings, f.thin ? () => f.z - 0.55 : under, (x, y) => (f.z ?? slopeAt(f, x, y)) - 0.01, white, { bay: 3, doors: campus });
     if (f.ceiling == null) continue;
     const link = f.above === 'link', canopy = f.above === 'canopy', top = link ? f.ceiling + 0.5 : canopy ? f.ceiling + 0.45 : TOP;
-    addFlat(ceil[link ? 'blue' : { plank: 'dark', cream: 'hall', slate: 'panels' }[f.look] ?? 'plain'], f.rings, f.ceiling, false, null, 4);
+    addFlat(ceil[link ? 'blue' : { plank: 'dark', cream: 'hall', slate: 'panels', umber: 'white', cocoa: 'white', lines: 'grid' }[f.look] ?? 'plain'], f.rings, f.ceiling, false, null, 4);
     if (f.above === 'deck') continue;
     addWalls(link || canopy ? parapets : over, f.rings, f.ceiling, top + (link ? 1 : canopy ? 0 : 0.9), white, { doors: campus });
     addFlat(roof, f.rings, top, true, new THREE.Color(canopy ? '#d9ccb8' : '#b9bab6'));
@@ -437,11 +443,21 @@ function floors(scene, campus, kit) {
   }, true);
   const plaster = canvasTexture(128, 128, (g) => { g.fillStyle = '#e9e3d3'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(64, 64, 9, 0, 7); g.fill(); }, true);
   const grey = canvasTexture(128, 128, (g) => { g.fillStyle = '#b3b8ba'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#949a9d'; g.lineWidth = 3; g.strokeRect(0, 0, 64, 128); g.strokeRect(64, 0, 64, 128); g.beginPath(); g.moveTo(0, 64); g.lineTo(128, 64); g.stroke(); }, true);
-  for (const [k, map] of [['dark', ducts], ['hall', plaster], ['panels', grey]]) scene.add(toMesh(ceil[k], new THREE.MeshBasicMaterial({ map }), { cast: true, receive: false }));
+  const smooth = canvasTexture(256, 256, (g) => {              // white ceiling with round lamps and an air vent
+    g.fillStyle = '#eeece7'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(120,120,115,.25)'; g.strokeRect(0, 0, 256, 256);
+    g.fillStyle = '#d3d2cd'; g.fillRect(150, 40, 60, 60); g.fillStyle = '#b9b8b3'; for (let i = 0; i < 6; i++) g.fillRect(154, 46 + i * 9, 52, 3);
+    g.fillStyle = '#fffbe9'; for (const [x, y] of [[50, 60], [50, 188], [180, 188]]) { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); }
+  }, true);
+  const crate = canvasTexture(256, 256, (g) => {              // open white grid under a dark void, with long lamps
+    g.fillStyle = '#77736c'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#d6d2c8'; for (let i = 0; i < 256; i += 16) { g.fillRect(i, 0, 5, 256); g.fillRect(0, i, 256, 5); }
+    g.fillStyle = '#fffdf2'; g.fillRect(40, 60, 100, 12); g.fillRect(150, 190, 90, 12);
+  }, true);
+  for (const [k, map] of [['white', smooth], ['grid', crate], ['dark', ducts], ['hall', plaster], ['panels', grey]]) scene.add(toMesh(ceil[k], new THREE.MeshBasicMaterial({ map }), { cast: true, receive: false }));
 
   // Steps, drawn as thin slabs across each flight and cut to its outline.
   for (const s of campus.stairs) {
     if (s.above === 'timber') { bleachers(kit, s); continue; }
+    if (s.above === 'spiral') { spiralStep(kit, s); continue; }
     const dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, n = Math.round(Math.abs(s.zb - s.za) / 0.17);
     for (let i = 0; i < n; i++) {
       const at = (i + 0.5) / n, cx = s.a[0] + dx * at, cy = s.a[1] + dy * at, h = s.za + (s.zb - s.za) * (at + (s.zb > s.za ? 0.5 : -0.5) / n);
@@ -478,7 +494,7 @@ function floors(scene, campus, kit) {
     for (let k = 0; k < n; k++) {
       const m = (k + 0.5) / n, x = p[0] + dx * m, y = p[1] + dy * m, ox = x + (dy / len) * 0.8, oy = y - (dx / len) * 0.8;
       if (f.look === 'timber' || f.z - campus.height(ox, oy, f.z) <= 0.6) continue;
-      if (y > 126 && y < 216 && x > -95 && x < -25) {        // glass with a steel rail round the plaza
+      if (y > 126 && y < 216 && x > -120 && x < -25) {        // glass with a steel rail round the plaza
         const t = Math.atan2(dy, dx), at = [x - (dy / len) * 0.12, y + (dx / len) * 0.12];
         kit.box('#5f6265', ...at, f.z - 0.55, len / n + 0.02, 0.24, 0.65, t); kit.box('#cfe6e2', ...at, f.z + 0.1, len / n - 0.08, 0.05, 0.95, t, { transparent: true, opacity: 0.38 }); kit.box('#8a9094', ...at, f.z + 1.08, len / n + 0.02, 0.09, 0.07, t);
       } else kit.box('#f0f0ec', x - (dy / len) * 0.12, y + (dx / len) * 0.12, f.z - 0.2, len / n + 0.02, 0.24, 1.2, Math.atan2(dy, dx));
@@ -487,8 +503,17 @@ function floors(scene, campus, kit) {
   for (const [x, y, z, tall] of campus.pillars) {
     if (Math.abs(tall - 4.1) < 0.05) { kit.add(CYL, '#a3a9ac', x, y, z + tall / 2, 0.42, tall, 0.42); kit.add(CYL, '#8f9598', x, y, z + tall - 1, 0.8, 0.14, 0.8); continue; }      // under the canopy of the South Spine canteen
     if (tall > 7) { kit.box('#e8dfc8', x, y, z, 0.85, 0.85, tall, Math.atan2(y + 324.7, x - 117.9), { emissive: '#e8dfc8', emissiveIntensity: 0.12 }); continue; }
+    if (z === 0 && y > 127 && x > -72) { kit.add(CYL, '#8d857a', x, y, z + tall / 2, 0.6, tall, 0.6); continue; }      // round columns of the plaza's lower floor
     kit.box('#f1efe8', x, y, z, 0.7, 0.7, tall, y > -160 && x < 0 ? 0 : Math.PI / 4, { emissive: '#f1efe8', emissiveIntensity: 0.12 });
   }
+}
+// One twelfth of the spiral stairs: dark treads round a white post, with a steel rail on the outside.
+function spiralStep(kit, s) {
+  const [cx, cy] = s.rings[0].reduce((m, p) => [m[0] + p[0] / s.rings[0].length, m[1] + p[1] / s.rings[0].length], [0, 0]), turn = Math.atan2(s.b[1] - s.a[1], s.b[0] - s.a[0]) - Math.PI / 2, u = Math.cos(turn), v = Math.sin(turn);
+  for (let i = 0; i < 3; i++) { const a = turn + (i - 1) * 0.174, x = cx - u * 1.24, y = cy - v * 1.24; kit.box('#55585b', x + Math.cos(a) * 1.2, y + Math.sin(a) * 1.2, s.za + ((s.zb - s.za) * (i + 1)) / 3 - 0.08, 1.8, 0.46, 0.08, a); }
+  const out = (a, h) => [cx - u * 1.24 + Math.cos(a) * 2.08, cy - v * 1.24 + Math.sin(a) * 2.08, h];
+  kit.bar('#c9cccd', out(turn - 0.262, s.za + 1), out(turn + 0.262, s.zb + 1), 0.07); kit.bar('#eceeed', out(turn - 0.262, s.za - 0.12), out(turn + 0.262, s.zb - 0.12), 0.08, null, 0.28);
+  kit.bar('#c9cccd', out(turn, (s.za + s.zb) / 2), out(turn, (s.za + s.zb) / 2 + 1), 0.05);
 }
 // Broad timber steps to sit on.
 function bleachers(kit, s) {
@@ -572,6 +597,9 @@ function wallTexture(style) {
       for (const x of [44, 158]) { g.fillStyle = '#f2efe8'; g.fillRect(x, 74, 56, 116); pane(x + 5, 80, 46, 104, '#dfe5e4', '#7f8b8c'); lines([x + 26], 5, 80, 104, '#fff'); }
     } else if (style === 'shops') {
       pane(0, 40, 256, 200, '#58707c', '#2b3840'); lines([0, 126], 8); g.fillRect(0, 0, 256, 40);
+    } else if (style === 'base') {           // white panels with square blue windows, at the foot of Block N2.1
+      g.strokeStyle = 'rgba(60,70,75,.4)'; g.lineWidth = 3; for (const y of [0, 128]) for (const x of [0, 128]) g.strokeRect(x, y, 128, 128);
+      g.fillStyle = '#c9ced0'; g.fillRect(70, 84, 112, 112); pane(76, 90, 100, 100, '#5b93c9', '#2c5580'); lines([123], 5, 90, 100, '#e4e9ea'); g.fillRect(76, 150, 100, 4);
     } else if (style === 'plain') {
       g.fillStyle = 'rgba(40,50,60,.10)'; g.fillRect(0, 0, 256, 4);
     } else if (style === 'lkc') {            // stone panels
@@ -590,9 +618,9 @@ function wallTexture(style) {
 const TINTS = {
   tct: ['#f4f4f1'], mural: ['#f3f3f0'], under: ['#d9d8d2'], lkc: ['#b08a72'], lid: ['#f1f2ef'], plain: ['#eceae3'],
   slab: ['#f3f4f2', '#eceeed', '#f0f0ec'], hall: ['#f6f3ea', '#f1ece0', '#f4efe6'], redhall: ['#f3ece0'], tower: ['#eef0f0', '#e6e9ea'], limehall: ['#eef1ef'], office: ['#f1f3f2'], brownhall: ['#c9a08e'], pinkhall: ['#ecd2bd', '#efd8c6'], reservoir: ['#c9cbc6'], sports: ['#eef0ee'], station: ['#cfd1cd'], fins: ['#efe3c8'], gaia: ['#ffffff'], arc: ['#f6e9de'], heritage: ['#ffffff'],
-  glass: ['#e6f0f2'], grass: ['#dfeaea'], drum: ['#f3f4f2'], drumlow: ['#f1f1ee'], shops: ['#f3f1ea'], admin: ['#e4e2da'], auditorium: ['#eef3f4'], pavilion: ['#ffffff'],
+  glass: ['#e6f0f2'], grass: ['#dfeaea'], drum: ['#f3f4f2'], drumlow: ['#f1f1ee'], shops: ['#f3f1ea'], base: ['#eeeeea'], fascia: ['#f1f1ec'], admin: ['#e4e2da'], auditorium: ['#eef3f4'], pavilion: ['#ffffff'],
 };
-const WALL = { office: 'limehall', brownhall: 'tower', reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', mural: 'plain', under: 'plain', lkc: 'lkc', lid: 'plain', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
+const WALL = { office: 'limehall', brownhall: 'tower', reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', mural: 'plain', under: 'plain', lkc: 'lkc', lid: 'plain', fascia: 'plain', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
 const ROOF = { mural: '#8f938f', lkc: '#3d4654', lid: '#3d4654', reservoir: '#a9aca6', sports: '#d9dcda', station: '#dfe1de', pinkhall: '#c4beb1', slab: '#b9bab6', drum: '#b9bab6', drumlow: '#c4c5c0', shops: '#a9a59b', gaia: '#cfcac0', arc: '#7ba556', glass: '#8d989c', admin: '#aaa8a1', auditorium: '#8b9398', grass: '#7aad4c' };
 
 let tiles;                                   // the pattern of roof tiles
@@ -1023,6 +1051,14 @@ function table(kit, x, y, z, seat, turn = 0) {
     const c = Math.cos(turn), s = Math.sin(turn), at = (u, v) => [x + c * u - s * v, y + s * u + c * v];
     kit.box('#f3f4f2', x, y, z + 0.72, 0.72, 2.3, 0.06, turn); kit.box('#83898c', x, y, z, 0.1, 1.5, 0.72, turn);
     for (const u of [-0.72, 0.72]) for (const v of [-0.75, 0, 0.75]) { kit.box('#6a7074', ...at(u, v), z, 0.08, 0.08, 0.42, turn); kit.box(seat, ...at(u, v), z + 0.42, 0.42, 0.46, 0.07, turn); kit.box(seat, ...at(u * 1.28, v), z + 0.5, 0.06, 0.46, 0.34, turn); }
+    return;
+  }
+  if (seat === '#e0356f') {                                   // Koufu: long pale timber tables, pink chairs with black frames
+    kit.box('#dcc7a4', x, y, z + 0.72, 1.9, 0.8, 0.05); for (const u of [-0.6, 0.6]) kit.box('#2b2b2d', x + u, y, z, 0.07, 0.5, 0.72);
+    for (const u of [-0.5, 0.5]) for (const s of [-1, 1]) {
+      kit.box(seat, x + u, y + s * 0.72, z + 0.43, 0.42, 0.42, 0.05); kit.box(seat, x + u, y + s * 0.93, z + 0.52, 0.4, 0.04, 0.34);
+      for (const k of [-0.2, 0.2]) { kit.box('#232325', x + u + k, y + s * 0.94, z, 0.04, 0.04, 0.9); kit.box('#232325', x + u + k, y + s * 0.54, z, 0.04, 0.04, 0.44); }
+    }
     return;
   }
   if (seat === '#8ccf2e' || seat === '#efb63a') {             // white square tables with lime green or yellow chairs

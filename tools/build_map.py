@@ -70,8 +70,18 @@ sector = lambda c, r0, r1, a0, a1: g.Polygon([(c[0] + r * math.cos(math.radians(
 
 # North Spine, Level 1. Two wings of Block N2.1 with an open walkway between them, then a
 # covered concourse and a car park, both underneath the Level 2 deck.
-walkway = plaza_b.intersection(rect(-200, 175, -72, 193))
-seats = plaza_b.intersection(rect(-200, 162, -89, 175))              # in front of McDonald's, Subway, Starbucks and Blue Ocean
+# Block N2.1 stands on a slope: Level 1 is at the plaza, four storeys above the road on its west side.
+# On Level 1 an open lane with two light wells at its west end. Koufu is on Level 2, over the south wing.
+WELLS = [rect(-143.5, 183.5, -135.3, 190.6), rect(-143.5, 174.6, -135.3, 181)]
+WELL_STAIRS = [rect(-142.4, 183.5, -135.3, 185.5), rect(-142.4, 179, -135.3, 181)]
+KOUFU = g.Polygon([(-94.6, 174.9), (-134.7, 174.9), (-140.3, 174.3), (-146.2, 172.6), (-150.8, 170.6), (-155.9, 167.2), (-160.2, 162.6), (-163.1, 162.3), (-163.1, 150.4), (-99, 150.4), (-99, 161.7), (-94.6, 161.7)])
+STALLS, BACK_ROOM = rect(-140.3, 150.4, -101, 159.4), rect(-150.3, 152, -140.3, 159.4)
+KOUFU_HALL = KOUFU.difference(STALLS).difference(BACK_ROOM).buffer(-.02)
+KOUFU_DECK = rect(-107.2, 174.88, -92, 189.3)                        # the covered deck in front of its doors
+LOOKOUT = rect(-146.2, 172.5, -143.5, 192).union(g.Point(-144.6, 182.2).buffer(3.1, 32).intersection(rect(-143.6, 170, -130, 200))).difference(KOUFU)
+DRUM_ROUND = shapely.affinity.scale(g.Point(-136, 211.2).buffer(1, 48), 26.6, 20.4).intersection(rect(-200, 180, -136, 240))     # the round glass tower
+walkway = plaza_b.intersection(rect(-146.2, 174.9, -72, 193)).union(rect(-150.8, 180.7, -146.1, 183.7)).difference(unary_union(WELLS)).difference(DRUM_ROUND)
+seats = KOUFU.union(rect(-95, 161.7, -89, 174.9)).intersection(rect(-200, 162, -89, 174.92))              # in front of McDonald's, Subway, Starbucks and Blue Ocean
 lt1a = plaza_b.intersection(sector((-124, 230), 0, 37, -90, 0))
 # The AIA Canopy: an open court with a stage at its north end, timber steps on its east side and two stairs
 # to Level 2. Laid out after the floor plan of NTU's homecoming fair of October 2025 and photos.
@@ -81,14 +91,14 @@ STAGE, STAGE_Z, LANDING = rect(-88.2, 219.7, -74.8, 224.6), 1.1, 2.4
 lt1 = sector((-89.5, 142.2), 0, 27.8, 0, 90)
 corner_shops = g.Polygon([(-89, 176), (-76.5, 175.6), (-76.5, 179.6), (-71.4, 179.6), (-61.8, 170), (-60.6, 163.8), (-68, 163.8)]).difference(lt1.buffer(1.2))   # Venture Drive Coffee, Soup Spoon Union, Paik's Bibim
 near_lt1 = plaza_b.intersection(rect(-89, 150, -71, 175)).difference(lt1.buffer(.5)).difference(corner_shops)
-concourse = rect(-61.5, 127, -13.5, 213).union(rect(-72, 151, -61.5, 214.2)).difference(lt1.buffer(.5))
+concourse = rect(-61.5, 127, -13.5, 213).union(rect(-72, 151, -61.5, 214.2)).difference(lt1.buffer(.5)).difference(rect(-14.1, 174.9, -13, 214))
 carpark_n = rect(-61.5, -49.4, -13.5, 127).intersection(north).difference(tct).difference(rect(-32, -60, 20, -4))
 exits = [rect(-13.6, 148, 3, 156), rect(-13.6, 92, 3, 100), rect(-13.6, -2, 3, 8), rect(-73, 138, -61.4, 147), rect(-73, 42, -61.4, 52)]
 SHOPS_1 = [g.Polygon([(-68.9, 186), (-68.9, 198), (-46.4, 198), (-46.4, 181), (-60.4, 181)]), rect(-61.9, 200.6, -46.4, 213), rect(-28.4, 175, -14, 213), rect(-56, 130, -43.6, 167), rect(-31, 130, -16.3, 167),
            rect(-89, 187.5, -83, 193.5), rect(-91.5, 181.6, -84.5, 187.4)]    # the last two are Boost and Bismillah Biryani
 under = unary_union([concourse, carpark_n, *exits]).intersection(north.union(plaza_b))
 MURAL = rect(-66.5, 204.6, -62, 214.2)                                # a tall white block behind the timber steps
-bridge = rect(-92, 179.4, -71, 192.2).union(rect(-90, 192, -85.6, 195.3))   # Level 2 between the deck and the food court
+bridge = rect(-92, 179.4, -71, 192.2).union(KOUFU_DECK).union(rect(-90, 192, -85.6, 195.3))   # Level 2 between the deck and the food court
 terrace = g.Polygon([(-89, 175.3), (-63.7, 175.3), (-63.7, 166), (-60, 166), (-60, 142.2), (-89.5, 142.2)]).difference(lt1)      # on top of the shops round LT1
 voids = [rect(-71.6, 199.4, -62, 214.2), rect(-42.8, 175, -31.5, 189.5), rect(-42.8, 128, -31.5, 166.7), rect(-42.8, 80, -31.5, 119), rect(-42.8, 34, -31.5, 72.6), rect(-42.8, -13.5, -31.5, 24.4)]
 beds = [rect(-41.5, 82, -33, 117), rect(-41.5, 36, -33, 70), rect(-41.5, -11, -33, 7)]   # gardens in the car park, open to the sky
@@ -122,10 +132,13 @@ linkway = rect(-66, -150, -56, -58.6).difference(unary_union([q.buffer(.5) for q
 F = lambda q, z, c, look, above='deck', thin=False: [(p, z, c, look, above, thin) for p in big(q)]
 west = rect(-200, 160, -92, 200)            # the food lane has pale stone and planks, the stripes start at the plaza
 floors = F(unary_union([walkway, court]).difference(bridge).difference(west), 0, None, 'lines') + F(walkway.difference(bridge).intersection(west), 0, None, 'pale') + F(seats.intersection(west), 0, CEIL, 'plank') + F(unary_union([walkway, court]).intersection(bridge), 0, CEIL, 'lines') + F(STAGE, STAGE_Z, None, 'timber') + F(unary_union([seats.difference(west), near_lt1]).difference(walkway), 0, CEIL, 'lines')
+floors += F(KOUFU_HALL, L2, L2 + 3.7, 'cocoa', 'deck', True) + F(LOOKOUT, L2, None, 'umber', thin=True)
+for w, st in zip(WELLS, WELL_STAIRS): floors += F(w.difference(st), -STOREY, None, 'pale')
 drum_low = drum.intersection(rect(-100, 213, 50, 300)).difference(rect(-72, 213, -68.5, 220.5)).difference(rect(-72, 213, -62, 214.2))
 floors += F(concourse.difference(unary_union(voids)).difference(walkway).difference(court), 0, CEIL, 'lines') + F(unary_union([carpark_n, *exits]).intersection(north).difference(unary_union(voids)), 0, CEIL, 'tarmac')
 for v in voids: floors += F(v.intersection(under), 0, None, 'lines' if v.centroid.y > 127 else 'tarmac')
-floors += F(unary_union([north, bridge, terrace]).difference(drum.difference(rect(-73, 186, -60, 213))).difference(tct).difference(lt1).difference(unary_union(voids)), L2, None, 'deck', thin=True)
+floors += F(KOUFU_DECK, L2, L2 + 3.3, 'umber', 'deck', True)
+floors += F(unary_union([north, bridge.difference(KOUFU_DECK), terrace]).difference(drum.difference(rect(-73, 186, -60, 213))).difference(tct).difference(lt1).difference(unary_union(voids)), L2, None, 'deck', thin=True)
 floors += F(NORTH_EXIT.union(rect(-74.8, 224.5, -71.5, 225.5)).difference(drum.buffer(.05)), 0, None, 'lines')
 floors += F(linkway, 0, STOREY - .1, 'stripe', 'link') + F(upper, 0, STOREY - .1, 'brick', 'storeys')
 floors += F(arms, B2, B2 + STOREY - .1, 'brick', 'storeys') + F(middle.difference(unary_union(holes)), B2, None, 'deck', thin=True)
@@ -134,13 +147,20 @@ for v in holes: floors += F(v.intersection(carpark_s).difference(band(266, 290))
 forecourt = unary_union([rect(-54, -66, -31.8, -58.6), rect(-31.8, -66, 12, -57), rect(-52.5, -58.7, -31.8, -49.3)])
 TCT = 1.9
 floors += F(forecourt, 0, None, 'bands') + F(rect(-31.8, -51, 8.5, -42.3), TCT, None, 'brick')
+# The round landing of Koufu's stairs, and the spiral stairs in the north court
+floors += F(g.Point(-115.6, 182.1).buffer(2.3, 24).intersection(rect(-120, 170, -115.6, 190)), 2.6, None, 'umber', thin=True)
+SPIRAL = (-33.9, 178.4); SPIRAL_AT = lambda a: (SPIRAL[0] + 1.3 * math.cos(math.radians(a)), SPIRAL[1] + 1.3 * math.sin(math.radians(a)))
+floors += F(rect(-36.1, 174.9, -34.3, 178.4), L2, None, 'umber', thin=True)
 # Stairs: outline, start point and height, end point and height, ceiling, what is above it
 stairs = [(rect(-73, 188, -68.9, 198.2), (-71, 198.2), 0, (-71, 188.3), L2, None, None),       # both sides of the AIA Canopy
           (rect(-90, 195.2, -85.6, 204.4), (-87.8, 204.4), 0, (-87.8, 195.5), L2, None, None),
           (rect(-71.6, 202, -66.5, 214.2), (-71.6, 208), 0, (-67.8, 208), LANDING, None, 'timber'),   # the big timber steps under the mural
           (rect(-77, 217.6, -75, 219.8), (-76, 217.6), 0, (-76, 219.6), STAGE_Z, None, 'timber'),
           (rect(-88, 217.6, -86, 219.8), (-87, 217.6), 0, (-87, 219.6), STAGE_Z, None, 'timber'),
-          (rect(-39.6, 153, -34.6, 166.8), (-37, 153), 0, (-37, 166.4), L2, None, None),      # in the open courts
+          (rect(-115.6, 180, -107.2, 182), (-107.6, 181), 0, (-114.7, 181), 2.6, None, None),      # Koufu's stairs: up to a round landing, and back
+          (rect(-115.6, 182.2, -107.2, 184.2), (-114.8, 183.2), 2.6, (-107.4, 183.2), L2, None, None),
+          (WELL_STAIRS[0], (-135.5, 184.5), 0, (-142, 184.5), -STOREY, None, None), (WELL_STAIRS[1], (-135.5, 180), 0, (-142, 180), -STOREY, None, None),
+          *[(sector(SPIRAL, .3, 2.1, a, a + 30.5), SPIRAL_AT(a), L2 * (a - 270) / 270, SPIRAL_AT(a + 30), L2 * (a - 240) / 270, None, 'spiral') for a in range(270, 540, 30)],
           (rect(-39.6, 10.5, -34.6, 24.5), (-37, 10.5), 0, (-37, 24.1), L2, None, None),
           (rect(-66, -58.6, -52.5, -47.5), (-60, -58.6), 0, (-60, -50), L2, None, None),
           (rect(-31.8, -57, 8.5, -51), (-12, -57), 0, (-12, -51.6), TCT, None, None),       # the wide steps to Tan Chin Tuan LT
@@ -228,9 +248,14 @@ for i, f in enumerate(found):
 block(drum_low, 'drum', None, L2, 'Lee Wee Nam Library')
 block(drum.difference(rect(-73, 186, -60, 213)), 'drum', L2, 21, 'Lee Wee Nam Library')
 # Block N2.1: shops on Level 1, the food court and offices above them, LT1A and LT1 beside them.
-south_wing, north_wing = plaza_b.intersection(rect(-200, 140, -89, 175)), plaza_b.intersection(rect(-200, 193, -124.5, 260))
-block(south_wing.difference(seats), 'shops', 0, L2)
-block(south_wing, 'shops', L2, 9.8); block(north_wing, 'shops', 0, 9.8)
+south_wing = KOUFU.union(rect(-99.1, 150.4, -89, 171))
+PODIUM = -2 * STOREY                                                    # the top of the white base along the road
+block(plaza_b.intersection(rect(-200, 140, -128, 260)).union(plaza_b.intersection(rect(-200, 170, -163, 200))).difference(plaza_b.intersection(rect(-146.2, 150, -100, 191))), 'base', None, PODIUM)
+block(KOUFU, 'shops', None, -.6)
+block(south_wing.difference(seats), 'shops', 0, L2 - .05)
+block(south_wing.difference(KOUFU), 'shops', L2, 8); block(KOUFU, 'fascia', L2 + 3.72, 8.9)
+block(KOUFU.difference(KOUFU.buffer(-.3)).intersection(rect(-200, 150, -89, 161.9)), 'shops', L2, L2 + 3.72)
+block(DRUM_ROUND.buffer(-1.6), 'glass', None, 8.6); block(rect(-136.2, 192, -127.1, 232), 'plain', None, 9.8)
 block(lt1a, 'drumlow', 0, 9, 'LT1A'); block(lt1, 'drumlow', 0, 10.5, 'LT1'); block(corner_shops, 'shops', 0, 4.1)
 for q in SHOPS_1: block(q, 'shops', 0, 3.95 if q.bounds[0] > -72 else 3.6)
 block(MURAL, 'mural', 0, 18.9); block(rect(-90.6, 192.2, -90, 219.7).difference(lt1a), 'mural', 0, 5.6)
@@ -387,13 +412,13 @@ print(len(zebras), 'crossings', len(kerbs), 'striped kerbs', len(poles), 'poles'
 # ---- Terrain -------------------------------------------------------------------
 import terrain
 LOWEST = [f for f in floors if not f[5]]
-flush = [(f[0], f[1]) for f in LOWEST if f[1] in (0, B3, B4)] + [(hive.convex_hull.buffer(3), B5)]
+flush = [(f[0].difference(rect(-200, 100, -104, 260)), f[1]) for f in LOWEST if f[1] in (0, B3, B4)] + [(hive.convex_hull.buffer(3), B5)]
 cliff = [(f[0], f[1]) for f in floors if f[1] not in (0, B3, B4)] + [(t[0], min(t[2], t[4])) for t in stairs]
 # Heights known from the level numbers: x, y, height, how far the correction reaches
-KNOWN = [(-118, 190, 0, 45), (-10, -72, 0, 25), (14, -66, .2, 15), (12, 40, 0, 25), (0, 0, 0, 30), (40, -40, .5, 40), (-20, -75, 0, 35), (-60, -100, 0, 35), (-60, -150, 0, 25), (-19, -113, 0, 25),
+KNOWN = [(-10, -72, 0, 25), (14, -66, .2, 15), (12, 40, 0, 25), (0, 0, 0, 30), (40, -40, .5, 40), (-20, -75, 0, 35), (-60, -100, 0, 35), (-60, -150, 0, 25), (-19, -113, 0, 25),
          (-25, -165, -.5, 18), (20, -150, -6, 22), (60, -205, -12, 22), (110, -255, -17, 22), (150, -285, -20.4, 25), (168, -251, B5, 40), (172, -330, -18.6, 25),
          (50, -250, B2 - 1, 25), (130, -150, -20.5, 40), (215, -262, -21.7, 25), (40, -215, B2 - 1, 20), (10, -330, -14, 25), (80, -360, -16, 25), (4, -186, B3, 10),
-         (150, -20, 1, 30), (100, 0, .5, 25), (-20, 25, 0, 40), (-118, 145, 0, 22)]
+         (150, -20, 1, 30), (100, 0, .5, 25), (-20, 25, 0, 40), (-92, 140, -2, 9)]
 buildings = []
 def pitched(q, z, slope=.42, eave=.8, deepest=16, tidy=False):
     """A tiled roof for any outline: one flat face for every wall, rising to a ridge in the middle.
@@ -487,7 +512,7 @@ def blocks(z):                              # everything solid at the height of 
     return solid_at[z]
 pillars = []
 for q, z, c, k, above, _ in floors:
-    if c is None or above == 'low' or k == 'cream': continue
+    if c is None or above == 'low' or k in ('cream', 'cocoa', 'umber'): continue
     a = math.pi / 2 if k == 'stripe' else -math.pi / 4; m = q.centroid; inner = q.buffer(-.9)
     for i in range(-40, 41):
         for j in range(-20, 21):
@@ -506,7 +531,16 @@ tubs = [[round(float(x), 1), y, 0] for x in np.arange(-134, -110, 5.6) for y in 
 # ---- Tables: x, y, height, seat colour ------------------------------------------
 tables = [[round(-132.4 + i * 3.7, 1), y, 0, 'y'] for i in range(6) for y in (177.4, 189.2)] + [[-146, 180, 0, 'y'], [-146, 188, 0, 'y'], [-125.5, 172.6, 0, 'y'], [-112.8, 172.6, 0, 'y'], [-100, 172.6, 0, 'y']]
 tables += [[round(x, 1), round(y, 1), 0, 'l'] for x, y in ((-59, 150), (-59, 143), (-59, 136), (-40, 193), (-34, 193), (-50, 176), (-78.4, 196.6), (-78.4, 201.2), (-78.4, 205.8), (-82, 204),
-                                      (-37, 178), (-37, 182), (-37, 186), *[(-37.6 + i % 2 * 1.2, 131 + i * 4.2) for i in range(5)])]
+                                      (-39.4, 178), (-39.4, 182.4), (-37, 187), *[(-37.6 + i % 2 * 1.2, 131 + i * 4.2) for i in range(9)])]
+# Koufu: rows of long tables with pink chairs, and green columns
+koufu_posts = [(x, y) for x in (-134.7, -125.5, -116.4, -107.2) for y in (173.9, 161.6)] + [(-146.5, 164.5), (-155.5, 160.5), (-105.9, 178.6), (-105.9, 186.2), (-98.6, 178.6), (-98.6, 186.2)]
+for y in (164.4, 167.6, 170.8):
+    for x in np.arange(-158, -98, 3.3):
+        pt = g.Point(x, y)
+        if KOUFU_HALL.buffer(-1.7).contains(pt) and min(math.dist((x, y), q) for q in koufu_posts) > 1.7 and not rect(-109, 166, -96.5, 176).contains(pt): tables.append([round(float(x), 1), y, L2, 'p'])
+tables += [[x, y, L2, 'p'] for x in (-160, -156.7, -153.4) for y in (154, 157.4)]
+tubs = [q for q in tubs if not rect(-120, 178, -107, 188).contains(g.Point(q[:2]))]
+tables = [q for q in tables if not (q[2] == 0 and unary_union([*WELLS, rect(-120, 177.5, -92, 187)]).buffer(1.4).contains(g.Point(q[:2])))]
 tables += [[round(hc.x + a, 1), round(hc.y + b, 1), B5, 'g'] for a, b in ((-7, 3), (-3, -7), (6, 6), (8, -3), (-1, 9))]
 eating = [ks(k, t) for k in np.arange(284, 312, 4.5) for t in np.arange(-136, -114, 4.5)] + [(RC[0] + r * math.cos(math.radians(a + r)), RC[1] + r * math.sin(math.radians(a + r))) for r in (22, 26.5, 31) for a in np.arange(-155, 0, 540 / r / 2)]
 for x, y in eating:
@@ -667,6 +701,10 @@ for q in wall: block_out(q, L2, L2 + 3.9)
 for q in planters: block_out(q, 0, 1)
 for q in gardens: block_out(q, L2, L2 + 1)
 for x, y in [(x, y) for x in (-41.9, -32.4) for y in (134, 150, 183)] + [(x, y) for x in (-82.3, -74.4) for y in (198.5, 209.5)]: block_out(g.Point(x, y).buffer(.5), 0, 4, .4)      # the tree-shaped columns of the glass roof
+block_out(STALLS.union(BACK_ROOM), L2, L2 + 3.7, .3)
+for x, y in koufu_posts: block_out(g.Point(x, y).buffer(.4), L2, L2 + 3.7, .6)
+for a, b_ in (((-146.4, 172.7), (-163, 162.4)), ((-143.3, 174.2), (-104.8, 174.9)), ((-100.6, 174.9), (-94.6, 174.9)), ((-94.6, 174.9), (-94.6, 180)), ((-94.6, 186), (-94.6, 189.3)), ((-107.2, 189.3), (-94.6, 189.3)), ((-107.2, 175), (-107.2, 182.2))): block_out(g.LineString([a, b_]), L2, L2 + 3.3, .5)      # glass and walls round Koufu
+block_out(g.Point(SPIRAL).buffer(2.2), 0, L2 + 1, .3)
 for x, y, r in rounds: block_out(g.Point(x, y).buffer(r), L2, 30)
 for x, y, r in fins: block_out(g.Point(x, y).buffer(r), L2, 9)
 for x, y, z, h in pillars: block_out(g.Point(x, y).buffer(.4), z, z + h, .7)
@@ -841,7 +879,7 @@ json.dump({'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, '
            'hive': {'x': round(hc.x, 1), 'y': round(hc.y, 1), 'z': B5, 'towers': towers, 'columns': columns}, 'pillars': pillars, 'benches': benches, 'tubs': tubs, 'umbrellas': real.UMBRELLAS, 'struts': struts, 'courtsides': [[*ks(k0, t), *ks(k1, t)] for k0, k1 in ((120, 130.5), (133, 161), (169, 209), (217, 256.5), (266, 289)) for t in (-154.7, -136.3)],
            'terrain': land.export(), 'floors': [dict(rings=rings(q), z=round(z, 2), ceiling=c and round(c, 2), look=k, above=above, thin=thin) for q, z, c, k, above, thin in floors],
            'stairs': [dict(rings=rings(q), a=[round(v, 2) for v in a], za=round(za, 2), b=[round(v, 2) for v in b], zb=round(zb, 2), ceiling=c and round(c, 2), above=above) for q, a, za, b, zb, c, above in stairs],
-           'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'lifts': lifts, 'halls': {k: real.HALLS[k] for k in ('boards', 'porches', 'islands', 'walls')} | {'walks': walks}, 'gardens': [[round(v, 1) for v in q.bounds] for q in gardens], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
+           'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'lifts': lifts, 'halls': {k: real.HALLS[k] for k in ('boards', 'porches', 'islands', 'walls')} | {'walks': walks}, 'gardens': [[round(v, 1) for v in q.bounds] for q in gardens], 'tables': tables, 'koufu': dict(outline=rings(KOUFU)[0], posts=koufu_posts, drum=rings(DRUM_ROUND)[0], spiral=SPIRAL), 'covered': covered, 'trees': trees, 'panels': panels,
            'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water.difference(swim), swim=swim, plaza=plaza.difference(hive.buffer(5).union(real.NORTH_HILL)), flag=plaza.intersection(hive.buffer(5).union(real.NORTH_HILL)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, redpave=road.intersection(real.RED_ROAD).union(real.RED_YARD.difference(unary_union([built, islands, path]))), pavers=road.difference(motorway).intersection(real.PAVERS).union(real.LAYBY.difference(road).difference(path).difference(built)), road=road.difference(motorway), motorway=motorway, yellow=yellow, bands=bands, dirt=dirt, works=works).items()},
            'pads': [[c, shapes(q)] for c, q in pads], 'track': shapes(real.track_out.difference(real.field)), 'trackEnd': shapes(real.D_AREA), 'lanes': [[[round(v, 1) for v in p] for p in l] for l in real.LANES], 'lines': [[[round(v, 1) for v in p] for p in l] for l in real.LINES],
            'courts': real.COURTS, 'bays': bays, 'dashes': dashes, 'zebras': zebras, 'kerbs': kerbs, 'poles': poles, 'lamps': lamps, 'beside': [[k, [[round(x, 1), round(y, 1)] for x, y in l.coords]] for k, l in beside], 'strolls': strolls}, open(OUT, 'w'), separators=(',', ':'))
