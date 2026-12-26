@@ -350,10 +350,15 @@ islands = unary_union([g.Point(x, y).buffer(r) for x, y, r in real.HALLS['island
 road = unary_union(roads + motorways).intersection(area).difference(built).difference(islands)
 # The blue cycling path runs along the outer, forest side of Nanyang Crescent and Nanyang Drive (Street View, July 2024).
 def road_named(*names): return unary_union([s for s, p, n in load('segment') if p['subtype'] == 'road' and n in names]).intersection(area)
-loop = shapely.line_merge(road_named('Nanyang Crescent', 'Nanyang Drive').intersection(unary_union([g.box(-330, 95, 545, 1200), g.box(700, 370, 1000, 1100)])))
+loop = shapely.line_merge(road_named('Nanyang Crescent', 'Nanyang Drive').intersection(unary_union([g.box(-330, 95, 545, 1200), g.box(545, 1080, 722, 1200), g.box(700, 370, 1000, 1100)])))
 hub = g.Point(80, 560)                       # inside the loop, to tell its outer side from its inner side
+lines_of = lambda q: [k for k in getattr(shapely.line_merge(q) if q.geom_type == 'MultiLineString' else q, 'geoms', [q]) if k.length > 25]
 sides = [s.parallel_offset(10.5, k) for s in (loop.geoms if loop.geom_type == 'MultiLineString' else [loop]) if s.length > 40 for k in ('left', 'right')
          if s.parallel_offset(10.5, k).interpolate(.5, normalized=True).distance(hub) > s.interpolate(.5, normalized=True).distance(hub)]
+# It goes on along the north side of Nanyang Avenue, and past the sport hall
+for street, part in (('Nanyang Avenue', g.box(768, 1085, 1000, 1220)), ('Nanyang Green', g.box(640, 340, 745, 400))):
+    for s in lines_of(road_named(street).intersection(part)):
+        sides.append(max((s.parallel_offset(7.5, k) for k in ('left', 'right')), key=lambda q: q.centroid.y - (q.centroid.x if street == 'Nanyang Avenue' else 0)))
 cycle = unary_union(sides).buffer(1.2, cap_style='flat').difference(built.buffer(1)).difference(road)
 paths = [q.difference(cycle.buffer(.2)) for q in paths]
 path = unary_union(paths).intersection(area).difference(built).difference(road)

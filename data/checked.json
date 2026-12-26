@@ -647,9 +647,9 @@
 {
 "x": 661,
 "y": 1148,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Nanyang Crescent, north: road and trees match; blue cycle path is grey here"
+"note": "Nanyang Crescent, north: road, trees and blue cycling path"
 },
 {
 "x": 214,
@@ -685,6 +685,167 @@
 "state": "ok",
 "source": "visitor 360 Jul 2017",
 "note": "Grass slope between NIE and Hall 12"
+},
+{
+"x": -195,
+"y": 142,
+"state": "part",
+"source": "Street View Mar 2021",
+"note": "Slope by N2.1 and the road to N1: trees and block match; signs and open floors differ"
+},
+{
+"x": 597,
+"y": -91,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Nanyang Circle above Hall 5: long low block with a tiled roof"
+},
+{
+"x": 885,
+"y": 814,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang Meadows, curved block: violet base and white piers match; red porches and brick road are missing"
+},
+{
+"x": 866,
+"y": 695,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang Meadows, south end of the curved block"
+},
+{
+"x": 209,
+"y": 399,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Workshop behind 73 Nanyang Drive: roller doors and red roof edge; the grey towers are missing"
+},
+{
+"x": 593,
+"y": 592,
+"state": "part",
+"source": "Street View Feb 2018",
+"note": "Nanyang Heights towers: height and place match; palms and playground are missing"
+},
+{
+"x": 354,
+"y": 65,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Tan Lark Sye Walk: blue-grey flats; long windows and patterned stairs are missing"
+},
+{
+"x": -167,
+"y": -210,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Back of Nanyang Auditorium: plain grey wall; louvred openings are missing"
+},
+{
+"x": 569,
+"y": -35,
+"state": "part",
+"source": "Street View Oct 2019",
+"note": "Nanyang Circle houses: white house with a tiled roof; the low front room is missing"
+},
+{
+"x": 449,
+"y": 271,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Hall 2: low blocks with open corridors along the drive"
+},
+{
+"x": 506,
+"y": 8,
+"state": "part",
+"source": "Street View Mar 2021",
+"note": "Nanyang Circle: trees and white house match; the hedge is missing"
+},
+{
+"x": 700,
+"y": 356,
+"state": "ok",
+"source": "Street View Oct 2019",
+"note": "Sport hall: pale panels, white piers, dark window strip and grey roof edge"
+},
+{
+"x": 205,
+"y": 924,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Hall 15, Block 71: end wall should be plain with a purple panel"
+},
+{
+"x": 471,
+"y": 321,
+"state": "part",
+"source": "visitor 360 Oct 2024",
+"note": "Covered walk at Canteen 2: red brick floor and columns are missing"
+},
+{
+"x": -226,
+"y": -168,
+"state": "part",
+"source": "Street View May 2022",
+"note": "School of Biological Sciences, road side: long blue windows match; the front stairs are missing"
+},
+{
+"x": 794,
+"y": 1106,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Nanyang Avenue, north: crossing, blue path and trees"
+},
+{
+"x": 923,
+"y": 701,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang Meadows, Block 102: white towers match; violet window strips are missing"
+},
+{
+"x": 611,
+"y": 154,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Hall 6 from Lien Ying Chow Drive: round balconies at the end of the block are missing"
+},
+{
+"x": 709,
+"y": 1175,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Sheds behind a green metal fence"
+},
+{
+"x": 688,
+"y": 691,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang View 93: white flats match; palms and planting are missing"
+},
+{
+"x": 675,
+"y": 474,
+"state": "part",
+"source": "Street View May 2022",
+"note": "12 Nanyang Hill, front: three floors match; yellow window frames are missing"
+},
+{
+"x": -195,
+"y": -404,
+"state": "part",
+"source": "Street View May 2022",
+"note": "School of Communication: white wall with small blue windows; the glass porch is missing"
+},
+{
+"x": 275,
+"y": 295,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Covered walk along Nanyang Avenue: matches; the planted wall behind it is missing"
 },
 {
 "x": -100,
