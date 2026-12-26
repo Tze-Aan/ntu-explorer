@@ -133,7 +133,8 @@ export class Buses {
     stop.shelter = at(d + 1.9, along - 3.2);
     const free = [[0.8, -6], [0.8, -0.4], [3, -6], [3, -0.4], [1.9, -3.2]].every(([o, a]) => { const [x, y] = at(d + o, along + a), h = c.height(x, y, z), [cx, cy] = c.collide(x, y, z, 0.5); return Math.abs(h - z) < 0.7 && c.ceiling(x, y, z) === Infinity && Math.hypot(cx - x, cy - y) < 0.05 && c.costAt(x, y, z); });
     const covered = c.covered.some((line) => line.some((q, i) => { if (!i) return false; const o = line[i - 1], dx = q[0] - o[0], dy = q[1] - o[1], t = Math.max(0, Math.min(1, ((stop.shelter[0] - o[0]) * dx + (stop.shelter[1] - o[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(o[0] + dx * t - stop.shelter[0], o[1] + dy * t - stop.shelter[1]) < 5; }));
-    if (!free || covered) stop.shelter = null;
+    const mapped = c.shelters.some(([sx, sy, l]) => Math.hypot(sx - stop.x, sy - stop.y) < 12 + l / 2);      // the real one is drawn by details.js
+    if (!free || covered || mapped) stop.shelter = null;
   }
   drawStop(scene, s) {
     const g = new THREE.Group(), steel = lambert({ color: '#6b747c' }), roof = lambert({ color: '#e8ecee' }), wood = lambert({ color: '#9a6b45' });

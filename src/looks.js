@@ -174,7 +174,7 @@ export function dress(material, kind, rise = false) {
 export function skyDome() {
   const m = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 20), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: shared,
-    vertexShader: 'varying vec3 way; void main() { way = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    vertexShader: 'varying vec3 way; void main() { way = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }',
     fragmentShader: `varying vec3 way; uniform sampler2D grain; uniform float clock; uniform vec3 sunWay; ${SKY}
       float puff(vec2 p) { return texture2D(grain, p).r * 0.62 + texture2D(grain, p * 2.7 + 0.31).r * 0.27 + texture2D(grain, p * 7.3 + 0.17).r * 0.11; }
       void main() {

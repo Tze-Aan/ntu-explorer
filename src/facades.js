@@ -27,7 +27,8 @@ export const FACES = {
   '12 Nanyang Hill': { wall: 'plain', tint: '#efe9da' },
   'Student Services Centre': { wall: 'panels', tint: '#eef0f1', part: (p, q) => (Math.min(p[1], q[1]) > -14 && Math.abs(p[0] - q[0]) > 12 ? 'glass' : null),
     blocks: [[251.6, 0.35, 12, 1.2, 23, 11.7], [231.8, -7, 1.4, 6, 23, 11.7]], porches: [{ at: [233.6, -3.2], wide: 25, deep: 6.4, tall: 4, turn: 11.7, thick: 1.3 }] },
-  'BLK 5 (Physical Education)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.9, 1.3] },
+  'BLK 5 (Physical Education)': { wall: 'piers', tint: '#efe8d8', part: (p, q) => (p[1] > 515 && q[1] > 515 ? 'plain' : null), fins: ['#efe8d8', 5, 0.9, 1.3] },
+  'Block 54': { part: (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > 7 && l < 14 ? 'plain' : null; } },
   'BLK 7 (Science)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 3 (Arts)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 2 (Education)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
@@ -53,6 +54,8 @@ const AT = [
   [343, 73, { wall: 'hall', tint: '#8ea9b6' }],                                                    // Tan Lark Sye Walk: blue-grey flats
   [726, 1172, { wall: 'corrugated', tint: '#8fa592' }],                                            // sheds behind a green metal fence
 ];
+const LILAC = { wall: 'wide', tint: '#c6b4b6', skirts: '#b4543c' };                                 // Nanyang View, lower end: pale lilac flats
+for (const [x, y] of [[629, 754], [638, 750], [652, 753], [661, 750], [652, 784], [660, 788], [666, 794]]) AT.push([x, y, LILAC]);
 const inside = (r, x, y) => { let odd = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) odd = !odd; return odd; };
 // Nanyang View: white flats with long dark windows and a tiled ledge over them.
 const VIEW = { wall: 'wide', tint: '#f3f3f1', skirts: '#b4543c' };

@@ -219,10 +219,14 @@ for s, p, _ in load('segment'):
 tunnels = unary_union(tunnels)
 CLEAR = 4.6                                 # headroom under a building
 stations = []
-found, hive = [], None        # found: outline, name, storeys, style, base (None: ground), top
+found, hive, shelters = [], None, []        # found: outline, name, storeys, style, base (None: ground), top
 for q, p, name in raw:
     q = g.Polygon(q.exterior, [h for h in q.interiors if g.Polygon(h).area > 60]).simplify(.35)
     if q.area < 12 or not area.contains(q.centroid) or real.dropped(q): continue
+    if p.get('class') == 'shelter' and not name or q.contains(g.Point(880, 1149)):                # an open roof on posts, most of them at bus stops
+        c = list(q.minimum_rotated_rectangle.exterior.coords); i = max((0, 1), key=lambda i: math.dist(c[i], c[i + 1]))
+        shelters.append([round(q.centroid.x, 1), round(q.centroid.y, 1), round(math.dist(c[i], c[i + 1]), 1), round(math.dist(c[i + 1], c[i + 2]), 1), round(math.atan2(c[i + 1][1] - c[i][1], c[i + 1][0] - c[i][0]), 3)])
+        continue
     if on_rail(q, name, p):
         stations.append(q)
         if not q.intersects(real.PIT): found.append((q, 'JRL station (under construction)', 1, 'station', 'over', None))
@@ -915,7 +919,9 @@ for t, line in zip(tracks, rail):
             q = t.interpolate(d + shift)
             if not keep_off.intersects(q): piers.append([round(q.x, 1), round(q.y, 1), round(land.at(q.x, q.y), 1), line[min(len(line) - 1, int((d + shift) / t.length * (len(line) - 1)))][2]]); break
 for x, y, *_ in piers: block_out(g.Point(x, y).buffer(1), -99, 99, .6)
-json.dump({'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, 'grid': [rle(r) for r in grid.tolist()], 'under': {str(j): rle(r) for j, r in enumerate(g2.tolist()) if any(r)},
+roofs = shapely.union_all([real.rect(x, y, l + 2, w + 2, math.degrees(a)) for x, y, l, w, a in shelters])
+trees = [t for t in trees if not roofs.contains(g.Point(t[0], t[1]))]
+json.dump({'shelters': shelters, 'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, 'grid': [rle(r) for r in grid.tolist()], 'under': {str(j): rle(r) for j, r in enumerate(g2.tolist()) if any(r)},
            'links': [[j * nx + i, b * nx + a] for (j, i), out in links.items() for b, a in out], 'buildings': buildings,
            'hive': {'x': round(hc.x, 1), 'y': round(hc.y, 1), 'z': B5, 'towers': towers, 'columns': columns}, 'pillars': pillars, 'benches': benches, 'tubs': tubs, 'umbrellas': real.UMBRELLAS, 'struts': struts, 'courtsides': [[*ks(k0, t), *ks(k1, t)] for k0, k1 in ((120, 130.5), (133, 161), (169, 209), (217, 256.5), (266, 289)) for t in (-154.7, -136.3)],
            'terrain': land.export(), 'floors': [dict(rings=rings(q), z=round(z, 2), ceiling=c and round(c, 2), look=k, above=above, thin=thin) for q, z, c, k, above, thin in floors],
