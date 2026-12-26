@@ -120,7 +120,7 @@ kitchen = g.Point(RC).buffer(14.5, 32).union(band(289, 313, -160, -139)).union(s
 canteen = south.intersection(band(281, 400, -139, 0)).union(south.intersection(sector(RC, 14, 40, -142, 45))).difference(g.Point(RC).buffer(14.5, 32))
 carpark_s = middle.intersection(band(104, 281)).buffer(-.2)
 round_end = south.intersection(band(290, 400))
-shell = round_end.difference(round_end.buffer(-1.1)).intersection(band(291.2, 400))
+shell = max(polys(round_end.difference(round_end.buffer(-1.1)).intersection(band(291.2, 400))), key=lambda p: p.area)
 lid = round_end.buffer(-1.05)
 dining = outline(136.5, -349.5)           # the curved canopy over the seats outside the canteen
 cheers = band(268, 281, -137.5, -120).intersection(middle.union(south))
@@ -173,14 +173,14 @@ floors = [(q, *f[1:]) for f in floors for q in big(f[0].difference(cut))]
 # ---- Buildings -------------------------------------------------------------
 STYLE = {'BLK 4 (Canteen & Library)': 'fins', 'The Arc - Learning Hub North': 'arc', 'Nanyang Auditorium': 'auditorium', 'NTU Administration Building': 'admin',
          'Nanyang Business School at Wee Cho Yaw Plaza': 'gaia', 'School of Art, Design and Media': 'grass',
-         'Chinese Heritage Centre': 'heritage', 'New Innovation Centre': 'glass', 'Lee Kong Chian School of Medicine (Yunan Campus)': 'glass'}
+         'Chinese Heritage Centre': 'heritage', 'New Innovation Centre': 'slab', 'University Health Service': 'hall', 'Lee Kong Chian School of Medicine (Yunan Campus)': 'glass'}
 # Roof heights read from the satellite surface model and photos, for the joined-up spine blocks.
 TOP = {'School of Mechnical and Aerospace Engineering': 13, 'College of Computing and Data Science': 13, 'Asian School of the Environment': 13,
        'School of Civil and Environmental Engineering': 13, 'LT19A': 9, 'LT2A': 9, 'Tan Chin Tuan Lecture Theatre': 11, 'Academic Block North': 7,
        'The Arc - Learning Hub North': 8, 'NTU Administration Building': 23, 'Nanyang Auditorium': 13,
        'S. Rajaratnam School of International Studies (S4)': .5, 'Nanyang Business School (S3)': 5, 'School of Humanities and Social Sciences': -3,
        'School of Electrical and Electronic Engineering (S1)': 6, 'School of Electrical and Electronic Engineering (S2)': 5,
-       'SAF-NTU Academy': -4, 'S2.1': 1, 'S2.2': 1}
+       'Research Techno Plaza': 12, 'SIMTECH Valley Block': -4.7, 'The Wave Sport Hall': -11, 'SAF-NTU Academy': -4, 'S2.1': 1, 'S2.2': 1}
 SIGN = {'School of Mechnical and Aerospace Engineering': 'N3', 'College of Computing and Data Science': 'N4', 'Asian School of the Environment': 'N2',
         'School of Civil and Environmental Engineering': 'N1', 'S. Rajaratnam School of International Studies (S4)': 'S4', 'Nanyang Business School (S3)': 'S3',
         'School of Electrical and Electronic Engineering (S1)': 'S1', 'School of Electrical and Electronic Engineering (S2)': 'S2'}
@@ -245,6 +245,17 @@ def block(q, style, base, top, name=None):
     for q in big(q): found.append((q, name, 0, style, base, top))
 for i, f in enumerate(found):
     if f[0].distance(g.Point(-11, -30)) < 1: found[i] = f[:3] + ('tct',) + f[4:]
+# The square tower of Research Techno Plaza stands four storeys above the rest
+tower = rect(-221.5, -303, -186.5, -270.2); rtp = next(i for i, f in enumerate(found) if f[1] == 'Research Techno Plaza')
+found.append((max(polys(found[rtp][0].intersection(tower)), key=lambda p: p.area),) + found[rtp][1:5] + (30,)); found[rtp] = (max(polys(found[rtp][0].difference(tower)), key=lambda p: p.area),) + found[rtp][1:]
+# The low west wing of the Nanyang Executive Centre has a red tiled roof
+wing = g.Polygon([(680, 625), (694, 650), (711.5, 634.2), (722, 630), (722, 605)]); nec = next(i for i, f in enumerate(found) if f[1] == 'Nanyang Executive Center')
+found.append((max(polys(found[nec][0].intersection(wing)), key=lambda p: p.area), 'Nanyang Executive Center, west wing', 2, 'hall', None, -12)); found[nec] = (max(polys(found[nec][0].difference(wing)), key=lambda p: p.area),) + found[nec][1:]
+# The round block at the entrance of Hall 4
+i = next(i for i, f in enumerate(found) if f[0].intersects(g.Point(465, -140).buffer(2)))
+found[i] = (found[i][0], 'Hall 4, round block', 3, 'drumlow', None, -14.5)
+# In front of Gaia stands an open timber porch, not a building
+found = [f for f in found if not (f[1] is None and f[0].intersects(rect(255, -386, 278, -362)))]
 block(drum_low, 'drum', None, L2, 'Lee Wee Nam Library')
 block(drum.difference(rect(-73, 186, -60, 213)), 'drum', L2, 21, 'Lee Wee Nam Library')
 # Block N2.1: shops on Level 1, the food court and offices above them, LT1A and LT1 beside them.
@@ -267,8 +278,10 @@ block(cheers, 'shops', B3, B3 + CEIL)
 # Lecture theatres on both sides of the South Spine deck
 for k0, k1, t0, t1 in ((138, 193, -182, -166), (236, 286, -182, -166), (186, 245, -127, -112), (278, 292, -121, -112)): block(south.intersection(band(k0, k1, t0, t1)), 'plain', B2, B2 + STOREY)
 # The white walls round the round end: tall windows at the canteen, bands of windows above, and a dark roof
-block(shell, 'glass', B4 + 3.3, B2 - .5); block(shell, 'slab', B2 - .5, 5.2, 'South Spine'); block(lid, 'lid', -.35, 4.5)
-block(south.buffer(.25, join_style=2).difference(south.buffer(-.9)).intersection(band(246, 291.4, -118, -100)), 'slab', None, 5.2)       # the wall on the side of Nanyang Avenue
+ends = lambda a0, a1: g.Polygon([(112, -321)] + [(112 + 80 * math.cos(math.radians(a)), -321 + 80 * math.sin(math.radians(a))) for a in np.linspace(a0, a1, 9)])
+ROAD_END = ends(38, 100)                                                # towards the Hive the round end is a plain panelled wall down to the road
+block(shell.difference(ROAD_END), 'glass', B4 + 3.3, B2 - .5); block(shell.intersection(ROAD_END), 'base', None, B2 - .5, 'South Spine, road end'); block(shell, 'slab', B2 - .5, 5.2, 'South Spine'); block(lid, 'lid', -.35, 4.5)
+block(south.buffer(.25, join_style=2).difference(south.buffer(-.9)).intersection(band(246, 291.4, -118, -100)), 'slab', None, 5.2, 'South Spine, road side')       # the wall on the side of Nanyang Avenue
 # North Spine deck: two terraced bars with a long open court between them.
 WEST, EAST = -55, -15
 bars = [dict(x0=-72, x1=WEST, y0=-50, y1=146, lts=[['LT5', 98, 78], ['LT6', 72, 52], ['LT7', -4, -22], ['LT8', -26, -44]], towers=[139, 109, 45, 8, -47]),
@@ -488,6 +501,7 @@ for f in found:
     if q.buffer(-.06).is_empty: continue                        # a sliver left over from cutting
     kind, colour = real.roof(q, style)
     if key in middles: colour = '#8a7a68'
+    if name == 'Nanyang Executive Center, west wing': kind, colour = 'flat', '#9a5246'
     m = list(whole[key].minimum_rotated_rectangle.exterior.coords) if key in whole else None
     buildings.append({'name': name, 'style': style, 'colour': colour, 'around': m and [[round(v, 1) for v in p] for p in m[:4]], 'roof': pitched(q, top, deepest=3.4 if real.mansard(q) else 16, tidy=style == 'brownhall') if kind == 'tile' and not over and q.area > 60 else None, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over or key in second else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
                       'rings': rings(q)})
@@ -613,6 +627,25 @@ for v in holes:                              # tall trees between the wings of t
     for t_ in np.arange(-L / 2 + 3, L / 2 - 2, 6): trees.append([round(v.centroid.x + t_ * u, 1), round(v.centroid.y + t_ * u, 1), round(random.uniform(1.3, 1.6), 2), 0])
 for s, p, _ in lands:
     if p['class'] == 'tree' and area.contains(s): add_tree(s.x, s.y, 2)
+# Street trees: Street View shows rain trees along nearly every campus road, a few steps from the kerb
+near_road = prep(area.difference(unary_union([rect(100, -310, 160, -262), real.HALL_CLEAR, built.buffer(4.5), hive.buffer(6), road.buffer(2.1), path.buffer(.9), cycle.buffer(.9), water.buffer(2), pitch, parking, plaza, bands, sporty.buffer(3), dirt, works, motorway.buffer(2.5), *[l.buffer(2.6) for _, l in beside], *[g.LineString(w[1]).buffer(w[0] / 2 + 2) for w in walks], *[g.Point(p[:2]).buffer(2.2) for p in lamps], *[t.buffer(6) for t in tracks]])))
+kerbside = 0
+for q in polys(road.buffer(2.9)) + polys(motorway.buffer(4)):
+    for r in [q.exterior, *q.interiors]:
+        for d_ in np.arange(luck.uniform(0, 6), r.length, 5.5):
+            pt = r.interpolate(d_)
+            if near_road.contains(pt):
+                n_ = len(trees); add_tree(pt.x, pt.y, 10.5)
+                if len(trees) > n_: trees[-1][2:4] = [round(luck.uniform(.85, 1.2), 2), 0]; kerbside += 1
+print(kerbside, 'street trees')
+# Thick belts of trees that hide what is behind them: the corner of Hall 15, the crescent north of it, the slope behind the Wave
+for x0, y0, x1, y1 in ((108, 868, 152, 897), (180, 925, 262, 968), (925, 480, 952, 640)):
+    for x in np.arange(x0, x1, 5.2):
+        for y in np.arange(y0, y1, 5.2):
+            pt = g.Point(x + luck.uniform(-1.6, 1.6), y + luck.uniform(-1.6, 1.6))
+            if near_road.contains(pt):
+                n_ = len(trees); add_tree(pt.x, pt.y, 4)
+                if len(trees) > n_: trees[-1][2:4] = [round(luck.uniform(.95, 1.4), 2), 1]
 # Forest: a tall, closed canopy, on a loose grid
 for i in range(int((E - W) / FOREST)):
     for j in range(int((N - S) / FOREST)):

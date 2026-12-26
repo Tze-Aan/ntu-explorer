@@ -4,6 +4,7 @@ import { insideRings } from './campus.js';
 import { cutIntoTiles } from './tiles.js';
 import { PHONE } from './config.js';
 import { halls, hallLook } from './halls.js';
+import { face, PATTERNS, facadeParts } from './facades.js';
 import { landmarks, sportsGround } from './landmarks.js';
 import { dress, fadeNear, skyDome, seeThrough, nearest, tick, SUN, HAZE, toned } from './looks.js';
 
@@ -11,7 +12,7 @@ export const FLOOR = 3.8;       // height of one storey
 
 const COLORS = {
   grass: '#5b7a3d', wood: '#3a5127', pitch: '#33694a', water: '#3c6a70',
-  plaza: '#c0b5a6', flag: '#a5a5a1', yellow: '#e0b53c', parking: '#8a8d90', swim: '#4aa3cc', motorway: '#a39d90', works: '#b8a184', path: '#b5a08f', redpave: '#a5695f', pavers: '#8f8c8a', pavement: '#a9a9a2', cycle: '#3f8fd6', road: '#74787b', dirt: '#b98f69', bands: '#ffffff',
+  plaza: '#c0b5a6', flag: '#a5a5a1', yellow: '#e0b53c', parking: '#8a8d90', swim: '#4aa3cc', motorway: '#7f8182', works: '#b8a184', path: '#b5a08f', redpave: '#a5695f', pavers: '#8f8c8a', pavement: '#a9a9a2', cycle: '#3f8fd6', road: '#74787b', dirt: '#b98f69', bands: '#ffffff',
 };
 const BRICKS = ['path', 'plaza', 'flag', 'redpave', 'pavers'];
 // look: how the surface is weathered, see looks.js
@@ -541,7 +542,8 @@ function wallTexture(style) {
       g.fillStyle = f; g.fillRect(x, y, w, h);
     };
     const lines = (xs, w = 4, y = 0, h = 256, c = '#e9eef0') => { g.fillStyle = c; for (const x of xs) g.fillRect(x, y, w, h); };
-    if (style === 'glass') {
+    if (PATTERNS[style]) PATTERNS[style](g, pane, lines);
+    else if (style === 'glass') {
       pane(0, 0, 256, 256, '#5f9db5', '#2f6d88'); lines([0, 64, 128, 192], 4, 0, 256, '#b9d3da'); g.fillRect(0, 0, 256, 5); g.fillRect(0, 128, 256, 3);
     } else if (style === 'hall') {
       for (const x of [34, 158]) { pane(x, 78, 64, 84); lines([x + 30], 5, 78, 84, '#fff'); g.fillStyle = 'rgba(40,34,28,.35)'; g.fillRect(x - 3, 162, 70, 5); }
@@ -627,22 +629,25 @@ let tiles;                                   // the pattern of roof tiles
 function buildings(scene, campus, kit) {
   const walls = {}, tops = bucket(), lawn = bucket(), caps = bucket(), pitched = {};
   campus.buildings.forEach((b, n) => {
-    const style = b.style, rings = style === 'grass' ? b.rings.map(halve) : b.rings, tint = new THREE.Color(TINTS[style][n % TINTS[style].length]);
+    const style = b.style, rings = style === 'grass' || b.name === 'The Wave Sport Hall' ? b.rings.map(halve) : b.rings, tint = new THREE.Color(TINTS[style][n % TINTS[style].length]);
     const size = area(rings[0]);
     if (style === 'pavilion') return pavilion(kit, rings[0], b.ground, pitched);
     let top = b.top;
     if (style === 'grass') top = rampedRoof(rings[0], b.ground);
     if (style === 'auditorium') top = sweptRoof(rings[0], b.top);
+    if (b.name === 'The Wave Sport Hall') top = waveArch(rings[0], b.top);
     const hip = !!b.roof || style === 'heritage';
     const parapet = style === 'grass' || style === 'auditorium' || hip || b.flat ? 0 : 0.9;
     const high = typeof top === 'function' ? top : top + parapet;
-    const look = hallLook(b), pattern = look.wall ?? (style === 'tower' && !SLABS.test(b.name ?? '') ? 'flats' : WALL[style] ?? style), tall = b.top - b.ground > 7, end = look.ends && new THREE.Color(look.ends);
+    const own = face(b), look = own ?? hallLook(b), pattern = look.wall ?? (style === 'tower' && !SLABS.test(b.name ?? '') ? 'flats' : WALL[style] ?? style), tall = b.top - b.ground > 7, end = look.ends && new THREE.Color(look.ends);
     const side = (p, q, len) => {                  // some sides of a hall are open corridors or blank painted walls
+      const other = own?.part?.(p, q); if (other) return { to: walls[other] ??= bucket() };
       if (HALL.has(style) && (tall || look.open !== undefined) && look.wall !== 'louvre' && (b.roof || look.gallery) && len > 7 && (faces(b, p, q, len) || (look.open !== undefined && Math.cos((look.open * Math.PI) / 180 - Math.atan2(q[1] - p[1], p[0] - q[0])) > 0.8 && len > 12))) { balconies(kit, b, p, q, len, look.gallery); return { to: walls.gallery ??= bucket() }; }
       return end && len > 5 && len < 14 ? { to: walls[look.wall ? 'slits' : pattern] ??= bucket(), tint: end } : null;
     };
     if (look.tint) tint.set(look.tint);
     addWalls(walls[pattern] ??= bucket(), rings, b.low, high, tint, { from: typeof top === 'function' ? b.ground + FLOOR * 3 : top, storey: STOREYS[style] ?? FLOOR, other: side });
+    if (own) facadeParts(b, own, { kit, CYL, land, addWalls, walls, bucket, grow, arch: top, color: (c) => new THREE.Color(c) });
     if (look.foot) addWalls(walls.plain ??= bucket(), rings.slice(0, 1).map((r) => grow(r, 0.15)), b.low, b.ground + (style === 'pinkhall' ? 3.2 : 2), new THREE.Color(look.foot));
     if (style === 'pinkhall') strips(kit, rings[0], { ground: b.ground - 1, top: b.ground + 3.6 }, 4.6, 0.55, '#f3f3f1', 0.7);
     if (look.bands) for (let h = b.top - 0.7; h > b.ground + 2; h -= 3.3) addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.12)), h - 0.25, h + 0.65, new THREE.Color(look.bands));
@@ -774,9 +779,10 @@ function tiledRoof(caps, out, flat, parts, eaves) {
   }
 }
 // The long timber roof of The Wave rises and falls along its length.
-function waveRoof(kit, ring, z) {
-  const m = box(ring), c = Math.cos(m.a), s = Math.sin(m.a), n = 36, at = (i) => { const u = (i / n - 0.5) * 2 * (m.l + 2); return [m.x + u * c, m.y + u * s, z + 1.2 + 2.6 * Math.sin((i / n) * Math.PI * 3)]; };
-  for (let i = 0; i < n; i++) kit.bar('#8f969d', at(i), at(i + 1), m.w * 2 + 3, {}, 0.6);
+const waveArch = (ring, z) => { const m = box(ring), c = Math.cos(m.a), s = Math.sin(m.a); return (x, y) => z + 11 * Math.sin(Math.PI * Math.max(0, Math.min(1, ((x - m.x) * c + (y - m.y) * s) / (2 * m.l) + 0.5))); };
+function waveRoof(kit, ring, z) {               // one long curve from end to end, on timber beams
+  const m = box(ring), c = Math.cos(m.a), s = Math.sin(m.a), n = 30, arch = waveArch(ring, z), at = (i, h) => { const u = (i / n - 0.5) * 2 * (m.l + 1), x = m.x + u * c, y = m.y + u * s; return [x, y, arch(x, y) + h]; };
+  for (let i = 0; i < n; i++) { kit.bar('#8f969d', at(i, 0.7), at(i + 1, 0.7), m.w * 2 + 3, {}, 0.35); kit.bar('#a98a60', at(i, 0.25), at(i + 1, 0.25), m.w * 2 + 2.4, {}, 0.55); }
 }
 // The Jurong Region Line: concrete decks on piers.
 function railway(campus, kit) {
@@ -928,12 +934,24 @@ function artSchoolYard(campus, kit) {
 }
 // Gaia's timber frame stands in front of the glass: upright fins all the way round, under a pale roof edge.
 function timberFins(kit, ring, b) {
+  gaiaPorch(kit);
   ring.forEach((p, i) => {
+    if (gaiaEnd(p, ring[(i + 1) % ring.length])) return;
     const q = ring[(i + 1) % ring.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), a = Math.atan2(dy, dx), n = Math.max(1, Math.round(len / 2.6));
     for (let k = 0; k < n; k++) kit.box('#c08a55', p[0] + (dx * (k + 0.5)) / n + (dy / len) * 0.22, p[1] + (dy * (k + 0.5)) / n - (dx / len) * 0.22, b.ground + 0.2, 0.2, 0.44, b.top - b.ground - 0.2, a);
     for (let h = b.top - FLOOR; h > b.ground + 2; h -= FLOOR) kit.box('#a8733f', (p[0] + q[0]) / 2 + (dy / len) * 0.25, (p[1] + q[1]) / 2 - (dx / len) * 0.25, h, len, 0.4, 0.16, a);
     kit.bar('#d6cbb8', [p[0], p[1], b.top + 1], [q[0], q[1], b.top + 1], 0.9, null, 0.35);
   });
+}
+// The north ends of Gaia's two wings are plain white walls with a few small windows.
+const gaiaEnd = (p, q) => p[1] > -298 && q[1] > -298 && Math.abs(p[0] - q[0]) > 8;
+// The way in from Nanyang Avenue: a flat timber roof on rows of timber posts, with broad stone steps down to the road.
+function gaiaPorch(kit) {
+  const x0 = 253, x1 = 268.5, y0 = -386, y1 = -364, floor = land(255, -375) + 0.15, h = floor + 5.4;
+  kit.box('#c9c4b8', (x0 + x1) / 2, (y0 + y1) / 2, floor - 2.4, x1 - x0, y1 - y0, 2.4);
+  kit.box('#b9804c', (x0 + x1) / 2, (y0 + y1) / 2, h, x1 - x0 + 1.4, y1 - y0 + 1.4, 0.5); kit.box('#8f9290', (x0 + x1) / 2, (y0 + y1) / 2, h + 0.5, x1 - x0 + 1, y1 - y0 + 1, 0.12);
+  for (let y = y0 + 1; y <= y1; y += 2) kit.box('#a87241', (x0 + x1) / 2, y, h - 0.4, x1 - x0, 0.2, 0.4);
+  for (let x = x0 + 5; x <= x1; x += 4.6) for (let y = y0 + 1; y <= y1; y += 4) kit.box('#b9804c', x, y, floor, 0.42, 0.42, h - floor);
 }
 // Air conditioning units and water tanks on the flat roofs.
 function rooftop(kit, rings, z, panels, seed) {
@@ -1139,7 +1157,7 @@ function coveredWalks(scene, campus) {
       gap = false;
     });
   }
-  scene.add(toMesh(roof, lambert({ color: '#eef1f2', vertexColors: true, side: THREE.DoubleSide }), { cast: true }));
+  scene.add(toMesh(roof, lambert({ color: '#dcdeda', vertexColors: true, side: THREE.DoubleSide }), { cast: true }));
   const arch = new THREE.TorusGeometry(1.7, 0.07, 6, 14, Math.PI).scale(1, 0.75, 1).translate(0, 1.72, 0);
   const add = (geo) => {
     const m = new THREE.InstancedMesh(geo, lambert({ color: '#3d5a50' }), hoop.length);
