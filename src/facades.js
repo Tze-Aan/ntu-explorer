@@ -3,7 +3,9 @@
 // Numbers are metres on the map: x east, y north.
 export const FACES = {
   'Research Techno Plaza': { wall: 'panels', tint: '#d9dde1', eaves: '#8d9296', part: (p, q) => (p[0] < -205 && q[0] < -205 && Math.min(p[1], q[1]) < -260 && Math.max(p[1], q[1]) > -240 ? 'glass' : null) },
-  'SIMTECH Valley Block': { wall: 'redframe', tint: '#f3f3f1' },
+  'SIMTECH Valley Block': { wall: 'redframe', tint: '#f3f3f1', part: (p, q) => (Math.min(p[1], q[1]) > 380 && Math.abs(p[0] - q[0]) > 12 ? 'corrugated' : null), doors: 380 },
+  'Sport Hall': { wall: 'plain', tint: '#f0efec', strip: true, fins: ['#dfe0de', 6, 0.5, 0.7] },
+  'Wee Kim Wee School of Communication and Information (WKWSCI)': { wall: 'squares', tint: '#f2f3f3' },
   'School of Biological Sciences': { wall: 'ribbons', tint: '#e1e4e7' },
   'New Innovation Centre': { wall: 'slab', tint: '#eeefed', fins: ['#cdd1d3', 4, 0.22, 0.7] },
   'School of Chemical and Biomedical Engineering (SCBE - CBE)': { wall: 'recessed', tint: '#dfe3e8', lift: 4.6 },
@@ -28,7 +30,15 @@ export const FACES = {
   'School of Physical and Mathematical Sciences': { tint: '#f1f2f0', part: (p, q) => (p[1] < -395 && q[1] < -395 && p[0] > 15 && p[0] < 112 ? 'glass' : null), foot: '#eceeed', lobby: { glass: [[19.1, -407.0], [22.7, -408.3], [25.4, -410.1], [27.4, -413.0], [28.3, -415.4]], stone: [[28.3, -415.4], [25.4, -418.2]], tall: 6.6 } },
 };
 FACES['Nanyang Business School at Wee Cho Yaw Plaza'] = { wall: 'gaia', part: (p, q) => (p[1] > -298 && q[1] > -298 && Math.abs(p[0] - q[0]) > 8 ? 'slits' : null) };
-export const face = (b) => FACES[b.name] ?? null;
+// Buildings without a name, by a point inside them.
+const AT = [
+  [885, 752, { wall: 'hall', tint: '#f4f3f2', cars: '#8b83b4' }],                 // Nanyang Meadows: violet lower walls above open parking
+  [873, 754, { wall: 'hall', tint: '#f4f3f2', cars: '#8b83b4' }],
+  [343, 73, { wall: 'hall', tint: '#8ea9b6' }],                                                    // Tan Lark Sye Walk: blue-grey flats
+  [726, 1172, { wall: 'corrugated', tint: '#8fa592' }],                                            // sheds behind a green metal fence
+];
+const inside = (r, x, y) => { let odd = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) odd = !odd; return odd; };
+export const face = (b) => AT.find(([x, y]) => inside(b.rings[0], x, y))?.[2] ?? FACES[b.name] ?? null;
 
 // One storey of wall on a 256 x 256 picture, 4 m wide. pane draws glass, lines draws upright bars.
 export const PATTERNS = {
@@ -48,6 +58,11 @@ export const PATTERNS = {
     g.strokeStyle = 'rgba(60,72,90,.28)'; g.lineWidth = 2; for (const y of [0, 48]) for (const x of [0, 64, 128, 192]) g.strokeRect(x, y, 64, 48);
     pane(0, 100, 256, 112, '#2a3540', '#46586a'); g.fillStyle = '#b9c2c9'; g.fillRect(0, 176, 256, 5); g.fillRect(0, 196, 256, 5);
   },
+  squares(g, pane) {                           // white wall, small square windows in deep blue
+    g.fillStyle = 'rgba(60,70,80,.12)'; g.fillRect(0, 0, 256, 3);
+    for (const x of [28, 156]) { pane(x, 88, 74, 76, '#3b78b4', '#1f4468'); g.fillStyle = '#e8ecef'; g.fillRect(x + 35, 88, 4, 76); g.fillRect(x, 124, 74, 4); }
+  },
+  corrugated(g, pane, lines) { g.fillStyle = 'rgba(30,50,38,.35)'; for (let x = 0; x < 256; x += 16) g.fillRect(x, 0, 6, 256); },
   slats(g, pane, lines) {                      // brown slats between pale timber uprights
     g.fillStyle = '#6f5a3d'; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(30,22,12,.6)'; for (let y = 6; y < 256; y += 21) g.fillRect(0, y, 256, 9);
     lines([0, 128], 8, 0, 256, '#6d6258');
@@ -89,6 +104,21 @@ export function facadeParts(b, f, { kit, CYL, land, addWalls, walls, bucket, col
     const strip = (c, pts, out, part) => pts.slice(1).forEach((q, i) => { const p = pts[i], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), m = [(p[0] + q[0]) / 2 - (dy / len) * -out, (p[1] + q[1]) / 2 + (dx / len) * -out], foot = land(...m); part(m, len, Math.atan2(dy, dx), foot, c); });
     strip('#4d5f60', f.lobby.glass, 0.4, (m, len, turn, foot, c) => { kit.box(c, m[0], m[1], foot, len + 0.2, 0.2, f.lobby.tall, turn); for (const h of [0.1, 2.6, 4.6]) kit.box('#d5dbd9', m[0], m[1], foot + h, len + 0.2, 0.28, 0.1, turn); for (const k of [-1 / 3, 0, 1 / 3]) kit.box('#d5dbd9', m[0] + Math.cos(turn) * len * k, m[1] + Math.sin(turn) * len * k, foot, 0.1, 0.28, f.lobby.tall, turn); });
     strip('#6e6268', f.lobby.stone, 0, (m, len, turn, foot, c) => kit.box(c, m[0], m[1], foot, len, 0.6, f.lobby.tall, turn));
+  }
+  if (f.strip) {                               // plain walls, one long dark window under a wide grey roof edge
+    addWalls(walls.shops ??= bucket(), b.rings.map((r) => grow(r, 0.08)), b.top - 3.4, b.top - 2, color('#5b6064'));
+    for (const s of sides) if (s.len > 6) kit.box('#6f7778', s.p[0] + s.u * s.len / 2 + s.v * 0.5, s.p[1] + s.v * s.len / 2 - s.u * 0.5, b.top - 1.5, s.len + 1, 1.2, 1.9, s.a);
+  }
+  if (f.doors) for (const s of sides) {        // brown roller doors along the north side, a dark red roof edge above
+    const y = s.p[1] + s.v * s.len / 2, x = s.p[0] + s.u * s.len / 2; if (y < f.doors || s.len < 12 || Math.abs(s.u) < 0.6) continue;
+    const foot = land(x, y), n = Math.max(1, Math.round(s.len / 11)), w = s.len / n;
+    for (let k = 0; k < n; k++) { const t = (k + 0.5) * w, p = [s.p[0] + s.u * t + s.v * 0.15, s.p[1] + s.v * t - s.u * 0.15]; for (let j = 0; j < 5; j++) kit.box(j % 2 ? '#857a6f' : '#91867b', ...p, foot + j * 1.1, w - 0.7, 0.25, 1.08, s.a); }
+    kit.box('#7d3142', x + s.v * 0.5, y - s.u * 0.5, b.top - 1.8, s.len, 1, 2, s.a);
+  }
+  if (f.cars) {                                // open parking on the ground floor: a dark gap behind white piers
+    addWalls(walls.plain ??= bucket(), b.rings.map((r) => grow(r, 0.1)), (x, y) => land(x, y) + 3, (x, y) => land(x, y) + 6.4, color(f.cars));
+    addWalls(walls.plain ??= bucket(), b.rings.map((r) => grow(r, 0.12)), b.low, (x, y) => land(x, y) + 3, color('#3c3b3a'));
+    along(8, 0.4, (x, y, s) => { const foot = land(x, y); kit.box('#f4f3f2', x, y, foot - 0.3, 0.9, 1.1, b.top - foot, s.a); });
   }
   if (f.decks) {                               // two open decks at the foot, timber columns up to the roof
     addWalls(walls.shops ??= bucket(), b.rings.map((r) => grow(r, 0.12)), b.low, (x, y) => land(x, y) + 7.2, color('#6d6a62'));

@@ -45,7 +45,7 @@ YARDS += [P([(98.7, 829.5), (110.8, 838.7), (116.2, 831.5), (103.7, 822.8), (99,
 # How many storeys a building has, and its walls, where Street View shows something else than the map: a point inside it, storeys, style
 SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2, 'redhall'), ((437, 591), 4, 'redhall'),       # the main buildings of Halls 8 to 11
         ((468, -138), 3, 'hall'), ((-19, 523), 1, 'hall'),
-        ((533, 114), 1, 'hall'), ((924, 1118), 2, 'hall')]                          # Students Walk: one long floor under a red roof; Nanyang Avenue's north end                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
+        ((533, 114), 1, 'hall'), ((924, 1118), 2, 'hall'), ((582, -46), 2, 'hall'), ((726, 1172), 1, 'hall')]                          # Students Walk: one long floor under a red roof; Nanyang Avenue's north end                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
 def seen(q, fl, style):
     for p, f, s in SEEN:
         if q.contains(g.Point(p)): return f, s
