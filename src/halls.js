@@ -9,7 +9,7 @@ const RED_TILE = '#a5614b', WHITE = '#f2ece1', STONE = '#4d4b4a', NAVY = '#17357
 // Colours and wall pattern of one block. Everything is optional.
 //   wall: pattern of the walls, tint: their colour, ends: colour of the narrow sides without windows,
 //   bands: colour of the strip between the storeys, gallery: balcony walls round the yard,
-//   panels: blocks of colour round the windows, foot: colour of the lowest part
+//   open: direction of a long side that is an open corridor too, panels: blocks of colour round the windows, foot: colour of the lowest part
 export function hallLook(b) {
   const n = b.name ?? '', [x, y] = b.rings[0][0];
   if (/^Blk 3[A-E]$/.test(n)) return { wall: 'louvre', tint: '#fbf9f2', ends: '#dfa033' };
@@ -20,11 +20,12 @@ export function hallLook(b) {
   if (six) return { wall: 'hall', tint: '#f0ebe2', bands: six };
   if (b.style === 'hall' && x > 440 && x < 612 && y > -195 && y < -86) return { tint: '#f7f9fb', panels: b.top - b.ground > 12 ? '#3a86d6' : null };
   if (b.style === 'hall' && x > 600 && x < 770 && y > -190 && y < -58 && b.rings.length > 1) return { wall: 'limehall', tint: '#f6f8f8', gallery: '#b9cb45', foot: '#a3c653' };
+  if (n === 'Blk 2') return { wall: 'oldhall', tint: '#f7f0e0', gallery: '#f7f0e0', open: 0 };      // open corridors on the side of the road
   if (/^Block 1[2-8]$/.test(n) || /^Blk ([1-9]|1[01])$/.test(n)) return { wall: 'oldhall', tint: '#f7f0e0', gallery: '#eed9c0' };
   if (/^Blk (5[7-9]|60)$/.test(n)) return { panels: '#bcd86c', gallery: '#efe8da', ends: '#d5e59a' };
-  if (/^Blk 6[1-4]$/.test(n)) return { panels: '#7fb1e0', gallery: '#efe8da' };
-  if (/^Blk 6[56]A?$/.test(n)) return { panels: '#e0a662', gallery: '#efe8da' };
-  if (/^Blk (6[7-9]|7[0-4])$/.test(n)) return { panels: '#8d3a44', gallery: '#efe8da' };
+  if (/^Blk 6[1-4]$/.test(n)) return { panels: n === 'Blk 61' ? '#4a90dc' : '#7fb1e0', gallery: '#efe8da', ends: n === 'Blk 61' ? '#f4efe6' : null };
+  if (/^Blk 6[56]A?$/.test(n)) return { panels: '#edb158', gallery: '#efe8da' };
+  if (/^Blk (6[7-9]|7[0-4])$/.test(n)) return { panels: '#8a4263', gallery: '#efe8da' };
   return {};
 }
 
@@ -67,18 +68,76 @@ export function halls(campus, t) {
     sign(...front(x, y, face, 3.48), z + 3.85, 5.2, 1.3, face, letters(`HALL OF RESIDENCE\n${no}`, '#3b3a38', 50), [512, 128]);
   }
 
-  // Hall 12: a curved walk with a tiled roof on round posts, right over the entrance road
-  {
-    const line = [[-80.2, 684.4], [-80.9, 681.6], [-82, 679], [-83.4, 676.6], [-83.6, 674.6], [-81.8, 672.6]], z = Math.max(...line.map(([x, y]) => campus.land(x, y))) + 3.9;
+  // Halls 12 and 13: a curved walk with a tiled roof on round posts, round the drive and over the entrance road
+  const tile = lambert({ color: '#c07a5f', side: THREE.DoubleSide, map: canvasTexture(128, 128, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 128; i += 16) { g.fillStyle = 'rgba(50,20,12,.3)'; g.fillRect(i, 0, 5, 128); g.fillStyle = 'rgba(50,20,12,.16)'; g.fillRect(0, i, 128, 2); } }, true) });
+  const tiledWalk = (wide, line, posts, color = WHITE) => {
+    const at = (i) => line[Math.max(0, Math.min(line.length - 1, i))], high = line.map((_, i) => Math.max(...[-2, -1, 0, 1, 2].map((k) => campus.land(...at(i + k))))), top = line.map((_, i) => [-2, -1, 0, 1, 2].reduce((t, k) => t + high[Math.max(0, Math.min(line.length - 1, i + k))], 0) / 5 + 3.9);
+    for (const [x, y] of posts) {
+      let i = 0; line.forEach((p, k) => { if (Math.hypot(p[0] - x, p[1] - y) < Math.hypot(line[i][0] - x, line[i][1] - y)) i = k; });
+      const g = campus.land(x, y) - 0.2; kit.add(CYL, color, x, y, (g + top[i]) / 2, 0.2, top[i] - g, 0.2);
+    }
+    const w = wide / 2 + 0.25, rise = 0.3 + wide * 0.14, pos = [], uv = [], idx = []; let run = 0;
     line.forEach(([x, y], i) => {
-      const [px, py] = line[Math.max(0, i - 1)], [qx, qy] = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(qx - px, qy - py), nx = -(qy - py) / l, ny = (qx - px) / l;
-      if (i % 5 === 0 || i === 3) for (const s of [-1.1, 1.1]) { const g = campus.land(x + nx * s, y + ny * s) - 0.2; kit.add(CYL, WHITE, x + nx * s, y + ny * s, (g + z) / 2, 0.2, z - g, 0.2); }
-      if (!i) return;
-      const [ax, ay] = line[i - 1], d = Math.hypot(x - ax, y - ay), a = Math.atan2(y - ay, x - ax);
-      kit.box(WHITE, (x + ax) / 2, (y + ay) / 2, z - 0.35, d + 0.35, 2.5, 0.4, a);
-      for (const s of [-0.85, 0.85]) kit.bar(RED_TILE, [ax - Math.sin(a) * s, ay + Math.cos(a) * s, z + 0.42], [x - Math.sin(a) * s, y + Math.cos(a) * s, z + 0.42], 2, null, 0.12);
-      kit.bar('#8f4f3c', [ax, ay, z + 0.5], [x, y, z + 0.5], 0.3, null, 0.16);
+      const [px, py] = at(i - 1), [qx, qy] = at(i + 1), d = Math.hypot(qx - px, qy - py), nx = -(qy - py) / d, ny = (qx - px) / d, k = i * 6;
+      if (i) { run += Math.hypot(x - line[i - 1][0], y - line[i - 1][1]); kit.bar(WHITE, [...line[i - 1], top[i - 1] - 0.12], [x, y, top[i] - 0.12], wide - 0.2, null, 0.34); kit.bar('#8f4f3c', [...line[i - 1], top[i - 1] + rise + 0.05], [x, y, top[i] + rise + 0.05], 0.26, null, 0.16); }
+      for (const [o, h] of [[-w, -0.12], [-w, 0.06], [0, rise], [0, rise], [w, 0.06], [w, -0.12]]) { pos.push(x + nx * o, top[i] + h, -(y + ny * o)); uv.push(run / 3, o / 3); }
+      if (i) for (const c of [0, 1, 3, 4]) idx.push(k + c - 6, k + c - 5, k + c, k + c, k + c - 5, k + c + 1);
     });
+    for (const e of [0, line.length - 1]) idx.push(e * 6 + 1, e * 6 + 2, e * 6 + 4);          // the two open ends
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, tile); m.castShadow = m.receiveShadow = true; scene.add(m);
+    return top;
+  };
+  tiledWalk(2.5, [[-80.2, 684.4], [-80.9, 681.6], [-82, 679], [-83.4, 676.6], [-83.6, 674.6], [-81.8, 672.6]], [[-81.3, 684], [-79.1, 684.7], [-84.6, 673.8], [-82.6, 675.4]]);
+  for (const [wide, line, posts, color] of campus.halls.walks) tiledWalk(wide, line, posts, color);
+  // Hall 13: the name over the way into the yard, and climbing plants on wires on the blank end wall
+  {
+    const x = -37.4, y = 713.6, face = 232, z = campus.land(x, y), a = -rad(face);
+    kit.box(WHITE, ...front(x, y, face, 2.1), z + 3.05, 5.6, 0.25, 0.95, a); sign(...front(x, y, face, 2.28), z + 3.5, 5, 0.75, face, letters('Hall of Residence 13', '#2b6db4', 54), [560, 84]);
+    hip({ x, y, l: 2.9, w: 1.9, a }, z + 4.2, 1.5, RED_TILE);
+    const e = campus.buildings.find((b) => b.name === 'Blk 61' && b.rings[0].some((p) => Math.hypot(p[0] + 43, p[1] - 724) < 2));
+    if (e) {
+      const f = 223, at = (u, d) => beside(...front(-39.4, 720.4, f, d), f, u), g = campus.land(-39.4, 720.4);
+      for (let u = -3.4; u <= 3.5; u += 0.85) kit.box('#5a6157', ...at(u, 0.35), g + 1, 0.07, 0.07, 7.4, -rad(f));
+      for (const h of [2.4, 5.2, 8]) kit.box('#5a6157', ...at(0, 0.35), g + h, 7.2, 0.09, 0.09, -rad(f));
+      kit.box('#6b4a3a', ...at(0, 0.8), g - 0.2, 7.2, 0.9, 0.9, -rad(f));
+for (let i = 0; i < 90; i++) { const u = 3.3 - ((i * 0.83) % (3.4 - (i / 90) * 1.6)) ; kit.add(LEAF, ['#4c7a2e', '#5b8a36', '#426b2a'][i % 3], ...at(u, 0.38), g + 0.9 + (i / 90) * 7.6, 0.42, 0.42, 0.12, -rad(f)); }
+      for (let u = -3.2; u <= 3.3; u += 0.9) kit.add(LEAF, '#5c8f36', ...at(u, 0.8), g + 1, 0.6, 0.5, 0.5, u);
+    }
+  }
+  // Hall 14: a high white porch with a glass roof over the drive, dark pebble walls, and the office board
+  {
+    const x = 107.4, y = 830.7, a = Math.atan2(9.2, 12.1), c = Math.cos(a), s = Math.sin(a), z = Math.max(campus.height(103, 827), campus.height(112, 834)), at = (u, v) => [x + u * c - v * s, y + u * s + v * c], L = 7.6, W = 4.7;
+    for (const [u, v] of [[-L, W], [L, W], [-L, -W], [L, -W], [0, W]]) { const p = at(u, v), g = campus.land(...p) - 0.3; kit.box('#f4f1ea', ...p, g, 0.75, 0.75, z + 4.6 - g, a); }
+    for (const v of [-W, W]) kit.box('#f4f1ea', ...at(0, v), z + 4.55, L * 2 + 0.8, 0.6, 1.5, a);
+    for (const u of [-L, L]) kit.box('#f4f1ea', ...at(u, 0), z + 4.55, 0.6, W * 2, 1.5, a);
+    kit.box('#7f9aa6', x, y, z + 5.75, L * 2, W * 2, 0.08, a, { transparent: true, opacity: 0.5 });
+    for (let u = -5.7; u < 6; u += 1.9) kit.box('#f4f1ea', ...at(u, 0), z + 5.7, 0.16, W * 2, 0.24, a);
+    for (const v of [-1.6, 1.6]) kit.box('#f4f1ea', ...at(0, v), z + 5.7, L * 2, 0.16, 0.24, a);
+    for (const u of [-1, 1]) sign(...at(u * (L + 0.36), 0), z + 5.3, 6.4, 0.7, u < 0 ? 233 : 53, letters('MAXIMUM CLEARANCE 4.5M', '#8a4a86', 42), [640, 70]);
+    for (const [tall, ax, ay, bx, by] of campus.halls.walls) {
+      const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 4)), t = Math.atan2(by - ay, bx - ax);
+      for (let i = 0; i < n; i++) { const p = [ax + ((bx - ax) * (i + 0.5)) / n, ay + ((by - ay) * (i + 0.5)) / n], g = campus.land(...p); kit.box('#6d5a4d', ...p, g - 0.8, Math.hypot(bx - ax, by - ay) / n + 0.05, 0.3, tall + 0.8, t); kit.box('#7d6a5c', ...p, g + tall, Math.hypot(bx - ax, by - ay) / n + 0.05, 0.42, 0.1, t); }
+    }
+    const o = campus.buildings.find((b) => b.style === 'hall' && Math.hypot(b.rings[0][0][0] - 133, b.rings[0][0][1] - 862) < 14 && b.top - b.ground < 8);
+    if (o) { const f = 233, p = front(123.4, 858, f, 0.12), h = campus.land(...p) + 3.1; kit.box('#2b62ad', ...p, h, 5.4, 0.12, 1.05, -rad(f)); sign(...front(...p, f, 0.1), h + 0.52, 5.2, 0.95, f, letters('ADMIN OFFICE', '#ffffff', 60), [512, 94]); }
+  }
+  // Hall 2: peach pillars and blue doors along the open corridors, and the supermarket across the road
+  {
+    const b = campus.buildings.find((o) => o.name === 'Blk 2');
+    if (b) {
+      const r = b.rings[0]; r.forEach((p, i) => {
+        const q = r[(i + 1) % r.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]), dx = (q[0] - p[0]) / len, dy = (q[1] - p[1]) / len; if (len < 12 || -dx < 0.8) return;
+        const n = Math.round(len / 4.2), a = Math.atan2(dy, dx);
+        for (let k = 0; k <= n; k++) {
+          const u = Math.min(len - 0.3, Math.max(0.3, (len * k) / n)), at = (w, d) => [p[0] + dx * w + dy * d, p[1] + dy * w - dx * d], g = campus.land(...at(u, 0.6));
+          kit.box('#e9a878', ...at(u, 0.75), g - 0.4, 0.45, 0.7, b.top - g + 0.4, a);
+          if (k < n) for (const h of [b.top - 3.25, b.top - 6.55]) if (h > g - 0.6) { if (k % 2) kit.box('#2f63b5', ...at(u + 1.5, 0.08), h, 1.1, 0.1, 2.15, a); for (const o of [0.5, 0.75, 1]) kit.bar('#3a62a8', [...at(u + 0.2, 0.9), h + o], [...at(Math.min(len, u + 4), 0.9), h + o], 0.05); }
+        }
+      });
+    }
+    for (let u = 0; u < 58; u += 1.5) if (u < 25 || u > 33) { const p = [438 + u, 267.6 + u * 0.047], g = campus.land(...p); kit.add(LEAF, u % 2 ? '#4d7d30' : '#5f9139', ...p, g + 0.25, 1.05, 0.5 + (u % 0.7) * 0.3, 0.7, u); }      // creepers on the bank along the road
+    const x = 498.6, y = 289, z = campus.land(x, y); kit.box('#c22a23', x, y, z + 2.7, 0.15, 6, 0.9); sign(x + 0.12, y, z + 3.15, 5.6, 0.75, 90, letters('Prime Supermarket', '#ffffff', 60), [560, 76]);
   }
 
   // Hall 8: the raised walk from the blocks on the hill over the road to the common block

@@ -1,5 +1,5 @@
 {
- "about": "Things at the halls of residence. Metres: x east, y north. Directions in degrees clockwise from north. boards: name, address, x, y, facing. porches: hall, x, y, facing. palms: x, y. bays: a row of parking spaces from x, y to x, y, and the way the cars stand (anticlockwise from east). clear: no trees here, x, y, radius. islands: planted rounds in a road, x, y, radius.",
+ "about": "Things at the halls of residence. Metres: x east, y north. Directions in degrees clockwise from north. boards: name, address, x, y, facing. porches: hall, x, y, facing. palms: x, y. bays: a row of parking spaces from x, y to x, y, and the way the cars stand (anticlockwise from east). clear: no trees here, x, y, radius. islands: planted rounds in a road, x, y, radius. walks: covered walks with a tiled roof, width, the points along the middle and the colour of the posts. walls: low retaining walls, height, then x, y, x, y.",
  "boards": [
   [["Hall of", "Residence", "1"], "21 Nanyang Circle",596,88,215
   ],
@@ -55,6 +55,25 @@
   ]
  ],
  "palms": [
+  [122, 852],
+  [122.6, 846],
+  [120.5, 840],
+  [127, 845],
+  [103, 816.5],
+  [97, 816],
+  [92, 816.5],
+  [86.5, 819.5],
+  [82, 824.5],
+  [116, 771.5],
+  [122, 775],
+  [19, 797],
+  [26, 787.5],
+  [33, 778],
+  [40, 768.5],
+  [157.6,888.5],
+  [160, 874.5],
+  [56, 751.5],
+  [63, 757],
   [-21.9,650.6
   ],
   [-10.6,661.9
@@ -153,12 +172,26 @@
   ]
  ],
  "bays": [
+  [153.5,889.5,146.5,899,38],
+  [79.5, 843.2, 87, 848.7, 125],
+  [97.5, 856.2, 110, 865.2, 125],
+  [90, 834.6, 96, 839, 125],
+  [103.5, 844.4, 114, 852, 125],
+  [-74, 686, -52, 710.4, 138],
+  [-62.5, 681.5, -44, 702, 138],
   [561,976,561,996,0
   ],
   [419,615,400,584,152
   ]
  ],
  "clear": [
+  [152,893,8],
+  [157,880,7],
+  [107, 829, 12],
+  [-44, 716, 9],
+  [-34, 704, 7],
+  [-37, 691, 6],
+  [525, 254, 8],
   [-47,681,8
   ],
   [613,262,24
@@ -195,5 +228,15 @@
   ],
   [52.5,585.5,3.2
   ]
+ ],
+ "walks": [
+  [2.8, [[-82.9,678.8],[-81.5,684],[-79.4,690.5],[-75.8,697.8],[-70.5,704.8],[-64,710.2],[-57,713.8],[-49.8,716],[-43.5,716.6],[-38.3,715.2]]],
+  [2.8, [[-38.3,715.2],[-34.6,711.6],[-32.8,706.5],[-32.6,700.5],[-34.2,694],[-37.6,687.8],[-42,682.4],[-47.5,677.4],[-52.6,674]]],
+  [6, [[519,254.6],[535,254.6]]],
+  [3, [[88,853.6],[102,834.6]], "#b9604e"]
+ ],
+ "walls": [
+  [1.1, 79.5,846.5, 107.5,866.8],
+  [1.5, 112,769, 138,787.6]
  ]
 }
