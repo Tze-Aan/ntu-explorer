@@ -9,6 +9,13 @@ const { Guide } = await import('../src/guide.js');
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
 const map = read('campus'), campus = new Campus({ ...map, buses: read('buses') }, read('places'), read('shops'));
 const guide = new Guide(campus, ...['food', 'study', 'venues', 'stalls', 'profs', 'services'].map(read));
+// Nobody walks across a stage, so make those squares very slow and the walks go round.
+const { stages } = read('shows');
+for (let k = 0; k < campus.cost.length; k++) {
+  if (!campus.cost[k]) continue;
+  const [x, y] = campus.point(k), z = campus.level(k);
+  if (stages.some((s) => Math.hypot(s.pos[0] - x, s.pos[1] - y) < 8 && Math.abs((s.pos[2] ?? z) - z) < 3)) campus.cost[k] *= 40;
+}
 const places = campus.places.map((p) => ({ id: p.id, x: p.x, y: p.y, z: p.z })), profs = guide.profs.map((p) => ({ id: p.id, x: p.x, y: p.y, z: p.z }));
 const flat = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), walks = [], done = new Set();
 const length = (pts) => pts.reduce((t, p, i) => t + (i ? Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
