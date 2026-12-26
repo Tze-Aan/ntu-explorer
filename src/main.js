@@ -22,6 +22,7 @@ import { Secrets } from './secrets.js';
 import { SHADOWS, TONE } from './looks.js';
 import { Sound } from './sound.js';
 import { settings } from './settings.js';
+import { filmPins } from './filming.js';
 import { loadShows, Programme } from './shows.js';
 
 const canvas = document.getElementById('view');
@@ -57,6 +58,7 @@ async function main() {
   guide.all.push(...shows.places.filter((s) => !campus.places.some((p) => p.name === s.name)));
   await loading(0.9);
   const skyline = new Skyline(renderer, scene, campus);        // measured before anything that moves is added
+  filmPins(scene, campus);
   const people = new People(scene, [...life.outfits(), ...buses.crew, ...guide.outfits(), ...shows.outfits()]);
   life.seat(people, 0); buses.seat(people, life.list.length); guide.seat(scene, people, life.list.length + buses.crew.length);
   shows.seat(scene, people, life.list.length + buses.crew.length + guide.keepers.length);

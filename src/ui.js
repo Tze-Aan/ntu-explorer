@@ -58,6 +58,7 @@ export class UI {
     $('settings-close').onclick = () => box.close();
     box.onclick = (e) => { if (e.target === box) box.close(); };
     turn.value = settings.turn; auto.checked = settings.follow;
+    $('film').checked = settings.film; $('film').onchange = () => change({ film: $('film').checked });
     $('sound').checked = settings.sound; $('sound').onchange = () => change({ sound: $('sound').checked });
     turn.oninput = () => change({ turn: +turn.value });
     auto.onchange = () => change({ follow: auto.checked });

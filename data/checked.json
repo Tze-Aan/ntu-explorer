@@ -1,0 +1,991 @@
+{
+"views": [
+{
+"x": 176,
+"y": -277,
+"state": "part",
+"source": "Street View May 2022",
+"note": "The Hive bridge road: covered walk right, Gaia behind it should be white walled with timber grids"
+},
+{
+"x": 145,
+"y": -282,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "South end of the South Spine at road level: panelled wall, shutters, curved bands"
+},
+{
+"x": 282,
+"y": -344,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Gaia's timber porch and the big tree in front; planting and the white wall beside it differ"
+},
+{
+"x": 337,
+"y": -465,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Gaia from the PIE: grass bank with fence; game is flat"
+},
+{
+"x": 14,
+"y": -145,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Nanyang Auditorium: steeper lawn, hedge and steps, glass narrower"
+},
+{
+"x": 71,
+"y": -74,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Block S4 seen from Nanyang Avenue"
+},
+{
+"x": 179,
+"y": 27,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Small white building with a red roof at the bend is missing"
+},
+{
+"x": 374,
+"y": -136,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Side of the Chinese Heritage Centre"
+},
+{
+"x": -36,
+"y": 303,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Block by the drive is white, not teal; train line works beside the road"
+},
+{
+"x": -141,
+"y": 242,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Round tower N2.1; creepers on the wall to its north"
+},
+{
+"x": 310,
+"y": 354,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Block 10 has a white stair end wall; bank held by a concrete wall"
+},
+{
+"x": 515,
+"y": 287,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Hall 2 end block is cream with a red roof"
+},
+{
+"x": 283,
+"y": 246,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Covered walk and red roofs below the avenue"
+},
+{
+"x": 279,
+"y": 122,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Covered walk with the red roofs of the staff houses below"
+},
+{
+"x": 134,
+"y": 402,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "73 Nanyang Drive: white frame and red panels"
+},
+{
+"x": -505,
+"y": 318,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Lawn and trees below the NIE by the bus stop"
+},
+{
+"x": -498,
+"y": 528,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "NIE block 5: tall cream walls with piers; the brick drive and planter are missing"
+},
+{
+"x": -340,
+"y": 188,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Crescent junction with block N2; the train line was still being built"
+},
+{
+"x": -230,
+"y": -345,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Nanyang Drive beside the station works"
+},
+{
+"x": -243,
+"y": -225,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Research Techno Plaza: metal panels, blue glass hall and the high tower"
+},
+{
+"x": -280,
+"y": -112,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Medical school: grey base, dark window band; the black porch is missing"
+},
+{
+"x": -306,
+"y": 4,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "62 Nanyang Drive: raised panelled floors; the stepped front is simplified"
+},
+{
+"x": 374,
+"y": 495,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "ADM's curved glass end; row of slim trees missing"
+},
+{
+"x": 265,
+"y": 468,
+"state": "part",
+"source": "visitor 360 Jun 2020",
+"note": "ADM's drop off: open porch on round columns with a planted island"
+},
+{
+"x": 425,
+"y": -396,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Yunnan Garden from the PIE: road surface should be dark"
+},
+{
+"x": 954,
+"y": 381,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "The Wave: timber columns, slatted wall and one long curved roof"
+},
+{
+"x": 765,
+"y": 443,
+"state": "part",
+"source": "Street View Oct 2019",
+"note": "Sports hall: white with louvres above a ribbed base, trees along the wall"
+},
+{
+"x": 678,
+"y": 641,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Executive centre: low white wing with green windows; the round glass canopy is missing"
+},
+{
+"x": 817,
+"y": 1007,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "North Hill from the crescent: trees and shrubs hide the base"
+},
+{
+"x": 889,
+"y": 4,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Crescent Hall corner: plain concrete stair tower with slots"
+},
+{
+"x": 59,
+"y": 592,
+"state": "part",
+"source": "visitor 360, blurred",
+"note": "Hall 3: ochre tower is open with landings, not a solid box"
+},
+{
+"x": -30,
+"y": 498,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Hall 16 entrance and palms"
+},
+{
+"x": -398,
+"y": 592,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Nanyang Crescent, west; street trees missing"
+},
+{
+"x": -278,
+"y": 588,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Blue cycling path and forest edge"
+},
+{
+"x": -467,
+"y": 205,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "NIE blocks above the lawn are cream concrete"
+},
+{
+"x": 581,
+"y": 70,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Hall 1: covered walk stands beside the road, not over it; stone wall on the left"
+},
+{
+"x": 701,
+"y": -135,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Hall 5 entrance: broad steps under the curved canopy, green walls, bay windows"
+},
+{
+"x": 598,
+"y": 231,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Hall 6: open corridors with tiled skirts; end wall mural follows a newer photo"
+},
+{
+"x": -97,
+"y": 697,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Hall 12"
+},
+{
+"x": 65,
+"y": 853,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Hall 14"
+},
+{
+"x": 127,
+"y": 902,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Hall 15 corner: dense clump of trees missing"
+},
+{
+"x": 377,
+"y": 1074,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Saraca Hall: pink ground floors with a long canopy and name"
+},
+{
+"x": 514,
+"y": 612,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Hall 8 and the train line works"
+},
+{
+"x": 598,
+"y": 937,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Hall 10 and 11 from the avenue, with station works"
+},
+{
+"x": 678,
+"y": 1139,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Graduate Hall 1: big trees and shrubs along the road"
+},
+{
+"x": -59,
+"y": 735,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Hall 13"
+},
+{
+"x": 842,
+"y": -390,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Jurong West flats south of the PIE: outside the campus, colours only roughly right"
+},
+{
+"x": 633,
+"y": 963,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang Avenue by Hall 11 before the train line was built above it"
+},
+{
+"x": 225,
+"y": 974,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Dense row of conifers beside the crescent"
+},
+{
+"x": 597,
+"y": 505,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang Hill: stone wall and high lawn below the old school block"
+},
+{
+"x": 656,
+"y": 365,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Hall 6 end wall was still white here; the painted walls follow newer NTU photos"
+},
+{
+"x": 440,
+"y": 192,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Staff houses on Nanyang Terrace"
+},
+{
+"x": 511,
+"y": -47,
+"state": "ok",
+"source": "Street View Mar 2021",
+"note": "Nanyang Circle above Hall 1"
+},
+{
+"x": 959,
+"y": 535,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Thicker forest edge along the crescent"
+},
+{
+"x": 69,
+"y": -478,
+"state": "part",
+"source": "Street View May 2022",
+"note": "SPMS: curved blue glass over a white ground floor"
+},
+{
+"x": -127,
+"y": -388,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Block S2 from the service road: open white corridors"
+},
+{
+"x": 220,
+"y": 128,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Materials Science from Faculty Avenue: white ribbed panels, white tents over the walk"
+},
+{
+"x": 152,
+"y": 13,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "University Health Service: white house with a brown roof and a round porch"
+},
+{
+"x": 451,
+"y": -149,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Hall 4's round block"
+},
+{
+"x": 957,
+"y": 452,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "The Wave's north end: grey mesh screen and yellow walls are missing"
+},
+{
+"x": 951,
+"y": 307,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Nanyang Crescent south of the Wave"
+},
+{
+"x": 130,
+"y": -270,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Road between the Hive and the South Spine"
+},
+{
+"x": -305,
+"y": 64,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Bus stop below Block N1: the covered stairs up the slope are missing"
+},
+{
+"x": -306,
+"y": -7,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Nanyang Drive by 62: walls and trees match, the bridge of the medical school is glassier in the game"
+},
+{
+"x": -157,
+"y": -130,
+"state": "part",
+"source": "Street View May 2022",
+"note": "School of Biological Sciences: grey panels and long windows match; the open tower with its roof frame is missing"
+},
+{
+"x": -25,
+"y": -361,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang Link by S2: S2's open car park floor and white ledges are simplified"
+},
+{
+"x": 12,
+"y": -414,
+"state": "part",
+"source": "Street View Mar 2021",
+"note": "Entrance of Physical and Mathematical Sciences: round overhang and glass doors; planter and dark slots are missing"
+},
+{
+"x": 350,
+"y": 167,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang Terrace: two floors with a tiled roof match; bay windows and patterned walls are missing"
+},
+{
+"x": 221,
+"y": 178,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Faculty Avenue: covered walk matches; white wall and big tree differ"
+},
+{
+"x": 409,
+"y": 578,
+"state": "part",
+"source": "Street View Feb 2018",
+"note": "Common block of Halls 8 to 11: height and roof match, doors differ"
+},
+{
+"x": 412,
+"y": 997,
+"state": "part",
+"source": "visitor 360 Nov 2019",
+"note": "Tamarind Hall: tall block matches; green panels and the raised link are missing"
+},
+{
+"x": 462,
+"y": 791,
+"state": "part",
+"source": "Street View Feb 2018",
+"note": "Block 47: outside stairs and red columns are missing"
+},
+{
+"x": 419,
+"y": 1100,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Nanyang Crescent by Graduate Hall 2"
+},
+{
+"x": 548,
+"y": -185,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Hall 4 side: blue panels match; the low front wing is missing"
+},
+{
+"x": 675,
+"y": 759,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang Heights: height and shape match; grey bands and stairs are missing"
+},
+{
+"x": 720,
+"y": 51,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Nanyang Valley, Lien Ying Chow Drive"
+},
+{
+"x": 772,
+"y": 109,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang View 17D: ribbed walls match; ground floor is simplified"
+},
+{
+"x": 889,
+"y": 117,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang View 18A: ribbed walls match; ground floor is simplified"
+},
+{
+"x": -144,
+"y": 52,
+"state": "part",
+"source": "visitor 360 Sep 2021",
+"note": "Walk past New China Optics: grid ceiling and round columns"
+},
+{
+"x": -346,
+"y": 421,
+"state": "part",
+"source": "visitor 360 Oct 2021",
+"note": "NIE corridor above the running track: open corridor and slatted screens are missing"
+},
+{
+"x": -19,
+"y": 592,
+"state": "part",
+"source": "visitor 360 Sep 2021",
+"note": "Ground floor of the hall by Block 60: white blocks and lawn match; open study area is missing"
+},
+{
+"x": 729,
+"y": 973,
+"state": "part",
+"source": "visitor 360 Nov 2021",
+"note": "North Hill: Taj restaurant front"
+},
+{
+"x": 462,
+"y": 985,
+"state": "part",
+"source": "Street View Feb 2018",
+"note": "Hall 11 back road: the low front with its open walkway and dark stone foot is missing"
+},
+{
+"x": 545,
+"y": 1141,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Graduate Hall 2 drive: white tower and curved drive match; deep window frames are missing"
+},
+{
+"x": 31,
+"y": 700,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Hall 13, Block 64: size and roof match; round legs, brick yard and palms are missing"
+},
+{
+"x": 290,
+"y": -382,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Nanyang Avenue by the Chinese garden: crossing and trees match; the railing is missing"
+},
+{
+"x": 301,
+"y": 1024,
+"state": "ok",
+"source": "Street View Jul 2024",
+"note": "Nanyang Crescent by Hall 7"
+},
+{
+"x": 764,
+"y": 769,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Nanyang View 73: white flats with tiled roofs; planting and balconies are missing"
+},
+{
+"x": 943,
+"y": 1157,
+"state": "part",
+"source": "Street View May 2022",
+"note": "North end of Nanyang Avenue: tiled building; the fenced yard is missing"
+},
+{
+"x": 150,
+"y": -115,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Car park behind S4: long white ledges match; open floors are closed in the game"
+},
+{
+"x": 897,
+"y": 624,
+"state": "part",
+"source": "Street View Feb 2018",
+"note": "Nanyang Meadows, Block 100: white towers match; the entrance is missing"
+},
+{
+"x": 549,
+"y": 1012,
+"state": "ok",
+"source": "Street View Feb 2018",
+"note": "Hall 11 entrance porch"
+},
+{
+"x": 661,
+"y": 1148,
+"state": "part",
+"source": "Street View Jul 2024",
+"note": "Nanyang Crescent, north: road and trees match; blue cycle path is grey here"
+},
+{
+"x": 214,
+"y": -28,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Student Services Centre: panels match; the steel fire stairs are missing"
+},
+{
+"x": -292,
+"y": 221,
+"state": "part",
+"source": "visitor 360 Jul 2017",
+"note": "Nanyang Playhouse: tall cream piers; planting is missing"
+},
+{
+"x": 618,
+"y": 458,
+"state": "part",
+"source": "Street View May 2022",
+"note": "12 Nanyang Hill: plain cream walls; the glass canopy is missing"
+},
+{
+"x": 511,
+"y": 127,
+"state": "part",
+"source": "Street View May 2022",
+"note": "Students Walk: one long floor with a red roof; the glass doors are missing"
+},
+{
+"x": -174,
+"y": 511,
+"state": "ok",
+"source": "visitor 360 Jul 2017",
+"note": "Grass slope between NIE and Hall 12"
+},
+{
+"x": -100,
+"y": 178,
+"state": "ok",
+"source": "visitor 360 Jul 2021",
+"note": "Koufu's front and the covered deck, Level 2"
+},
+{
+"x": -120,
+"y": 168,
+"state": "part",
+"source": "photo Jun 2026",
+"note": "Koufu's hall: ceiling, floor, chairs, columns and boards are right; order of the stalls and place of the tray return are guesses"
+},
+{
+"x": -118,
+"y": 184,
+"state": "ok",
+"source": "visitor 360 Sep 2021",
+"note": "Food lane from McDonald's to Popeyes, Level 1"
+},
+{
+"x": -37,
+"y": 160,
+"state": "ok",
+"source": "visitor 360 2021",
+"note": "Shop court, Level 1"
+},
+{
+"x": -60,
+"y": 195,
+"state": "part",
+"source": "visitor 360 2021",
+"note": "Covered concourse by the shops, Level 1"
+},
+{
+"x": -98,
+"y": 235,
+"state": "part",
+"source": "visitor 360 2017 and 2021, fair plan 2025",
+"note": "AIA Canopy: position from a plan, roof from photos; steps to the stage are a guess"
+},
+{
+"x": -168,
+"y": 185,
+"state": "part",
+"source": "Street View Mar 2021",
+"note": "Road entrance of N2.1: glass porch and doors; its floor level is a guess"
+},
+{
+"x": 62,
+"y": 560,
+"state": "part",
+"source": "Street View and NTU photos",
+"note": "Hall 3 entrance"
+},
+{
+"x": -60,
+"y": 500,
+"state": "ok",
+"source": "Street View and NTU photos",
+"note": "Hall 16 entrance"
+},
+{
+"x": 505,
+"y": 275,
+"state": "part",
+"source": "Street View and NTU photos",
+"note": "Hall 2 open corridors"
+},
+{
+"x": 700,
+"y": -140,
+"state": "part",
+"source": "Street View and NTU photos",
+"note": "Hall 5"
+},
+{
+"x": 540,
+"y": 660,
+"state": "ok",
+"source": "Street View 2018",
+"note": "Hall 8 entrance"
+},
+{
+"x": 525,
+"y": 745,
+"state": "ok",
+"source": "Street View 2018",
+"note": "Hall 9 entrance"
+},
+{
+"x": 575,
+"y": 885,
+"state": "ok",
+"source": "Street View 2018",
+"note": "Hall 10 entrance"
+},
+{
+"x": 600,
+"y": 935,
+"state": "ok",
+"source": "Street View 2018",
+"note": "Hall 11 entrance"
+},
+{
+"x": -85,
+"y": 680,
+"state": "ok",
+"source": "Street View and NTU photos",
+"note": "Hall 12 walk"
+},
+{
+"x": -15,
+"y": 745,
+"state": "ok",
+"source": "Street View and NTU photos",
+"note": "Hall 13 tiled walk"
+},
+{
+"x": 70,
+"y": 820,
+"state": "ok",
+"source": "Street View and NTU photos",
+"note": "Hall 14 porch"
+},
+{
+"x": 150,
+"y": 875,
+"state": "part",
+"source": "Street View and NTU photos",
+"note": "Hall 15 panels"
+},
+{
+"x": 115,
+"y": -330,
+"state": "part",
+"source": "visitor 360s",
+"note": "South Spine canteen: tall round hall with orange and blue seats"
+},
+{
+"x": 60,
+"y": -265,
+"state": "part",
+"source": "visitor 360s",
+"note": "Brick court of the South Spine"
+}
+],
+"film": [
+{
+"x": -125,
+"y": 165,
+"h": 4.3,
+"title": "Koufu, North Spine Level 2",
+"open": "The order and names of the stalls, and where the tray return stands",
+"how": "Stand in the middle and turn slowly once. Then walk along the stalls."
+},
+{
+"x": -125,
+"y": 146,
+"h": 4.3,
+"title": "Behind Koufu, south side of N2.1",
+"open": "No photo of this side was found",
+"how": "Walk along the back of the block, keep the whole wall in view."
+},
+{
+"x": -140,
+"y": 186,
+"h": 4.3,
+"title": "Curved stairs by Koufu",
+"open": "Where the stairs land on Level 1",
+"how": "Walk down the stairs with the camera pointing ahead."
+},
+{
+"x": -34,
+"y": 178,
+"h": 0,
+"title": "North court, spiral stairs",
+"open": "Seen only on a floor plan, never on a photo",
+"how": "Turn once on Level 1, then once from Level 2."
+},
+{
+"x": -168,
+"y": 185,
+"h": 0,
+"title": "Road entrance of N2.1",
+"open": "Which level this entrance is on, and how it connects to the shops",
+"how": "Walk in from the road to the shops without stopping."
+},
+{
+"x": -98,
+"y": 235,
+"h": 0,
+"title": "AIA Canopy stage",
+"open": "The steps up to the stage and what is behind it",
+"how": "Turn once in front of the stage, then walk up the steps."
+},
+{
+"x": -104,
+"y": 78,
+"h": 0,
+"title": "LT19A entrance",
+"open": "No photo of the doors was found",
+"how": "Stand 10 steps from the doors and turn once."
+},
+{
+"x": 8,
+"y": 150,
+"h": 0,
+"title": "LT2A entrance",
+"open": "No photo of the doors was found",
+"how": "Stand 10 steps from the doors and turn once."
+},
+{
+"x": 12,
+"y": 218,
+"h": 0,
+"title": "The Arc, terraces",
+"open": "How the planted terraces step back on each floor",
+"how": "Film from the ground on two sides, then from one terrace."
+},
+{
+"x": 44,
+"y": 90,
+"h": 0,
+"title": "Court between N4 and the Arc",
+"open": "There is no Street View picture here",
+"how": "Turn once in the middle of the court."
+},
+{
+"x": 113,
+"y": -300,
+"h": -8.6,
+"title": "Lee Kong Chian LT to the canteen, B2",
+"open": "The way between the lecture theatre and the canteen stairs",
+"how": "Walk from the lecture theatre down to the canteen without stopping."
+},
+{
+"x": 884,
+"y": 27,
+"h": null,
+"title": "Pioneer Hall entrance",
+"open": "The roof over the entrance",
+"how": "Stand on the road and turn once."
+},
+{
+"x": 715,
+"y": 215,
+"h": null,
+"title": "Hall 6, Blocks 33 and 35",
+"open": "Which block is yellow and which is blue",
+"how": "One photo of each block with its number in it."
+},
+{
+"x": 800,
+"y": 985,
+"h": null,
+"title": "North Hill yard",
+"open": "The yard between the blocks and the fence of the court",
+"how": "Turn once in the middle of the yard."
+},
+{
+"x": 602,
+"y": 905,
+"h": null,
+"title": "Train station, Nanyang Crescent",
+"open": "It is being built, so older pictures are out of date",
+"how": "Film from the road on both sides."
+},
+{
+"x": -296,
+"y": -252,
+"h": null,
+"title": "Train station, medical school side",
+"open": "It is being built, so older pictures are out of date",
+"how": "Film from the road on both sides."
+},
+{
+"x": 770,
+"y": 592,
+"h": null,
+"title": "Nanyang Executive Centre, main entrance",
+"open": "Only the low wing was seen",
+"how": "Turn once at the drop-off."
+},
+{
+"x": -228,
+"y": 682,
+"h": null,
+"title": "Electromagnetic Effects Research Lab",
+"open": "There is no Street View picture here",
+"how": "One photo of each side you can reach."
+},
+{
+"x": 908,
+"y": 990,
+"h": null,
+"title": "North end, between the outer blocks",
+"open": "There is no Street View picture here",
+"how": "Turn once on the drive."
+}
+]
+}
