@@ -50,8 +50,11 @@ YARDS += [P([(98.7, 829.5), (110.8, 838.7), (116.2, 831.5), (103.7, 822.8), (99,
 # How many storeys a building has, and its walls, where Street View shows something else than the map: a point inside it, storeys, style
 SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2, 'redhall'), ((437, 591), 4, 'redhall'),       # the main buildings of Halls 8 to 11
         ((468, -138), 3, 'hall'), ((-19, 523), 1, 'hall'),
-        ((533, 114), 1, 'hall'), ((924, 1118), 2, 'hall'), ((582, -46), 2, 'hall'), ((726, 1172), 1, 'hall')]                          # Students Walk: one long floor under a red roof; Nanyang Avenue's north end                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
-HIGH = [((181, -106), -9.6)]                                                              # Block S3.1: three storeys above the car park
+        ((533, 114), 1, 'hall'), ((519, -156), 4, 'hall'), ((573, -169), 4, 'hall'), ((924, 1118), 2, 'hall'), ((582, -46), 2, 'hall'), ((726, 1172), 1, 'hall'),
+        ((961, 1188), 1, 'slab'), ((937, 1172), 1, 'slab'), ((916, 1154), 1, 'slab'), ((900, 1131), 1, 'slab'), ((897, 1078), 2, 'hall'),   # low white sheds at the north gate
+        ((237, 224), 1, 'hall'), ((240, 251), 1, 'hall'), ((242, 275), 1, 'hall'),          # white houses under orange tiles east of N3.1
+        ((601, 615), 10, 'tower')]                          # Students Walk: one long floor under a red roof; Nanyang Avenue's north end                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
+HIGH = [((181, -106), -9.6), ((623, 94), -14.6), ((738, -29), -22.2), ((518, 1064), -27.7)]                                                              # Block S3.1: three storeys above the car park; Blocks 16, 18 and 54
 def high(q): return next((h for p, h in HIGH if q.distance(g.Point(p)) < 1), None)
 def seen(q, fl, style):
     for p, f, s in SEEN:
@@ -61,7 +64,9 @@ def seen(q, fl, style):
 def _end(x, y, dx, dy, a, b, w):                                            # the part of a long block between a and b metres from its corner
     l = math.hypot(dx, dy); dx, dy = dx / l, dy / l
     return P([(x + dx * u + dy * v, y + dy * u - dx * v) for u, v in ((a, -1), (b, -1), (b, w), (a, w))])
-STEPS = [((-20, 745), [(_end(-43, 724, 39, 42, 35.5, 41.3, 13), 3), (_end(-43, 724, 39, 42, 41.3, 47.5, 13), 2), (_end(-43, 724, 39, 42, 47.5, 70, 13), 1)]),
+_FRONT = P([(490, -156.8), (620, -174.2), (620, -200), (490, -200)])                 # Hall 4: a low front towards the road, the bedrooms stand behind it
+STEPS = [((519, -156), [(_FRONT, 1)]), ((573, -169), [(_FRONT, 1)]),
+         ((-20, 745), [(_end(-43, 724, 39, 42, 35.5, 41.3, 13), 3), (_end(-43, 724, 39, 42, 41.3, 47.5, 13), 2), (_end(-43, 724, 39, 42, 47.5, 70, 13), 1)]),
          ((471, 294), [(P([(440, 284), (440, 297.2), (500, 295), (500, 280)]), 1)])]           # the shops beside Canteen 2
 def stepped(q, fl):
     for p, parts in STEPS:
@@ -88,7 +93,7 @@ ROOFS = [(box(-40, 440, 140, 660), ('limehall',), 'tile', '#a8654c'), (box(600, 
          (box(-140, 535, 420, 1010), H, 'tile', '#7a5344'),                                 # Halls 12 to 15
          (box(250, -90, 760, 400), H, 'tile', '#96634c'), (box(590, -440, 800, -200), H, 'tile', '#85503f'),
          (box(-60, 160, 100, 285), H, 'flat', '#d9d6cd')]
-TILED = [((452, 289), '#b0714f'), ((-19, 523), '#747a7d'), ((648, -84), '#96634c'), ((791, 548), '#7d4f45'), ((748, 567), '#7d4f45'), ((647, 1066), '#7a5344'), ((242, 275), '#96634c'), ((236, 253), '#96634c')]
+TILED = [((452, 289), '#b0714f'), ((-19, 523), '#747a7d'), ((648, -84), '#96634c'), ((791, 548), '#7d4f45'), ((748, 567), '#7d4f45'), ((647, 1066), '#7a5344'), ((242, 275), '#c0653f'), ((236, 253), '#c0653f'), ((237, 224), '#c0653f')]
 CAPS = [((451, 282), '#dfded8'), ((461, 282), '#dfded8'), ((472, 281), '#dfded8'), ((482, 281), '#dfded8'), ((685, -123), '#8fa9a6'), ((751, 639), '#d8cfc0'), ((477, 308), '#a3a5a2'), ((437, 286), '#a9aaa5'), ((476, 333), '#a9aaa8'), ((-36, -258), '#ddd6c6'), ((-71, -285), '#ddd6c6'), ((741, 247), '#c9c5ba'), ((-184, 536), '#9fb3b6'), ((827, 856), '#b5b0a5'), ((715, -300), '#9a5a4e'), ((640, -330), '#9a5a4e'), ((-252, -60), '#a9a8a2'), ((-298, -120), '#a7a69f'),
         ((-126, 156), '#c9c5bb'), ((-126, 159), '#c9c5bb'), ((-143, 214), '#d5d1c8'), ((-243, 75), '#a3a29a'), ((-194, 76), '#b08a5f'), ((-161, 74), '#cbb88f'), ((-131, 75), '#4f7480'),
         ((-234, 161), '#a9a79f'), ((180, 124), '#7f8f5c'), ((178, 360), '#e3e2dc'), ((-64, 396), '#5f6468'), ((912, 380), '#8b929c'), ((761, 471), '#a5a59f'),

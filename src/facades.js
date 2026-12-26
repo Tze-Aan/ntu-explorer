@@ -9,7 +9,7 @@ export const FACES = {
   'Wee Kim Wee School of Communication and Information (WKWSCI)': { wall: 'squares', tint: '#f2f3f3' },
   'School of Biological Sciences': { wall: 'ribbons', tint: '#e1e4e7' },
   'New Innovation Centre': { wall: 'plainband', tint: '#eeefed', ledges: { deep: 0.8, high: 1.5 }, lift: 4.4 },
-  'School of Chemical and Biomedical Engineering (SCBE - CBE)': { wall: 'recessed', tint: '#dfe3e8', lift: 4.6 },
+  'School of Chemical and Biomedical Engineering (SCBE - CBE)': { wall: 'recessed', tint: '#dfe3e8', lift: 4.6, part: (p, q) => (Math.max(p[0], q[0]) < -274 && Math.max(p[1], q[1]) < -22 && !long(p, q) ? 'curtain' : null) },      // a round corner of dark glass
   'Lee Kong Chian School of Medicine (Yunan Campus)': { podium: true },
   'The Wave Sport Hall': { wall: 'slats', tint: '#e9e4dc', decks: true },
   'South Spine, road end': { wall: 'lkc', tint: '#e3e3df' },
@@ -27,13 +27,16 @@ export const FACES = {
   '12 Nanyang Hill': { wall: 'plain', tint: '#efe9da' },
   'Student Services Centre': { wall: 'panels', tint: '#eef0f1', part: (p, q) => (Math.min(p[1], q[1]) > -14 && Math.abs(p[0] - q[0]) > 12 ? 'glass' : null),
     blocks: [[251.6, 0.35, 12, 1.2, 23, 11.7], [231.8, -7, 1.4, 6, 23, 11.7]], porches: [{ at: [233.6, -3.2], wide: 25, deep: 6.4, tall: 4, turn: 11.7, thick: 1.3 }] },
-  'BLK 5 (Physical Education)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.9, 1.3] },
+  'BLK 5 (Physical Education)': { wall: 'piers', tint: '#efe8d8', part: (p, q) => (p[1] > 515 && q[1] > 515 ? 'plain' : null), fins: ['#efe8d8', 5, 0.9, 1.3] },
+  // Nanyang House: long dark windows between yellow ledges and posts on the side towards Nanyang Hill
+  'Nanyang House': { part: (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > 5 && (p[0] - q[0]) / l < -0.5 ? 'yellow' : null; }, awning: '#8f9496' },
+  'Block 54': { part: (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > 7 && l < 14 ? 'plain' : null; } },
   'BLK 7 (Science)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 3 (Arts)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 2 (Education)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 1 (Administration)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   // The long curved side towards Nanyang Link is blue glass above a white ground floor.
-  'School of Physical and Mathematical Sciences': { tint: '#f1f2f0', part: (p, q) => (p[1] < -395 && q[1] < -395 && p[0] > 15 && p[0] < 100 ? 'glass' : p[0] > 70 && p[0] < 78 && q[0] < 45 && q[1] > -330 ? 'curtain' : p[0] < 34 && p[1] > -330 && q[0] < 0 ? 'slatglass' : p[0] > 104 && p[1] < -440 ? 'plain' : null), foot: '#eceeed', lobby: { glass: [[19.1, -407.0], [22.7, -408.3], [25.4, -410.1], [27.4, -413.0], [28.3, -415.4]], stone: [[28.3, -415.4], [25.4, -418.2]], tall: 6.6 } },
+  'School of Physical and Mathematical Sciences': { tint: '#f1f2f0', part: (p, q) => (p[1] < -395 && q[1] < -395 && p[0] > 15 && p[0] < 100 ? 'glass' : p[0] > 70 && p[0] < 78 && q[0] < 45 && q[1] > -330 ? 'curtain' : p[0] < 34 && p[1] > -330 && q[0] < 0 ? 'slatglass' : p[0] > 104 && p[1] < -440 ? (long(p, q) ? 'wide' : 'plain') : null), foot: '#eceeed', lobby: { glass: [[19.1, -407.0], [22.7, -408.3], [25.4, -410.1], [27.4, -413.0], [28.3, -415.4]], stone: [[28.3, -415.4], [25.4, -418.2]], tall: 6.6 } },
 };
 FACES['Nanyang Business School at Wee Cho Yaw Plaza'] = { wall: 'gaia', part: (p, q) => (p[1] > -298 && q[1] > -298 && Math.abs(p[0] - q[0]) > 8 ? 'slits' : null) };
 // The first school blocks, N1 to N4 and S1 to S4: open corridors behind long white ledges on every floor of the long sides.
@@ -41,23 +44,31 @@ const LEDGES = { tint: '#eff1f2', ledges: true, part: (p, q) => (long(p, q) ? 'c
 for (const name of ['School of Mechnical and Aerospace Engineering', 'College of Computing and Data Science', 'School of Civil and Environmental Engineering', 'Asian School of the Environment',
   'School of Chemical and Biomedical Engineering (SCBE - BIE)', 'School of Electrical and Electronic Engineering (S1)', 'School of Electrical and Electronic Engineering (S2)', 'S2.1', 'S2.2',
   'S. Rajaratnam School of International Studies (S4)', 'Nanyang Business School (S3)']) FACES[name] = LEDGES;
+// Block N2 stands on white walls with open parking between them, on the north side.
+FACES['Asian School of the Environment'] = { ...LEDGES, stilts: (s) => s.p[1] > 125 && s.len > 14 };
 // Buildings without a name, by a point inside them.
 const AT = [
   [91, 554, { wall: 'hall', tint: '#f3f1ea', apron: { path: [[60.2, 566.2], [63.4, 569.8], [79.8, 588.3], [84.6, 588.4], [92.2, 597]], tall: 4.8 } }],   // Hall 3: a sandstone wall at the foot of the common block
   [447, 127, { wall: 'wide', tint: '#dfe5e8' }],                                                    // Tan Lark Sye Walk: white and blue-grey, long dark windows
-  [327, 28, { wall: 'wide', tint: '#aab6bd' }], [345, 72, { wall: 'wide', tint: '#aab6bd' }],         // grey flats on Tan Lark Sye Walk
+  [327, 28, { wall: 'wide', tint: '#93a1af' }], [345, 72, { wall: 'wide', tint: '#93a1af' }],         // grey flats on Tan Lark Sye Walk
   [181, -106, LEDGES],                                                                             // Block S3.1
   [344, -34, { wall: 'wide', tint: '#f1efe9' }],                                                   // terrace houses on Tan Lark Sye Walk
   [885, 752, { wall: 'hall', tint: '#f4f3f2', cars: '#8b83b4' }],                 // Nanyang Meadows: violet lower walls above open parking
   [873, 754, { wall: 'hall', tint: '#f4f3f2', cars: '#8b83b4' }],
   [343, 73, { wall: 'hall', tint: '#8ea9b6' }],                                                    // Tan Lark Sye Walk: blue-grey flats
+  [134, 826, { wall: 'hall', tint: '#f4efe2', part: (p, q) => (p[0] > 144 && q[0] > 144 && Math.max(p[1], q[1]) > 850 ? 'plain' : null) }],                                                  // the low hall between Halls 14 and 15
   [726, 1172, { wall: 'corrugated', tint: '#8fa592' }],                                            // sheds behind a green metal fence
 ];
+const LILAC = { wall: 'wide', tint: '#c6b4b6', skirts: '#b4543c' };                                 // Nanyang View, lower end: pale lilac flats
+for (const [x, y] of [[629, 754], [638, 750], [652, 753], [661, 750], [652, 784], [660, 788], [666, 794]]) AT.push([x, y, LILAC]);
 const inside = (r, x, y) => { let odd = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) odd = !odd; return odd; };
 // Nanyang View: white flats with long dark windows and a tiled ledge over them.
 const VIEW = { wall: 'wide', tint: '#f3f3f1', skirts: '#b4543c' };
 const inView = (b) => b.style === 'hall' && !b.name && b.rings[0].every(([x, y]) => x > 680 && x < 830 && y > 730 && y < 865) && b.rings[0].reduce((s, p, i, r) => { const q = r[(i + 1) % r.length]; return s + (p[0] * q[1] - q[0] * p[1]) / 2; }, 0) ** 2 < 200 ** 2;
-export const face = (b) => (inView(b) ? VIEW : null) ?? AT.find(([x, y]) => inside(b.rings[0], x, y))?.[2] ?? FACES[b.name] ?? null;
+// Nanyang Heights: cream towers. Tall dark windows with orange between them on the ends of the wings, orange boxes under the small windows.
+const HEIGHTS = { wall: 'orangebox', tint: '#f4efe6', ends: [5.8, 9], part: (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > 5.8 && l < 9 ? 'plain' : null; } };
+const onHeights = (b) => b.style === 'tower' && b.rings[0].every(([x, y]) => x > 510 && x < 725 && y > 545 && y < 715);
+export const face = (b) => (onHeights(b) ? HEIGHTS : inView(b) ? VIEW : null) ?? AT.find(([x, y]) => inside(b.rings[0], x, y))?.[2] ?? FACES[b.name] ?? null;
 
 // One storey of wall on a 256 x 256 picture, 4 m wide. pane draws glass, lines draws upright bars.
 export const PATTERNS = {
@@ -96,6 +107,17 @@ export const PATTERNS = {
   },
   wide(g, pane, lines) {                       // plain wall, long dark windows in white frames
     pane(22, 82, 212, 96, '#3f4c56', '#222b32'); lines([22, 74, 126, 178, 230], 5, 82, 96, '#d9dddd'); g.fillStyle = 'rgba(60,70,80,.14)'; g.fillRect(0, 214, 256, 5);
+  },
+  orangebox(g, pane) {                         // small dark windows with an orange box under each, dark floor lines
+    for (const x of [30, 158]) { pane(x, 70, 68, 72, '#46535e', '#20282e'); g.fillStyle = '#d9763f'; g.fillRect(x - 5, 142, 78, 26); g.fillStyle = '#e9ebea'; g.fillRect(x + 20, 146, 34, 20); }
+    g.fillStyle = 'rgba(60,50,40,.14)'; g.fillRect(0, 226, 256, 4);
+  },
+  yellow(g, pane, lines) {                     // dark windows between yellow posts, a sloping yellow ledge above
+    pane(0, 78, 256, 100, '#3c4349', '#20262a'); lines([42, 84, 170, 212], 3, 78, 100, '#6c7478'); g.fillStyle = '#e5cf7a'; g.fillRect(0, 54, 256, 26); g.fillStyle = 'rgba(90,70,10,.35)'; g.fillRect(0, 78, 256, 4);
+    lines([0, 128], 9, 54, 150, '#dcbf55');
+  },
+  stilts(g) {                                  // a white wall, a grey vent, then a dark open bay
+    g.fillStyle = '#25292c'; g.fillRect(124, 40, 132, 216); g.fillStyle = '#c3c7c8'; g.fillRect(180, 40, 14, 216); g.fillStyle = '#7b8286'; for (let y = 60; y < 130; y += 10) g.fillRect(70, y, 44, 5);
   },
   small(g, pane) {                             // plain wall, small square windows in brown frames, two by two
     g.fillStyle = 'rgba(60,50,40,.13)'; g.fillRect(0, 0, 256, 4);
@@ -150,6 +172,18 @@ export function facadeParts(b, f, { kit, CYL, land, addWalls, walls, bucket, col
       }
     }
   }
+  if (f.ends) for (const s of sides) if (s.len > f.ends[0] && s.len < f.ends[1]) {       // one tall dark window on every floor, orange and a steel shade between them
+    const at = (u, v) => [s.p[0] + s.u * (s.len / 2 + u) + s.v * v, s.p[1] + s.v * (s.len / 2 + u) - s.u * v], foot = Math.max(land(...at(0, 0.5)), b.low) + 0.8;
+    for (let h = b.top - 3.5; h > foot; h -= 3.3) {
+      kit.box('#2f3940', ...at(0, 0.05), h, 2.8, 0.16, 2.6, s.a); kit.box('#d9824f', ...at(0, 0.05), h + 2.6, 2.8, 0.18, 0.7, s.a); kit.box('#8c9498', ...at(0, 0.45), h + 2.55, 3.1, 0.8, 0.06, s.a);
+      for (const u of [-0.47, 0.47]) kit.box('#69747b', ...at(u, 0.14), h, 0.05, 0.04, 2.6, s.a); kit.box('#69747b', ...at(0, 0.14), h + 1.5, 2.8, 0.04, 0.05, s.a);
+    }
+  }
+  if (f.stilts) for (const s of sides) if (f.stilts(s)) {
+    const q = [s.p[0] + s.u * s.len, s.p[1] + s.v * s.len], n = Math.ceil(s.len / 12), at = (k) => [s.p[0] + (q[0] - s.p[0]) * k / n + s.v * 0.12, s.p[1] + (q[1] - s.p[1]) * k / n - s.u * 0.12];
+    for (let k = 0; k < n; k++) { const foot = Math.min(land(...at(k)), land(...at(k + 1))); addWalls(walls.stilts ??= bucket(), [[at(k), at(k + 1)]], foot - 0.3, foot + 4.6, color('#eceeee'), { storey: 4.6, from: foot + 4.6 }); }
+  }
+  if (f.awning) for (const s of sides) if (s.len > 5 && s.u > 0.5) kit.box(f.awning, s.p[0] + s.u * s.len / 2 + s.v * 0.8, s.p[1] + s.v * s.len / 2 - s.u * 0.8, b.top - 8.9, s.len, 1.6, 0.3, s.a);
   if (f.skirts) for (const s of sides) if (s.len > 5) for (let h = b.top - 3.3; h > land(...s.p) + 2; h -= 3.3) kit.box(f.skirts, s.p[0] + s.u * s.len / 2 + s.v * 0.3, s.p[1] + s.v * s.len / 2 - s.u * 0.3, h - 0.1, s.len - 1, 0.6, 0.3, s.a);
   if (f.band) for (const s of sides) {         // a band of louvres and a floor edge high up on the side above the road
     const foot = (x, y) => land(x, y); if (s.len < 6 || land(...s.p) > f.band.below) continue;
