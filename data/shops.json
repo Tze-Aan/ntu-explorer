@@ -1,8 +1,8 @@
 [
   {"x": -135.5, "y": 162, "z": 0, "w": 10, "face": "N", "label": "Blue Ocean Kopi & Toast", "color": "#1f5f94"},
-  {"x": -125, "y": 162, "z": 0, "w": 9, "face": "N", "label": "Starbucks", "color": "#1d5a41"},
-  {"x": -115, "y": 162, "z": 0, "w": 9, "face": "N", "label": "Subway", "color": "#1f6f3c"},
-  {"x": -105, "y": 162, "z": 0, "w": 9, "face": "N", "label": "McDonald's", "color": "#b3201b"},
+  {"x": -125, "y": 162, "z": 0, "w": 9, "face": "N", "label": "Starbucks", "color": "#2b2624"},
+  {"x": -115, "y": 162, "z": 0, "w": 9, "face": "N", "label": "Subway", "color": "#12492f", "ink": "#ffd23f"},
+  {"x": -105, "y": 162, "z": 0, "w": 9, "face": "N", "label": "McDonald's", "color": "#2b2624", "ink": "#ffc72c"},
   {"x": -151, "y": 193, "z": 0, "w": 10, "face": "S", "label": "Pen & Inc", "color": "#28447e"},
   {"x": -140, "y": 193, "z": 0, "w": 9, "face": "S", "label": "Popeyes", "color": "#d9682b"},
   {"x": -130.5, "y": 193, "z": 0, "w": 8, "face": "S", "label": "Encik Tan", "color": "#b3201b"},

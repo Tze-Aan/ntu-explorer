@@ -9,6 +9,8 @@ const turnTo = (a) => (a * Math.PI) / 180;
 
 export function landmarks(campus, t) {
   plazaRoof(campus, t);
+  foodLane(campus, t);
+  southSpine(campus, t);
   aiaCanopy(campus, t);
   deckGardens(campus, t);
   libraryRing(campus, t);
@@ -61,12 +63,75 @@ function plazaRoof(campus, { scene, kit, toMesh, bucket, lambert, canvasTexture 
   // Big slow ceiling fans
   for (const [x, y] of [[-80, 204], [-80, 215], [-37, 134], [-37, 158], [-37, 182]]) { const h = HIGH(x, y) - 3.2; kit.bar('#3b4043', [x, y, h], [x, y, h + 3], 0.1); for (let i = 0; i < 5; i++) { const a = i * 1.2566; kit.bar('#53595c', [x, y, h], [x + Math.cos(a) * 3, y + Math.sin(a) * 3, h], 0.32, null, 0.06); } }
   // White flat roofs on both sides of the open lane to the west, and a square one over the bridge on Level 2.
-  for (const [x, y, w, d, h] of [[-124, 190.6, 26, 3.2, 5.2], [-124, 177.2, 26, 3.6, 5.2], [-99.6, 184, 15.4, 9.4, 8.4]]) {
+  for (const [x, y, w, d, h] of [[-123, 190, 27, 5.6, 3.5], [-123, 177.8, 27, 5.6, 3.5], [-98, 184, 15.4, 9.4, 8.4]]) {
     kit.box(WHITE, x, y, h, w, d, 0.35);
     for (const u of [-w / 2 + 1, w / 2 - 1]) for (const v of [-d / 2 + 0.5, d / 2 - 0.5]) kit.box(WHITE, x + u, y + v, campus.land(x + u, y + v), 0.28, 0.28, h - campus.land(x + u, y + v));
   }
 }
 
+// The food lane west of the plaza: a dark ceiling with white cloud shapes, planters with benches, and little trees in tubs.
+function foodLane(campus, { scene, kit, toMesh, bucket, addFlat, lambert, bush, CYL }) {
+  const under = bucket(), rims = bucket(), blob = (x, y, r, i) => Array.from({ length: 40 }, (_, k) => { const a = (k / 40) * Math.PI * 2, d = r * (1 + 0.17 * Math.sin(2 * a + i) + 0.13 * Math.cos(3 * a - i * 2)); return [x + Math.cos(a) * d * 1.25, y + Math.sin(a) * d]; });
+  const cloud = (ring) => {
+    addFlat(under, [ring], 3.42, false);
+    ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], k = rims.pos.length / 3; rims.pos.push(p[0], 3.42, -p[1], q[0], 3.42, -q[1], q[0], 3.66, -q[1], p[0], 3.66, -p[1]); rims.uv.push(0, 0, 1, 0, 1, 1, 0, 1); rims.idx.push(k, k + 1, k + 2, k, k + 2, k + 3); });
+  };
+  campus.benches.forEach(([x, y, z], i) => {
+    kit.box('#c9b494', x, y, z, 0.98, 0.98, 3.9, 0); cloud(blob(x, y - 0.4, 2.3, i)); if (i % 2 === 0) cloud(blob(x + 6.2, y + 0.3, 1.5, i + 4));
+    for (const s of [-1, 1]) {                                 // slatted planters on two sides
+      for (let k = 0; k < 5; k++) kit.box(k % 2 ? '#a98a63' : '#b99a72', x + s * 1.1, y, z + 0.04 + k * 0.17, 0.8, 1.9, 0.14); kit.box('#4a3b2e', x + s * 1.1, y, z, 0.7, 1.8, 0.86);
+      for (let k = 0; k < 3; k++) bush(kit, x + s * 1.1, y - 0.6 + k * 0.6, z + 1, 0.42, i + k);
+      kit.box('#b58c5e', x, y + s * 1.15, z + 0.38, 2.9, 0.55, 0.09); kit.box('#3f3833', x, y + s * 0.84, z + 0.5, 2.5, 0.1, 0.42); for (const u of [-1.2, 1.2]) kit.box('#7a7f82', x + u, y + s * 1.2, z, 0.07, 0.4, 0.38);
+    }
+  });
+  scene.add(toMesh(rims, lambert({ color: '#f7f5f0', side: THREE.DoubleSide }), { cast: false }));
+  // A lower white ceiling over the shop fronts and along the court
+  const flat = (x0, y0, x1, y1, h) => addFlat(under, [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]], h, false);
+  flat(-169, 162, -93, 164.6, 3.6); flat(-169, 172.2, -93, 175, 3.53); flat(-136.5, 187.2, -109.5, 192.8, 3.48); flat(-136.5, 175, -109.5, 180.6, 3.48);
+  kit.box('#f0eee9', -131, 163.3, 3.62, 76, 2.6, 0.24); kit.box('#f0eee9', -131, 173.6, 3.55, 76, 2.8, 0.3);
+  scene.add(toMesh(under, new THREE.MeshBasicMaterial({ color: '#f2efe8' }), { cast: false, receive: false }));
+  campus.tubs.forEach(([x, y, z], i) => {
+    kit.add(CYL, '#3c3f42', x, y, z + 0.3, 0.42, 0.6, 0.42); kit.bar('#6b5136', [x, y, z + 0.5], [x + 0.1, y, z + 1.9], 0.09);
+    for (const [u, h, r] of [[-0.3, 1.05, 0.4], [0.32, 1.35, 0.36], [0.05, 1.85, 0.46]]) bush(kit, x + u, y, z + h, r, i);
+  });
+}
+// The round end of South Spine: hanging lamps in the canteen hall, white umbrella roofs outside, and the way in from the road.
+function southSpine(campus, { scene, kit, toMesh, bucket, lambert, bush, CYL, LEAF }) {
+  for (const deg of [-115, -88, -61, -34, -7]) { const a = turnTo(deg), x = 117.9 + 22 * Math.cos(a), y = -324.7 + 22 * Math.sin(a), h = -11.6; kit.bar('#55585a', [x, y, h], [x, y, -9.1], 0.04); kit.add(CYL, '#fff6da', x, y, h, 0.42, 0.36, 0.42, 0, 0, 0, { emissive: '#fff6da', emissiveIntensity: 0.7 }); }
+  const cloth = bucket();
+  for (const [x, y] of campus.umbrellas) {
+    const z = campus.land(x, y), n = 8, turn = 0.35;             // a square roof that dips to its column in the middle
+    kit.add(CYL, '#a9aeb1', x, y, z + 1.9, 0.42, 3.8, 0.42); kit.add(CYL, '#8f9598', x, y, z + 2.7, 0.8, 0.16, 0.8);
+    const base = cloth.pos.length / 3;
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
+      const u = (i / n - 0.5) * 6.6, v = (j / n - 0.5) * 6.6, d = Math.hypot(u, v), h = z + 3.3 + 1.6 * (1 - Math.exp(-d / 1.3)) - 0.25 * Math.max(0, d - 3.3);
+      cloth.pos.push(x + u * Math.cos(turn) - v * Math.sin(turn), h, -(y + u * Math.sin(turn) + v * Math.cos(turn))); cloth.uv.push(i / n, j / n);
+    }
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const k = base + i * (n + 1) + j, m = k + n + 1; cloth.idx.push(k, m, k + 1, m, m + 1, k + 1); }
+  }
+  scene.add(toMesh(cloth, lambert({ color: '#f4f2ec', emissive: '#f4f2ec', emissiveIntensity: 0.3, side: THREE.DoubleSide }), { cast: true }));
+  // Slanted white supports along the open courts of the car park, with bougainvillea hanging over the edge above them
+  for (const [x, y, way] of campus.struts) kit.bar('#eceae4', [x + way * 1.1 * Math.SQRT1_2, y + way * 1.1 * Math.SQRT1_2, -12.9], [x, y, -9.1], 0.45, null, 1.3);
+  for (const [x0, y0, x1, y1] of campus.courtsides) {
+    const long = Math.hypot(x1 - x0, y1 - y0), n = Math.round(long / 1.15);
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t, s = Math.sin(i * 12.9898) * 0.5 + 0.5; bush(kit, x, y, -8 - s * 0.7, 0.75 + s * 0.35, i); if (s > 0.55) kit.add(LEAF, '#d77fb4', x + s - 0.7, y, -7.5 - s * 0.6, 0.45, 0.32, 0.45); }
+  }
+  // A see-through roof on a white space frame over the last court of the car park
+  const ks = (k, t) => [(k + t) * Math.SQRT1_2, (t - k) * Math.SQRT1_2], TOP = 1.4, W = '#eef0ef';
+  for (const [k, t] of [[270.5, -150], [285.5, -150], [270.5, -138], [285.5, -138]]) kit.add(CYL, W, ...ks(k, t), (TOP - 12.9) / 2, 0.24, TOP + 12.9, 0.24);
+  for (let i = 0; i <= 8; i++) for (const h of [TOP, TOP + 1.1]) { kit.bar(W, [...ks(268 + i * 2.5, -153), h], [...ks(268 + i * 2.5, -135), h], 0.09); kit.bar(W, [...ks(268, -153 + i * 2.25), h], [...ks(288, -153 + i * 2.25), h], 0.09); }
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const k = 268 + i * 2.5, t = -153 + j * 2.25, m = [...ks(k + 1.25, t + 1.12), TOP]; for (const [a, b] of [[0, 0], [2.5, 2.25]]) kit.bar(W, m, [...ks(k + a, t + b), TOP + 1.1], 0.05); }
+  kit.box('#dfeaf0', ...ks(278, -144), TOP + 1.16, 20, 18, 0.05, -Math.PI / 4, { transparent: true, opacity: 0.45 });
+  // Slatted garage doors between white columns at the foot of the wall on Nanyang Avenue
+  for (let i = 0; i < 6; i++) { const k = 250 + i * 6.4, p = ks(k + 3.2, -112.95), h = Math.max(campus.land(...ks(k, -111)), campus.land(...ks(k + 6.4, -111)));
+    for (let j = 0; j < 6; j++) kit.box(j % 2 ? '#b3a88c' : '#c4b999', ...p, h - 0.4 + j * 0.55, 5.6, 0.2, 0.52, -Math.PI / 4); }
+  // Dark red porch over the way in, and steel posts with a chain along the brick lay-by
+  const a = Math.atan2(-8, 7.2), at = (u, v) => [82.6 + Math.cos(a) * u - Math.sin(a) * v, -233.5 + Math.sin(a) * u + Math.cos(a) * v], z = campus.land(82.6, -233.5);
+  kit.box('#4a3a35', 82.6, -233.5, z + 3, 11.6, 3.4, 0.3, a); kit.box('#8d3a30', ...at(0, -2.4), z + 3, 11.6, 1, 1.5, a);
+  for (const u of [-5.2, -1.8, 1.8, 5.2]) for (const v of [-1.3, 1.3]) kit.box('#7e3129', ...at(u, v), z - 0.4, 0.28, 0.28, 3.4, a);
+  let last = null;
+  for (let i = 0; i <= 7; i++) { const x = 53.2 + i * 3.05, y = -205 - i * 3.05, h = campus.land(x, y); kit.box('#a9aeb1', x, y, h, 0.12, 0.12, 0.85, 0); if (last) { const m = [(x + last[0]) / 2, (y + last[1]) / 2, (h + last[2]) / 2 + 0.55]; kit.bar('#8f9497', [last[0], last[1], last[2] + 0.75], m, 0.035); kit.bar('#8f9497', m, [x, y, h + 0.75], 0.035); } last = [x, y, h]; }
+}
 // The AIA Canopy: a timber stage in front of a tall slatted wall with red letters, and wide timber steps under a painted wall.
 function aiaCanopy(campus, { scene, kit, canvasTexture, lambert }) {
   const slats = canvasTexture(256, 64, (g) => { for (let i = 0; i < 32; i++) { g.fillStyle = ['#7a5c47', '#6d503d', '#846650'][i % 3]; g.fillRect(i * 8, 0, 6, 64); g.fillStyle = '#33261d'; g.fillRect(i * 8 + 6, 0, 2, 64); } }, true);

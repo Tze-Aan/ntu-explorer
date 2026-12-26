@@ -27,7 +27,10 @@ HALLS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 HALL_CLEAR = unary_union([g.Point(b[2], b[3]).buffer(5) for b in HALLS['boards']] + [g.Point(b[1], b[2]).buffer(9) for b in HALLS['porches']] + [g.Point(x, y).buffer(r) for x, y, r in HALLS['clear']] + [g.LineString([b[:2], b[2:4]]).buffer(4) for b in HALLS['bays']])
 RED_YARD = g.Point(54, 584).buffer(13)                                                    # the yard with the round island at Hall 3
 RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9).union(g.Point(56, 588).buffer(16))                                 # the brick road between Halls 3 and 16
+LAYBY = g.Polygon([(52, -203.6), (75.4, -227), (72.6, -229.2), (49.4, -206)])                   # brick lay-by on the road side of South Spine
 PAVERS = unary_union([g.Point(b[1], b[2]).buffer(27) for b in HALLS['porches']])
+UMBRELLAS = [(87.5, -351.5), (90.6, -357.4), (96, -360.8)]                      # white umbrella roofs outside the South Spine canteen
+TALL = [[(54.6, -212.8), (74.5, -232.7)], [(79.5, -237.7), (88.5, -246.7)]]                    # tall hedges against a wall
 # ---- Yards inside buildings, open to the sky ----
 YARDS = [P([(-244, -74), (-206, -74), (-203, -102), (-241, -108)]),                      # Biological Sciences: a lawn with a round pavilion
          P([(72.6, 115), (72.6, 160), (87, 160), (87, 141), (133, 141), (133, 90), (118, 90), (118, 115)]),      # Academic Block North

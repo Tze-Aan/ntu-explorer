@@ -93,20 +93,26 @@ terrace = g.Polygon([(-89, 175.3), (-63.7, 175.3), (-63.7, 166), (-60, 166), (-6
 voids = [rect(-71.6, 199.4, -62, 214.2), rect(-42.8, 175, -31.5, 189.5), rect(-42.8, 128, -31.5, 166.7), rect(-42.8, 80, -31.5, 119), rect(-42.8, 34, -31.5, 72.6), rect(-42.8, -13.5, -31.5, 24.4)]
 beds = [rect(-41.5, 82, -33, 117), rect(-41.5, 36, -33, 70), rect(-41.5, -11, -33, 7)]   # gardens in the car park, open to the sky
 
-# South Spine: a Level B2 deck between two wings, a car park below it, and the round end
-# with Lee Kong Chian LT (B2 and up) on top of the canteen (B4).
+# South Spine: a Level B2 deck between two wings, a car park below it, and the round end: one white
+# curved building with Lee Kong Chian LT inside it (B2 and up) on top of the tall canteen hall (B4).
 RC = ks(313, -146.2)
 upper = south.intersection(band(0, 100)).intersection(band(0, 400, -400, -140))
 arms = south.intersection(band(96, 290)).difference(upper)
 middle = g.Polygon([ks(*q) for q in ((100, -170), (100, -151), (112, -151), (112, -126), (146, -126), (146, -118), (290, -118), (290, -170))]).difference(south)
 holes = [band(k0, k1, -154.5, -136.5) for k0, k1 in ((120, 130.5), (133, 161), (169, 209), (217, 256.5), (266, 289))]
+arms = arms.difference(holes[-1])          # the last court lies inside the outline of the building
+struts = [[*(round(float(v), 1) for v in ks(k, t)), way] for k0, k1 in ((120, 130.5), (133, 161), (169, 209), (217, 256.5), (266, 289)) for k in np.arange(k0 + 3.2, k1 - 1.5, 6.5) for t, way in ((-155, 1), (-136, -1))]      # slanted supports along the courts
 tail = south.intersection(band(290, 400)).union(band(289.9, 300, -160, -128))
-lkc = south.intersection(sector(RC, 0, 31, -108, 14)).union(sector(RC, 0, 6, 0, 360))
+lkc = south.buffer(-1.6).intersection(sector(RC, 0, 31, -108, 14)).union(sector(RC, 0, 6, 0, 360))
 foyer = tail.difference(lkc)
 stall_ring = sector(RC, 14.5, 18.5, -140, 8)
 kitchen = g.Point(RC).buffer(14.5, 32).union(band(289, 313, -160, -139)).union(stall_ring)
 canteen = south.intersection(band(281, 400, -139, 0)).union(south.intersection(sector(RC, 14, 40, -142, 45))).difference(g.Point(RC).buffer(14.5, 32))
 carpark_s = middle.intersection(band(104, 281)).buffer(-.2)
+round_end = south.intersection(band(290, 400))
+shell = round_end.difference(round_end.buffer(-1.1)).intersection(band(291.2, 400))
+lid = round_end.buffer(-1.05)
+dining = outline(136.5, -349.5)           # the curved canopy over the seats outside the canteen
 cheers = band(268, 281, -137.5, -120).intersection(middle.union(south))
 CEIL = STOREY - .4                        # headroom under a deck
 
@@ -114,7 +120,8 @@ CEIL = STOREY - .4                        # headroom under a deck
 # 'storeys' draws a building on top, 'deck' only a ceiling, because the floor above is drawn by itself.
 linkway = rect(-66, -150, -56, -58.6).difference(unary_union([q.buffer(.5) for q, _, n in raw if n == 'Nanyang Auditorium'])).difference(south)
 F = lambda q, z, c, look, above='deck', thin=False: [(p, z, c, look, above, thin) for p in big(q)]
-floors = F(unary_union([walkway, court]).difference(bridge), 0, None, 'lines') + F(unary_union([walkway, court]).intersection(bridge), 0, CEIL, 'lines') + F(STAGE, STAGE_Z, None, 'timber') + F(unary_union([seats, near_lt1]).difference(walkway), 0, CEIL, 'lines')
+west = rect(-200, 160, -92, 200)            # the food lane has pale stone and planks, the stripes start at the plaza
+floors = F(unary_union([walkway, court]).difference(bridge).difference(west), 0, None, 'lines') + F(walkway.difference(bridge).intersection(west), 0, None, 'pale') + F(seats.intersection(west), 0, CEIL, 'plank') + F(unary_union([walkway, court]).intersection(bridge), 0, CEIL, 'lines') + F(STAGE, STAGE_Z, None, 'timber') + F(unary_union([seats.difference(west), near_lt1]).difference(walkway), 0, CEIL, 'lines')
 drum_low = drum.intersection(rect(-100, 213, 50, 300)).difference(rect(-72, 213, -68.5, 220.5)).difference(rect(-72, 213, -62, 214.2))
 floors += F(concourse.difference(unary_union(voids)).difference(walkway).difference(court), 0, CEIL, 'lines') + F(unary_union([carpark_n, *exits]).intersection(north).difference(unary_union(voids)), 0, CEIL, 'tarmac')
 for v in voids: floors += F(v.intersection(under), 0, None, 'lines' if v.centroid.y > 127 else 'tarmac')
@@ -122,8 +129,8 @@ floors += F(unary_union([north, bridge, terrace]).difference(drum.difference(rec
 floors += F(NORTH_EXIT.union(rect(-74.8, 224.5, -71.5, 225.5)).difference(drum.buffer(.05)), 0, None, 'lines')
 floors += F(linkway, 0, STOREY - .1, 'stripe', 'link') + F(upper, 0, STOREY - .1, 'brick', 'storeys')
 floors += F(arms, B2, B2 + STOREY - .1, 'brick', 'storeys') + F(middle.difference(unary_union(holes)), B2, None, 'deck', thin=True)
-floors += F(foyer, B2, B2 + 2 * STOREY - .4, 'tile', 'low', True) + F(canteen, B4, B4 + STOREY, 'tile') + F(carpark_s.difference(unary_union(holes)), B3, B3 + CEIL, 'tarmac')
-for v in holes: floors += F(v.intersection(carpark_s), B3, None, 'tarmac')
+floors += F(foyer, B2, B2 + 2 * STOREY - .4, 'tile', 'deck', True) + F(canteen, B4, B2 - .5, 'cream') + F(dining.difference(canteen.buffer(.02)), B4, B4 + 4.1, 'slate', 'canopy') + F(carpark_s.difference(unary_union(holes)), B3, B3 + CEIL, 'tarmac')
+for v in holes: floors += F(v.intersection(carpark_s).difference(band(266, 290)), B3, None, 'brick') + F(v.intersection(band(266, 290)).difference(cheers), B3, None, 'brick')
 forecourt = unary_union([rect(-54, -66, -31.8, -58.6), rect(-31.8, -66, 12, -57), rect(-52.5, -58.7, -31.8, -49.3)])
 TCT = 1.9
 floors += F(forecourt, 0, None, 'bands') + F(rect(-31.8, -51, 8.5, -42.3), TCT, None, 'brick')
@@ -139,7 +146,7 @@ stairs = [(rect(-73, 188, -68.9, 198.2), (-71, 198.2), 0, (-71, 188.3), L2, None
           (rect(-31.8, -57, 8.5, -51), (-12, -57), 0, (-12, -51.6), TCT, None, None),       # the wide steps to Tan Chin Tuan LT
           (band(100, 118, -178, -164), ks(100, -171), 0, ks(117.6, -171), B2, STOREY - .1, 'storeys'),
           (band(216.9, 227, -141.5, -137), ks(217, -139), B2, ks(226.5, -139), B3, None, None),
-          (band(295, 313, -127, -121), ks(295.4, -124), B2, ks(312.6, -124), B4, B2 + 2 * STOREY - .4, 'low')]
+          (band(295, 313, -127, -121), ks(295.4, -124), B2, ks(312.6, -124), B4, B2 + 2 * STOREY - .4, 'deck')]
 cut = unary_union([t[0] for t in stairs])
 floors = [(q, *f[1:]) for f in floors for q in big(f[0].difference(cut))]
 
@@ -228,14 +235,14 @@ for q in SHOPS_1: block(q, 'shops', 0, 3.95 if q.bounds[0] > -72 else 3.6)
 block(MURAL, 'mural', 0, 18.9); block(rect(-90.6, 192.2, -90, 219.7).difference(lt1a), 'mural', 0, 5.6)
 # What closes off Level 1 under the deck
 block(north.intersection(rect(-80, -60, 10, 213)).difference(unary_union([under, tct, lt1.buffer(1), *[t[0] for t in stairs]])), 'under', -1, L2 - .5)
-block(kitchen, 'shops', B4, B4 + STOREY); block(lkc, 'lkc', B2, 3.5, 'Lee Kong Chian Lecture Theatre')
+block(kitchen, 'shops', B4, B4 + STOREY); block(lkc, 'lkc', B2, B2 + 2 * STOREY - .4, 'Lee Kong Chian Lecture Theatre')
 luckin = sector(RC, 30.5, 33.8, -144, -122); block(luckin, 'shops', B4, B4 + STOREY - .2)
 block(cheers, 'shops', B3, B3 + CEIL)
 # Lecture theatres on both sides of the South Spine deck
 for k0, k1, t0, t1 in ((138, 193, -182, -166), (236, 286, -182, -166), (186, 245, -127, -112), (278, 292, -121, -112)): block(south.intersection(band(k0, k1, t0, t1)), 'plain', B2, B2 + STOREY)
-# The raised walkway on Level 1 that runs round the outside of the round end
-ring_walk = tail.intersection(band(290, 400)).difference(g.Point(RC).buffer(30, 64)).difference(band(200, 313.0, -141, -100).union(band(200, 313, -200, -151)))
-for q in big(ring_walk): found.append((q, 'South Spine', 0, 'slab', 'raised', 5.2))
+# The white walls round the round end: tall windows at the canteen, bands of windows above, and a dark roof
+block(shell, 'glass', B4 + 3.3, B2 - .5); block(shell, 'slab', B2 - .5, 5.2, 'South Spine'); block(lid, 'lid', -.35, 4.5)
+block(south.buffer(.25, join_style=2).difference(south.buffer(-.9)).intersection(band(246, 291.4, -118, -100)), 'slab', None, 5.2)       # the wall on the side of Nanyang Avenue
 # North Spine deck: two terraced bars with a long open court between them.
 WEST, EAST = -55, -15
 bars = [dict(x0=-72, x1=WEST, y0=-50, y1=146, lts=[['LT5', 98, 78], ['LT6', 72, 52], ['LT7', -4, -22], ['LT8', -26, -44]], towers=[139, 109, 45, 8, -47]),
@@ -340,7 +347,7 @@ def along_roads():
         out += [(kind, l.simplify(.3)) for l in getattr(best, 'geoms', [best]) if l.length > 6]
         print('beside', kind, name, round(part.length), 'm of road,', round(best.length), 'm drawn')
     return out
-beside = along_roads()
+beside = along_roads() + [('tall', g.LineString(l)) for l in real.TALL]
 # Zebra crossings: where, which way the road runs, half the width of the road, and whether it has striped poles.
 def crossings():
     lit = unary_union([s for s, p, _ in inf if p['class'] == 'traffic_signals'] or [g.Point(9e3, 9e3)]).buffer(12)
@@ -479,7 +486,7 @@ def blocks(z):                              # everything solid at the height of 
     return solid_at[z]
 pillars = []
 for q, z, c, k, above, _ in floors:
-    if c is None or above == 'low': continue
+    if c is None or above == 'low' or k == 'cream': continue
     a = math.pi / 2 if k == 'stripe' else -math.pi / 4; m = q.centroid; inner = q.buffer(-.9)
     for i in range(-40, 41):
         for j in range(-20, 21):
@@ -487,15 +494,29 @@ for q, z, c, k, above, _ in floors:
             pt = g.Point(m.x + u_ * math.cos(a) - v_ * math.sin(a), m.y + u_ * math.sin(a) + v_ * math.cos(a))
             if inner.contains(pt) and blocks(z).distance(pt) > 1.5 and all(t[0].distance(pt) > 2 for t in stairs): pillars.append([round(pt.x, 1), round(pt.y, 1), z, round(c - z, 1)])
 
+# The tall columns along the windows of the canteen hall
+edge = round_end.buffer(-2.1).exterior
+for d_ in np.arange(0, edge.length, 8.5):
+    pt = edge.interpolate(d_)
+    if canteen.buffer(-.6).contains(pt) and blocks(B4).distance(pt) > 1.2 and all(t[0].distance(pt) > 2 for t in stairs) and pt.distance(g.Point(RC)) > 24: pillars.append([round(pt.x, 1), round(pt.y, 1), B4, round(B2 - .5 - B4, 1)])
+# Along the food lane: columns with a planter and benches round them, and little trees in tubs on the open court
+benches = [[p[0], p[1], p[2]] for p in pillars if p[2] == 0 and p[0] < -92 and 162 < p[1] < 175]
+tubs = [[round(float(x), 1), y, 0] for x in np.arange(-134, -110, 5.6) for y in (181.6, 186.0)]
 # ---- Tables: x, y, height, seat colour ------------------------------------------
-tables = [[x, y, 0, 'r'] for x, y in ((-146, 180), (-146, 188), (-134, 170), (-134, 166), (-124, 170), (-124, 166), (-114, 170), (-105, 170), (-105, 166), (-97, 170))]
+tables = [[round(-132.4 + i * 3.7, 1), y, 0, 'y'] for i in range(6) for y in (177.4, 189.2)] + [[-146, 180, 0, 'y'], [-146, 188, 0, 'y'], [-125.5, 172.6, 0, 'y'], [-112.8, 172.6, 0, 'y'], [-100, 172.6, 0, 'y']]
 tables += [[round(x, 1), round(y, 1), 0, 'l'] for x, y in ((-59, 150), (-59, 143), (-59, 136), (-40, 193), (-34, 193), (-50, 176), (-78.4, 196.6), (-78.4, 201.2), (-78.4, 205.8), (-82, 204),
                                       (-37, 178), (-37, 182), (-37, 186), *[(-37.6 + i % 2 * 1.2, 131 + i * 4.2) for i in range(5)])]
 tables += [[round(hc.x + a, 1), round(hc.y + b, 1), B5, 'g'] for a, b in ((-7, 3), (-3, -7), (6, 6), (8, -3), (-1, 9))]
 eating = [ks(k, t) for k in np.arange(284, 312, 4.5) for t in np.arange(-136, -114, 4.5)] + [(RC[0] + r * math.cos(math.radians(a + r)), RC[1] + r * math.sin(math.radians(a + r))) for r in (22, 26.5, 31) for a in np.arange(-155, 0, 540 / r / 2)]
 for x, y in eating:
     pt = g.Point(x, y)
-    if canteen.buffer(-1.6).contains(pt) and blocks(B4).distance(pt) > 2.6 and min(math.dist((x, y), p[:2]) for p in pillars if p[2] == B4) > 1.9 and all(t[0].distance(pt) > 2.4 for t in stairs): tables.append([round(x, 1), round(y, 1), B4, 'n'])
+    if canteen.buffer(-1.6).contains(pt) and blocks(B4).distance(pt) > 2.6 and min(math.dist((x, y), p[:2]) for p in pillars if p[2] == B4) > 1.9 and all(t[0].distance(pt) > 2.4 for t in stairs): tables.append([round(x, 1), round(y, 1), B4, 'y'])
+for deg in np.arange(-130, 20, 6.2):          # long white tables with blue seats under the curved canopy outside
+    for out in (1.9, 5.3):
+        a = math.radians(deg); ray = g.LineString([(RC[0] + r * math.cos(a), RC[1] + r * math.sin(a)) for r in (20, 45)]).intersection(dining)
+        if ray.is_empty or ray.geom_type != 'LineString': continue
+        c = min(ray.coords, key=lambda p: math.dist(p, RC)); pt = g.Point(c[0] + out * math.cos(a), c[1] + out * math.sin(a))
+        if dining.buffer(-1.1).contains(pt) and path.distance(pt) > 1.6 and min(math.dist(pt.coords[0], p[:2]) for p in pillars if p[2] == B4) > 1.5: tables.append([round(pt.x, 1), round(pt.y, 1), B4, 'b', round(a, 2)])
 # ---- Marked parking spaces under the decks: x, y, height, direction, whether a car stands there ----
 bays = []
 for q, z, x0, step in [(carpark_n.difference(unary_union(voids)), 0, None, None), (carpark_s.difference(unary_union(holes)), B3, None, None)]:
@@ -518,7 +539,7 @@ for x, y, a in marked: bays.append([x, y, round(land.at(x, y), 2), a, int(luck.r
 print(len(marked), 'open parking spaces', round(strips.area), 'm2 of planting between them')
 
 # ---- Trees -------------------------------------------------------------------
-free = area.difference(unary_union([real.HALL_CLEAR, built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), cycle.buffer(1.5), water.buffer(2), pitch, parking, plaza, bands, *[l.buffer(1.6) for _, l in beside], *[g.Point(p[:2]).buffer(2) for p in lamps], sporty.buffer(5), dirt, works, motorway.buffer(5), real.box(-323, 538, -263, 580), *real.LAWN, unary_union([t.buffer(6) for t in tracks] + [s.buffer(3) for s in stations if not s.intersects(real.PIT)])]))
+free = area.difference(unary_union([real.HALL_CLEAR, real.LAYBY.buffer(1), built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), cycle.buffer(1.5), water.buffer(2), pitch, parking, plaza, bands, *[l.buffer(1.6) for _, l in beside], *[g.Point(p[:2]).buffer(2) for p in lamps], sporty.buffer(5), dirt, works, motorway.buffer(5), real.box(-323, 538, -263, 580), *real.LAWN, unary_union([t.buffer(6) for t in tracks] + [s.buffer(3) for s in stations if not s.intersects(real.PIT)])]))
 fp, wp = prep(free), prep(wood.buffer(1)) if not wood.is_empty else None
 trees, cells, FOREST = [], {}, 7.6
 # Tall conifers on the lawn by the Administration Building
@@ -639,7 +660,14 @@ for x, y, z, h in pillars: block_out(g.Point(x, y).buffer(.4), z, z + h, .7)
 for x, y, r in real.HALLS['islands']: block_out(g.Point(x, y).buffer(r - .3), -99, 99, .3)
 for b in real.HALLS['boards']: block_out(g.Point(b[2], b[3]).buffer(.6), -99, 99, .4)
 for x, y in columns: block_out(g.Point(x, y).buffer(.4), B5, B5 + 9, .7)
-for x, y, z, _ in tables: block_out(g.Point(x, y).buffer(.9), z, z + 1, .4)
+for x, y, z, *_ in tables: block_out(g.Point(x, y).buffer(.9), z, z + 1, .4)
+for x, y, z in benches: block_out(rect(x - 1.5, y - 1.4, x + 1.5, y + 1.4), z, z + 1, .4)
+block_out(g.Polygon([(-48, -160.5), (-56, -164), (-58.6, -171.5), (-46, -183), (-38, -174), (-38, -160.5)]), -99, 99, .3)      # a ledge along the South Spine that is too high to step up
+struts = [q for q in struts if blocks(B3).distance(g.Point(q[:2])) > .6 and all(t[0].distance(g.Point(q[:2])) > 1 for t in stairs) and all(math.dist(q[:2], b[:2]) > 1.6 for b in bays if b[2] == B3)]
+for x, y, _ in struts: block_out(g.Point(x, y).buffer(.6), B3, B2, .4)
+for k, t in ((270.5, -150), (285.5, -150), (270.5, -138), (285.5, -138)): block_out(g.Point(ks(k, t)).buffer(.3), B3, 4, .5)      # columns of the glass roof over the last court
+for x, y, z in tubs: block_out(g.Point(x, y).buffer(.45), z, z + 1, .4)
+for x, y in real.UMBRELLAS: block_out(g.Point(x, y).buffer(.45), -99, 99, .4)
 for x, y, z, a, car, *_ in bays:
     if car: block_out(shapely.affinity.rotate(rect(x - 2.2, y - .9, x + 2.2, y + .9), math.degrees(a)), z, z + 1.5, .5)
 for q, a, za, b, zb, *_ in stairs:                # you get on and off a stair at its ends, not over its sides
@@ -767,6 +795,7 @@ for s, p, _ in load('segment'):
         l = shapely.ops.substring(s, a, b_, normalized=True).intersection(area.buffer(-5)).difference(built.buffer(1.2))
         for q in ([l] if l.geom_type == 'LineString' else getattr(l, 'geoms', [])):
             if q.geom_type == 'LineString' and q.length > 8: covered.append([[round(x, 1), round(y, 1)] for x, y in q.simplify(.4).coords])
+covered = [l for l in covered if g.LineString(l).distance(g.Point(82.6, -233.5)) > 1]      # a dark red porch stands there instead
 covered += [[list(p) for p in l] for l in real.COVERED]
 def shapes(s, tol=.25):
     s = s.simplify(tol)
@@ -795,11 +824,11 @@ for t, line in zip(tracks, rail):
 for x, y, *_ in piers: block_out(g.Point(x, y).buffer(1), -99, 99, .6)
 json.dump({'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, 'grid': [rle(r) for r in grid.tolist()], 'under': {str(j): rle(r) for j, r in enumerate(g2.tolist()) if any(r)},
            'links': [[j * nx + i, b * nx + a] for (j, i), out in links.items() for b, a in out], 'buildings': buildings,
-           'hive': {'x': round(hc.x, 1), 'y': round(hc.y, 1), 'z': B5, 'towers': towers, 'columns': columns}, 'pillars': pillars,
+           'hive': {'x': round(hc.x, 1), 'y': round(hc.y, 1), 'z': B5, 'towers': towers, 'columns': columns}, 'pillars': pillars, 'benches': benches, 'tubs': tubs, 'umbrellas': real.UMBRELLAS, 'struts': struts, 'courtsides': [[*ks(k0, t), *ks(k1, t)] for k0, k1 in ((120, 130.5), (133, 161), (169, 209), (217, 256.5), (266, 289)) for t in (-154.7, -136.3)],
            'terrain': land.export(), 'floors': [dict(rings=rings(q), z=round(z, 2), ceiling=c and round(c, 2), look=k, above=above, thin=thin) for q, z, c, k, above, thin in floors],
            'stairs': [dict(rings=rings(q), a=[round(v, 2) for v in a], za=round(za, 2), b=[round(v, 2) for v in b], zb=round(zb, 2), ceiling=c and round(c, 2), above=above) for q, a, za, b, zb, c, above in stairs],
            'southTop': 5.2, 'bars': bars, 'rounds': rounds, 'fins': fins, 'walls': [rings(q)[0] for q in wall], 'planters': [rings(q)[0] for q in planters], 'lifts': lifts, 'halls': {k: real.HALLS[k] for k in ('boards', 'porches', 'islands')}, 'gardens': [[round(v, 1) for v in q.bounds] for q in gardens], 'tables': tables, 'covered': covered, 'trees': trees, 'panels': panels,
-           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water.difference(swim), swim=swim, plaza=plaza.difference(hive.buffer(5).union(real.NORTH_HILL)), flag=plaza.intersection(hive.buffer(5).union(real.NORTH_HILL)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, redpave=road.intersection(real.RED_ROAD).union(real.RED_YARD.difference(unary_union([built, islands, path]))), pavers=road.difference(motorway).intersection(real.PAVERS), road=road.difference(motorway), motorway=motorway, yellow=yellow, bands=bands, dirt=dirt, works=works).items()},
+           'ground': {k: shapes(v, .06 if k == 'yellow' else .25) for k, v in dict(wood=wood, pitch=pitch, water=water.difference(swim), swim=swim, plaza=plaza.difference(hive.buffer(5).union(real.NORTH_HILL)), flag=plaza.intersection(hive.buffer(5).union(real.NORTH_HILL)), parking=parking, path=path.intersection(BRICK), pavement=path.difference(BRICK), cycle=cycle, redpave=road.intersection(real.RED_ROAD).union(real.RED_YARD.difference(unary_union([built, islands, path]))), pavers=road.difference(motorway).intersection(real.PAVERS).union(real.LAYBY.difference(road).difference(path).difference(built)), road=road.difference(motorway), motorway=motorway, yellow=yellow, bands=bands, dirt=dirt, works=works).items()},
            'pads': [[c, shapes(q)] for c, q in pads], 'track': shapes(real.track_out.difference(real.field)), 'trackEnd': shapes(real.D_AREA), 'lanes': [[[round(v, 1) for v in p] for p in l] for l in real.LANES], 'lines': [[[round(v, 1) for v in p] for p in l] for l in real.LINES],
            'courts': real.COURTS, 'bays': bays, 'dashes': dashes, 'zebras': zebras, 'kerbs': kerbs, 'poles': poles, 'lamps': lamps, 'beside': [[k, [[round(x, 1), round(y, 1)] for x, y in l.coords]] for k, l in beside], 'strolls': strolls}, open(OUT, 'w'), separators=(',', ':'))
 print(len(buildings), 'buildings', len(pillars), 'pillars', len(trees), 'trees', len(panels), 'panels', os.path.getsize(OUT) // 1024, 'KB')
