@@ -3,7 +3,7 @@
  "boards": [
   [["Hall of", "Residence", "1"], "21 Nanyang Circle",596,88,215
   ],
-  [["Hall of", "Residence", "2"], "41 Students Walk",503.5,270,90
+  [["Hall of", "Residence", "2"], "41 Students Walk",503.1,268.6,90
   ],
   [["Hall of", "Residence", "3"], "52 Nanyang Walk",46,548,235
   ],
@@ -11,37 +11,37 @@
   ],
   [["Hall of", "Residence", "5"], "9 Nanyang Drive",702,-141,150
   ],
-  [["Hall of", "Residence", "6"], "",608.5,236,270
+  [["Hall of", "Residence", "6"], "",608.5,237.0,270
   ],
   [["Saraca Hall", "Tamarind Hall", "Hall 7"], "38 Nanyang Crescent",447,1099,320
   ],
   [["Hall of", "Residence", "8"], "26 Nanyang Avenue",436.5,614,50
   ],
-  [["Hall of", "Residence", "9"], "24 Nanyang Avenue",476,724,100
+  [["Hall of", "Residence", "9"], "24 Nanyang Avenue",477.1,725.1,100
   ],
-  [["Hall of", "Residence", "10"], "22 Nanyang Avenue",525.2,971.4,75
+  [["Hall of", "Residence", "10"], "22 Nanyang Avenue",524.3,970.9,75
   ],
   [["Hall of", "Residence", "11"], "20 Nanyang Avenue",569,1008.5,235
   ],
-  [["Hall of", "Residence", "12"], "30 Nanyang Crescent",-91,684,320
+  [["Hall of", "Residence", "12"], "30 Nanyang Crescent",-92.0,683.7,320
   ],
   [["Hall of", "Residence", "13"], "32 Nanyang Crescent",-44,727,320
   ],
-  [["Hall of", "Residence", "14"], "34 Nanyang Crescent",74,841,320
+  [["Hall of", "Residence", "14"], "34 Nanyang Crescent",74.5,841.1,320
   ],
-  [["Hall of", "Residence", "15"], "36 Nanyang Crescent",142,886,320
+  [["Hall of", "Residence", "15"], "36 Nanyang Crescent",141.4,888.4,320
   ],
   [["Hall of", "Residence", "16"], "",-21,506.5,200
   ],
-  [["Crescent", "Hall"], "150, 152, 154 Nanyang Crescent",889,5,130
+  [["Crescent", "Hall"], "150, 152, 154 Nanyang Crescent",884.5,17.5,130
   ],
-  [["Pioneer", "Hall"], "156, 158, 160 Nanyang Crescent",892,8,130
+  [["Pioneer", "Hall"], "156, 158, 160 Nanyang Crescent",908.0,41.0,130
   ],
-  [["Binjai", "Hall"], "62 Nanyang Crescent",879,872,130
+  [["Binjai", "Hall"], "62 Nanyang Crescent",888.6,871.6,130
   ],
-  [["Tanjong", "Hall"], "64 Nanyang Crescent",881,875,130
+  [["Tanjong", "Hall"], "64 Nanyang Crescent",887.0,869.7,130
   ],
-  [["Banyan", "Hall"], "66 Nanyang Crescent",883,878,130
+  [["Banyan", "Hall"], "66 Nanyang Crescent",885.4,867.8,130
   ]
  ],
  "porches": [
@@ -140,6 +140,16 @@
   [450.8,621.5
   ],
   [464.5,617
+  ],
+  [-83,235.6
+  ],
+  [-79.5,236.5
+  ],
+  [-76.6,235.4
+  ],
+  [-73.8,237.5
+  ],
+  [-81,239.5
   ]
  ],
  "bays": [

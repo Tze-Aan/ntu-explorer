@@ -15,6 +15,7 @@ export function hallLook(b) {
   if (/^Blk 3[A-E]$/.test(n)) return { wall: 'louvre', tint: '#fbf9f2', ends: '#dfa033' };
   if (/^Blk 16[A-E]$/.test(n)) return { wall: 'louvre', tint: '#f5f0cd', ends: /[AB]$/.test(n) ? '#dfe39c' : '#f1eabc' };
   if (/^Blk 1[78][A-D]$/.test(n)) return { wall: 'crespion', tint: '#f5f5f3', foot: '#6f7876' };
+  if (/^Blk (19|2[01])[A-D]?$/.test(n)) return { tint: '#d3d7dc' };        // North Hill: cool grey
   const six = { 'Blk 32': '#c9694f', 'Blk 33': '#d9a13b', 'Blk 34': '#4f9a63', 'Blk 35': '#4f7fae' }[n];   // green and red from photos; which of 33 and 35 is yellow is a guess
   if (six) return { wall: 'hall', tint: '#f0ebe2', bands: six };
   if (b.style === 'hall' && x > 440 && x < 612 && y > -195 && y < -86) return { tint: '#f7f9fb', panels: b.top - b.ground > 12 ? '#3a86d6' : null };
@@ -64,6 +65,20 @@ export function halls(campus, t) {
     for (const s of [-3.6, 3.6]) kit.box(WHITE, ...beside(x, y, face, s), z + 3, 0.9, 6, 1.5, a);
     hip({ x, y, l: 5.2, w: 4.6, a }, z + 4.5, 2.7, RED_TILE);
     sign(...front(x, y, face, 3.48), z + 3.85, 5.2, 1.3, face, letters(`HALL OF RESIDENCE\n${no}`, '#3b3a38', 50), [512, 128]);
+  }
+
+  // Hall 12: a curved walk with a tiled roof on round posts, right over the entrance road
+  {
+    const line = [[-80.2, 684.4], [-80.9, 681.6], [-82, 679], [-83.4, 676.6], [-83.6, 674.6], [-81.8, 672.6]], z = Math.max(...line.map(([x, y]) => campus.land(x, y))) + 3.9;
+    line.forEach(([x, y], i) => {
+      const [px, py] = line[Math.max(0, i - 1)], [qx, qy] = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(qx - px, qy - py), nx = -(qy - py) / l, ny = (qx - px) / l;
+      if (i % 5 === 0 || i === 3) for (const s of [-1.1, 1.1]) { const g = campus.land(x + nx * s, y + ny * s) - 0.2; kit.add(CYL, WHITE, x + nx * s, y + ny * s, (g + z) / 2, 0.2, z - g, 0.2); }
+      if (!i) return;
+      const [ax, ay] = line[i - 1], d = Math.hypot(x - ax, y - ay), a = Math.atan2(y - ay, x - ax);
+      kit.box(WHITE, (x + ax) / 2, (y + ay) / 2, z - 0.35, d + 0.35, 2.5, 0.4, a);
+      for (const s of [-0.85, 0.85]) kit.bar(RED_TILE, [ax - Math.sin(a) * s, ay + Math.cos(a) * s, z + 0.42], [x - Math.sin(a) * s, y + Math.cos(a) * s, z + 0.42], 2, null, 0.12);
+      kit.bar('#8f4f3c', [ax, ay, z + 0.5], [x, y, z + 0.5], 0.3, null, 0.16);
+    });
   }
 
   // Hall 8: the raised walk from the blocks on the hill over the road to the common block

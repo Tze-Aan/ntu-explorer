@@ -54,7 +54,8 @@ function plazaRoof(campus, { scene, kit, toMesh, bucket, lambert, canvasTexture 
     }
     for (const [p, q, t] of round) kit.bar(CREAM, p, q, t);
   };
-  for (const y of [126, 146, 170.8, 194, 208]) for (const x of [-43.4, -30.9]) tree(x, y, 4.3);
+  for (const y of [126, 170.8, 194, 208]) for (const x of [-43.4, -30.9]) tree(x, y, 4.3);
+  for (const y of [134, 150, 183]) for (const x of [-41.9, -32.4]) tree(x, y, 0);        // these stand on the plaza floor
   for (const x of [-82.3, -74.4]) for (const y of [198.5, 209.5]) tree(x, y, 0, 0.55);
   for (const x of [-87, -76.2]) tree(x, 224, 1.1, 0.55);
   // Big slow ceiling fans
@@ -74,6 +75,23 @@ function aiaCanopy(campus, { scene, kit, canvasTexture, lambert }) {
   kit.box('#54392a', -81.5, 219.6, 0, 13.6, 0.16, 1.1);          // the front edge of the stage
   const words = canvasTexture(1024, 128, (g) => { g.fillStyle = '#c8202f'; g.font = '700 124px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('AIA CANOPY', 512, 72, 1010); });
   const letters = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.2), new THREE.MeshBasicMaterial({ map: words, alphaTest: 0.5, side: THREE.DoubleSide })); letters.position.set(-81.6, 6.95, -224.75); letters.userData.tree = true; scene.add(letters);
+  // Behind the stage: the dark back wall with the plaza's name, the Global Lounge and a terrace with a low wall and steel rails.
+  kit.box('#7d8083', -81.6, 225.25, 0, 14.2, 0.3, 6.4);
+  const plate = (text, w, h, x, y, z, turn, color) => {
+    const map = canvasTexture(1024, 96, (g) => { g.fillStyle = color; g.font = '700 84px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 512, 52, 1010); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, alphaTest: 0.5 })); m.position.set(x, z, -y); m.rotation.y = turn; m.userData.tree = true; scene.add(m);
+  };
+  plate('NORTH SPINE PLAZA', 8, 0.75, -80.6, 225.42, 2.6, Math.PI, '#1e2022');
+  kit.box('#6b4232', -71.72, 222.6, 0, 0.22, 8.2, 3.3); kit.box('#f0f0ec', -71.8, 222.6, 3.3, 0.5, 8.4, 0.16);
+  kit.box('#22282b', -71.86, 221.4, 0.05, 0.06, 2.3, 2.5); kit.box('#b9bec0', -71.9, 221.4, 0.05, 0.05, 0.08, 2.5); kit.box('#2c3a40', -71.86, 224.6, 1.15, 0.06, 3, 1.4);
+  plate('GLOBAL LOUNGE', 3.2, 0.42, -71.9, 224.6, 0.75, -Math.PI / 2, '#f4f1ea');
+  const guard = (x0, y0, x1, y1) => {
+    const l = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0);
+    kit.box('#a9a49a', (x0 + x1) / 2, (y0 + y1) / 2, 0, l, 0.3, 0.55, a);
+    for (const h of [0.75, 0.93, 1.12]) kit.bar('#b7bcbe', [x0, y0, h], [x1, y1, h], h > 1 ? 0.07 : 0.035);
+    for (let i = 0; i <= Math.round(l / 1.8); i++) { const k = i / Math.round(l / 1.8); kit.box('#b7bcbe', x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, 0.5, 0.05, 0.05, 0.64); }
+  };
+  guard(-84, 232.8, -70.4, 232.8);
   // The tall white block with two louvred strips. The real wall carries the OneNTU mural; this one has a pattern of our own.
   for (const y of [207, 211.8]) for (let h = 7.6; h < 16.5; h += 0.34) kit.box('#83827c', -66.56, y, h, 0.1, 0.95, 0.2);
   const art = canvasTexture(1024, 192, (g) => {

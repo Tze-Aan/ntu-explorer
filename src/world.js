@@ -50,7 +50,7 @@ export async function buildWorld(scene, campus, pause = async () => {}) {
   const forest = trees(scene, campus), blades = tufts(scene, campus);
   shops(scene, campus);
   for (const p of campus.places) scene.add(signpost(p, campus));
-  const SEATS = { r: '#c5352c', g: '#5d6468', n: '#6fae5b' };
+  const SEATS = { r: '#c5352c', g: '#5d6468', n: '#6fae5b', l: '#8ccf2e' };
   for (const [x, y, z, seat] of campus.tables) table(kit, x, y, z, SEATS[seat]);
   await pause(0.9);
   kit.build();
@@ -461,7 +461,7 @@ function floors(scene, campus, kit) {
       if (f.look === 'timber' || f.z - campus.height(ox, oy, f.z) <= 0.6) continue;
       if (y > 126 && y < 216 && x > -95 && x < -25) {        // glass with a steel rail round the plaza
         const t = Math.atan2(dy, dx), at = [x - (dy / len) * 0.12, y + (dx / len) * 0.12];
-        kit.box('#eceeea', ...at, f.z - 0.55, len / n + 0.02, 0.24, 0.65, t); kit.box('#cfe6e2', ...at, f.z + 0.1, len / n - 0.08, 0.05, 0.95, t, { transparent: true, opacity: 0.38 }); kit.box('#8a9094', ...at, f.z + 1.08, len / n + 0.02, 0.09, 0.07, t);
+        kit.box('#5f6265', ...at, f.z - 0.55, len / n + 0.02, 0.24, 0.65, t); kit.box('#cfe6e2', ...at, f.z + 0.1, len / n - 0.08, 0.05, 0.95, t, { transparent: true, opacity: 0.38 }); kit.box('#8a9094', ...at, f.z + 1.08, len / n + 0.02, 0.09, 0.07, t);
       } else kit.box('#f0f0ec', x - (dy / len) * 0.12, y + (dx / len) * 0.12, f.z - 0.2, len / n + 0.02, 0.24, 1.2, Math.atan2(dy, dx));
     }
   });
@@ -603,7 +603,7 @@ function buildings(scene, campus, kit) {
       addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.2)), b.low, (x, y) => Math.min(b.top - 4, land(x, y) + 1.2), new THREE.Color('#55524f'));
       for (const r of rings) r.forEach((p, i) => { const q = r[(i + 1) % r.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy); if (len > 2) kit.box('#5e3a2e', (p[0] + q[0]) / 2 + (dy / len) * 0.35, (p[1] + q[1]) / 2 - (dx / len) * 0.35, b.top - 3.35, len + 0.6, 0.75, 0.14, Math.atan2(dy, dx)); });
     }
-    if (/Tamarind|Saraca|Residence 7|Graduate/.test(b.name ?? '')) addWalls(walls.hall ??= bucket(), rings.map((r) => grow(r, 0.15)), b.low, b.ground + 4, new THREE.Color('#c99a8e'), { from: b.ground + 4, storey: 4 });
+    if (/Tamarind|Saraca|Residence 7|Graduate/.test(b.name ?? '')) addWalls(walls.hall ??= bucket(), rings.map((r) => grow(r, 0.15)), b.low, b.ground + 4, new THREE.Color('#d8cdb8'), { from: b.ground + 4, storey: 4 });
     if (b.name === 'The Wave Sport Hall') waveRoof(kit, rings[0], b.top);
     if (b.roof) tiledRoof(caps, pitched[b.colour] ??= bucket(), tops, b.roof, b.top);
     else if (hip) hipRoof(pitched[SLATE] ??= bucket(), rings[0], b.top, 5, 1.4);
@@ -612,7 +612,7 @@ function buildings(scene, campus, kit) {
     if (look.panels) hallPanels(walls.hall ??= bucket(), rings[0], b, look.panels);
     if (style === 'tower') {
       if (SLABS.test(b.name ?? '')) strips(kit, rings[0], b, 22, 2.2, '#4a535a', 0.14);
-      else { strips(kit, rings[0], b, 10, 1.4, '#38465e', 0.14); if (rings[0][0][1] < 720 && rings[0][0][0] < 700) strips(kit, rings[0], b, 6, 0.9, '#e0a59a', 0.1); }
+      else { strips(kit, rings[0], b, 10, 1.4, '#43484e', 0.14); if (rings[0][0][1] > 850 && rings[0][0][0] > 700) strips(kit, rings[0], b, 16, 1.7, '#e3bb3c', 0.2); if (rings[0][0][1] < 720 && rings[0][0][0] < 700) strips(kit, rings[0], b, 6, 0.9, '#e0a59a', 0.1); }
     }
     if (style === 'office') strips(kit, rings[0], b, 11, 1.7, '#4f8a35', 0.5);
     if (style === 'gaia') timberFins(kit, rings[0], b);
@@ -998,6 +998,15 @@ const LEAF = new THREE.IcosahedronGeometry(1, 1);
 function bush(kit, x, y, z, r, i = 0) { kit.add(LEAF, ['#4f8f3a', '#5f9f44', '#3f7d36', '#76a84a'][Math.abs(i) % 4], x, y, z + r * 0.35, r, r * 0.8, r, i); }
 
 function table(kit, x, y, z, seat = '#c5352c') {
+  if (seat === '#8ccf2e') {                                   // North Spine: white square tables with lime green chairs
+    kit.box('#f6f6f2', x, y, z + 0.72, 1.15, 1.15, 0.05); kit.box('#9aa0a3', x, y, z, 0.09, 0.09, 0.72);
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+      kit.box(seat, x + c * 0.92, y + s * 0.92, z + 0.42, 0.44, 0.44, 0.06, a); kit.box(seat, x + c * 1.14, y + s * 1.14, z + 0.48, 0.05, 0.42, 0.42, a);
+      kit.box('#a7adb0', x + c * 0.92, y + s * 0.92, z, 0.36, 0.36, 0.03, a); kit.box('#a7adb0', x + c * 0.92, y + s * 0.92, z, 0.07, 0.07, 0.42, a);
+    }
+    return;
+  }
   kit.add(CYL, '#f4f2ec', x, y, z + 0.74, 0.75, 0.07, 0.75); kit.add(CYL, '#6a7076', x, y, z + 0.36, 0.08, 0.72, 0.08);
   for (let i = 0; i < 4; i++) kit.add(CYL, seat, x + Math.cos(i * 1.57 + 0.7) * 1.2, y + Math.sin(i * 1.57 + 0.7) * 1.2, z + 0.22, 0.21, 0.44, 0.21);
 }
@@ -1049,7 +1058,7 @@ function linkway(campus, kit) {
 function coveredWalks(scene, campus) {
   const roof = bucket(), hoop = [], tint = new THREE.Color();
   for (const line of campus.covered) {
-    const [hx, hy] = line[0]; tint.set(hx > 380 && hx < 500 && hy > 560 && hy < 1100 ? '#a5614b' : '#ffffff');       // Halls 8 to 11 have red roofs
+    const [hx, hy] = line[0]; tint.set(hx > 380 && hx < 500 && hy > 560 && hy < 1100 ? '#a5614b' : hy > 226 && hy < 233 && hx > -90 && hx < -80 ? '#8f9396' : '#ffffff');       // Halls 8 to 11 have red roofs
     const pts = [];
     for (let i = 1; i < line.length; i++) {
       const [a, b] = [line[i - 1], line[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 4));
