@@ -71,6 +71,7 @@ The groups, their names and their members are made up, on purpose. The kinds of 
 | Conversations, news and secrets. `A`, `B` and `C` are the speakers, `replies` is what you can say | `data/chatter.json` |
 | The names of the game and character, speeds, first route | `src/config.js` (and `<title>` in `index.html`) |
 | Places, their descriptions and positions | `data/places.json` |
+| Spots compared with photos, and spots that still need filming. `?film` after the address shows pins on them | `data/checked.json` |
 | Shop signs | `data/shops.json` |
 | Food outlets and opening hours | `tools/build_food.py`, then run it to fetch the latest hours |
 | Sample stalls, their menus and prices | `data/stalls.json` (the sign is in `data/shops.json`) |

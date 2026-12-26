@@ -175,7 +175,7 @@ STYLE = {'BLK 4 (Canteen & Library)': 'fins', 'The Arc - Learning Hub North': 'a
          'Nanyang Business School at Wee Cho Yaw Plaza': 'gaia', 'School of Art, Design and Media': 'grass',
          'Chinese Heritage Centre': 'heritage', 'New Innovation Centre': 'slab', 'University Health Service': 'hall', 'Lee Kong Chian School of Medicine (Yunan Campus)': 'glass'}
 # Roof heights read from the satellite surface model and photos, for the joined-up spine blocks.
-TOP = {'School of Mechnical and Aerospace Engineering': 13, 'College of Computing and Data Science': 13, 'Asian School of the Environment': 13,
+TOP = {'Common block': -16.5, 'School of Mechnical and Aerospace Engineering': 13, 'College of Computing and Data Science': 13, 'Asian School of the Environment': 13,
        'School of Civil and Environmental Engineering': 13, 'LT19A': 9, 'LT2A': 9, 'Tan Chin Tuan Lecture Theatre': 11, 'Academic Block North': 7,
        'The Arc - Learning Hub North': 8, 'NTU Administration Building': 23, 'Nanyang Auditorium': 13,
        'S. Rajaratnam School of International Studies (S4)': .5, 'Nanyang Business School (S3)': 5, 'School of Humanities and Social Sciences': -3,
@@ -254,6 +254,9 @@ found.append((max(polys(found[nec][0].intersection(wing)), key=lambda p: p.area)
 # The round block at the entrance of Hall 4
 i = next(i for i, f in enumerate(found) if f[0].intersects(g.Point(465, -140).buffer(2)))
 found[i] = (found[i][0], 'Hall 4, round block', 3, 'drumlow', None, -14.5)
+# 12 Nanyang Hill: plain cream walls and a flat roof
+i = next(i for i, f in enumerate(found) if f[0].contains(g.Point(622, 442)))
+found[i] = (found[i][0], '12 Nanyang Hill', 3, 'slab', None, None)
 # In front of Gaia stands an open timber porch, not a building
 found = [f for f in found if not (f[1] is None and f[0].intersects(rect(255, -386, 278, -362)))]
 block(drum_low, 'drum', None, L2, 'Lee Wee Nam Library')

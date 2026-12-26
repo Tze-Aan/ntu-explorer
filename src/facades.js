@@ -4,6 +4,7 @@
 export const FACES = {
   'Research Techno Plaza': { wall: 'panels', tint: '#d9dde1', eaves: '#8d9296', part: (p, q) => (p[0] < -205 && q[0] < -205 && Math.min(p[1], q[1]) < -260 && Math.max(p[1], q[1]) > -240 ? 'glass' : null) },
   'SIMTECH Valley Block': { wall: 'redframe', tint: '#f3f3f1' },
+  'School of Biological Sciences': { wall: 'ribbons', tint: '#e1e4e7' },
   'New Innovation Centre': { wall: 'slab', tint: '#eeefed', fins: ['#cdd1d3', 4, 0.22, 0.7] },
   'School of Chemical and Biomedical Engineering (SCBE - CBE)': { wall: 'recessed', tint: '#dfe3e8', lift: 4.6 },
   'Lee Kong Chian School of Medicine (Yunan Campus)': { podium: true },
@@ -15,13 +16,16 @@ export const FACES = {
   'Nanyang Executive Center, west wing': { wall: 'greenband', tint: '#f3efe6' },
   'Campus Club House': { wall: 'greenband', tint: '#f3efe6' },
   'University Health Service': { wall: 'hall', tint: '#f4f3ee' },
+  'Nanyang Playhouse': { wall: 'piers', tint: '#efe0c4', fins: ['#efe0c4', 6, 1.6, 1.2] },
+  '12 Nanyang Hill': { wall: 'plain', tint: '#efe9da' },
+  'Student Services Centre': { wall: 'panels', tint: '#eef0f1' },
   'BLK 5 (Physical Education)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.9, 1.3] },
   'BLK 7 (Science)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 3 (Arts)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 2 (Education)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 1 (Administration)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   // The long curved side towards Nanyang Link is blue glass above a white ground floor.
-  'School of Physical and Mathematical Sciences': { tint: '#f1f2f0', part: (p, q) => (p[1] < -395 && q[1] < -395 && p[0] > 15 && p[0] < 112 ? 'glass' : null), foot: '#eceeed' },
+  'School of Physical and Mathematical Sciences': { tint: '#f1f2f0', part: (p, q) => (p[1] < -395 && q[1] < -395 && p[0] > 15 && p[0] < 112 ? 'glass' : null), foot: '#eceeed', lobby: { glass: [[19.1, -407.0], [22.7, -408.3], [25.4, -410.1], [27.4, -413.0], [28.3, -415.4]], stone: [[28.3, -415.4], [25.4, -418.2]], tall: 6.6 } },
 };
 FACES['Nanyang Business School at Wee Cho Yaw Plaza'] = { wall: 'gaia', part: (p, q) => (p[1] > -298 && q[1] > -298 && Math.abs(p[0] - q[0]) > 8 ? 'slits' : null) };
 export const face = (b) => FACES[b.name] ?? null;
@@ -31,6 +35,10 @@ export const PATTERNS = {
   panels(g, pane, lines) {                     // metal panels, wide blue windows under a dark ledge
     g.strokeStyle = 'rgba(50,60,72,.3)'; g.lineWidth = 2; for (const y of [0, 64, 192]) for (const x of [0, 128]) g.strokeRect(x, y, 128, y === 64 ? 128 : 64);
     pane(52, 76, 152, 104, '#4f86c0', '#1f3a5c'); lines([100, 152], 4, 76, 104, '#28323b'); g.fillStyle = '#3c444b'; g.fillRect(44, 64, 168, 12);
+  },
+  ribbons(g, pane, lines) {                    // grey metal panels, one long dark blue window all along
+    g.strokeStyle = 'rgba(50,60,72,.28)'; g.lineWidth = 2; for (const y of [0, 180]) for (const x of [0, 128]) g.strokeRect(x, y, 128, 76);
+    pane(0, 84, 256, 92, '#3f6f9c', '#1f3548'); lines([62, 126, 190, 254], 4, 84, 92, '#2b353e'); g.fillStyle = '#c3c8cc'; g.fillRect(0, 74, 256, 9);
   },
   redframe(g, pane, lines) {                   // white frame, pairs of windows and dark red panels
     pane(18, 70, 220, 112, '#7d8f9c', '#3a4751'); lines([18, 72, 126, 180, 230], 8, 70, 112, '#f3f3f1');
@@ -76,6 +84,11 @@ export function facadeParts(b, f, { kit, CYL, land, addWalls, walls, bucket, col
     const inner = b.rings.map((r) => grow(r, 0.06));
     for (const [low, high, out] of [[8.6, 7.1, 0.06], [6, 4.9, 0.06]]) addWalls(walls.shops ??= bucket(), out ? inner : b.rings, b.top - low, b.top - high, color('#7c7a74'));
     for (const s of sides) { const m = s.len / 2, x = s.p[0] + s.u * m, y = s.p[1] + s.v * m; for (const [h, tall, out] of [[4.9, 4.9, 1], [7.1, 1, 0.8]]) kit.box('#f1f2f1', x + (s.v * out) / 2, y - (s.u * out) / 2, b.top - h, s.len + 0.3, out, tall, s.a); if (s.len > 3) kit.box('#3f5a70', x + s.v * 1.02, y - s.u * 1.02, b.top - 3.4, 0.7, 0.1, 2.1, s.a); }
+  }
+  if (f.lobby && !b.over) {                    // glass doors under the round overhang, a dark stone wall beside them
+    const strip = (c, pts, out, part) => pts.slice(1).forEach((q, i) => { const p = pts[i], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), m = [(p[0] + q[0]) / 2 - (dy / len) * -out, (p[1] + q[1]) / 2 + (dx / len) * -out], foot = land(...m); part(m, len, Math.atan2(dy, dx), foot, c); });
+    strip('#4d5f60', f.lobby.glass, 0.4, (m, len, turn, foot, c) => { kit.box(c, m[0], m[1], foot, len + 0.2, 0.2, f.lobby.tall, turn); for (const h of [0.1, 2.6, 4.6]) kit.box('#d5dbd9', m[0], m[1], foot + h, len + 0.2, 0.28, 0.1, turn); for (const k of [-1 / 3, 0, 1 / 3]) kit.box('#d5dbd9', m[0] + Math.cos(turn) * len * k, m[1] + Math.sin(turn) * len * k, foot, 0.1, 0.28, f.lobby.tall, turn); });
+    strip('#6e6268', f.lobby.stone, 0, (m, len, turn, foot, c) => kit.box(c, m[0], m[1], foot, len, 0.6, f.lobby.tall, turn));
   }
   if (f.decks) {                               // two open decks at the foot, timber columns up to the roof
     addWalls(walls.shops ??= bucket(), b.rings.map((r) => grow(r, 0.12)), b.low, (x, y) => land(x, y) + 7.2, color('#6d6a62'));
