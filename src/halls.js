@@ -15,6 +15,7 @@ export function hallLook(b) {
   if (/^Blk 3[A-E]$/.test(n)) return { wall: 'louvre', tint: '#fbf9f2', ends: '#dfa033' };
   if (/^Blk 16[A-E]$/.test(n)) return { wall: 'louvre', tint: '#f5f0cd', ends: /[AB]$/.test(n) ? '#dfe39c' : '#f1eabc' };
   if (/^Blk 1[78][A-D]$/.test(n)) return { wall: 'crespion', tint: '#f5f5f3', foot: '#6f7876' };
+  if (/^Blk (19|2[01])[A-D]?$/.test(n)) return { tint: '#d3d7dc' };        // North Hill: cool grey
   const six = { 'Blk 32': '#c9694f', 'Blk 33': '#d9a13b', 'Blk 34': '#4f9a63', 'Blk 35': '#4f7fae' }[n];   // green and red from photos; which of 33 and 35 is yellow is a guess
   if (six) return { wall: 'hall', tint: '#f0ebe2', bands: six };
   if (b.style === 'hall' && x > 440 && x < 612 && y > -195 && y < -86) return { tint: '#f7f9fb', panels: b.top - b.ground > 12 ? '#3a86d6' : null };
@@ -28,7 +29,7 @@ export function hallLook(b) {
 }
 
 export function halls(campus, t) {
-  const { scene, kit, lambert, canvasTexture, CYL, hip } = t;
+  const { scene, kit, lambert, canvasTexture, CYL, LEAF, hip } = t;
   const rad = (d) => (d * Math.PI) / 180;
   const ground = (x, y) => campus.height(x, y);
   // Letters on a wall or a board. face: the way the reader looks at it from.
@@ -66,6 +67,20 @@ export function halls(campus, t) {
     sign(...front(x, y, face, 3.48), z + 3.85, 5.2, 1.3, face, letters(`HALL OF RESIDENCE\n${no}`, '#3b3a38', 50), [512, 128]);
   }
 
+  // Hall 12: a curved walk with a tiled roof on round posts, right over the entrance road
+  {
+    const line = [[-80.2, 684.4], [-80.9, 681.6], [-82, 679], [-83.4, 676.6], [-83.6, 674.6], [-81.8, 672.6]], z = Math.max(...line.map(([x, y]) => campus.land(x, y))) + 3.9;
+    line.forEach(([x, y], i) => {
+      const [px, py] = line[Math.max(0, i - 1)], [qx, qy] = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(qx - px, qy - py), nx = -(qy - py) / l, ny = (qx - px) / l;
+      if (i % 5 === 0 || i === 3) for (const s of [-1.1, 1.1]) { const g = campus.land(x + nx * s, y + ny * s) - 0.2; kit.add(CYL, WHITE, x + nx * s, y + ny * s, (g + z) / 2, 0.2, z - g, 0.2); }
+      if (!i) return;
+      const [ax, ay] = line[i - 1], d = Math.hypot(x - ax, y - ay), a = Math.atan2(y - ay, x - ax);
+      kit.box(WHITE, (x + ax) / 2, (y + ay) / 2, z - 0.35, d + 0.35, 2.5, 0.4, a);
+      for (const s of [-0.85, 0.85]) kit.bar(RED_TILE, [ax - Math.sin(a) * s, ay + Math.cos(a) * s, z + 0.42], [x - Math.sin(a) * s, y + Math.cos(a) * s, z + 0.42], 2, null, 0.12);
+      kit.bar('#8f4f3c', [ax, ay, z + 0.5], [x, y, z + 0.5], 0.3, null, 0.16);
+    });
+  }
+
   // Hall 8: the raised walk from the blocks on the hill over the road to the common block
   {
     const [ax, ay, bx, by] = [408, 627, 437, 610], l = Math.hypot(bx - ax, by - ay), a = Math.atan2(by - ay, bx - ax), za = Math.max(campus.land(ax, ay) + 0.4, campus.land(424, 617) + 4.6), x = (ax + bx) / 2, y = (ay + by) / 2;
@@ -98,16 +113,29 @@ export function halls(campus, t) {
   }
   // Hall 5: a curved white roof over the steps to the entrance
   {
-    const x = 690, y = -146, z = ground(x, y);
+    const x = 695.3, y = -139.6, z = ground(x, y);
     for (const s of [-5, 5]) for (const d of [-4, 4]) kit.box('#f4f6f6', x + s, y + d, z - 0.5, 0.7, 0.7, 5.2, 0.6);
     for (let i = 0; i < 10; i++) { const p = (i + 0.5) / 10, u = (p - 0.5) * 12.5, h = z + 4.5 + Math.sin(p * Math.PI) * 2.3, tilt = Math.cos(p * Math.PI) * 0.52; kit.add(new THREE.BoxGeometry(1, 1, 1), '#e9ecea', x + u * Math.cos(0.6), y + u * Math.sin(0.6), h, 1.45, 0.14, 10, 0.6, 0, tilt); }
   }
   // Hall 4: name on the round building at the entrance, under a blue edge
-  const four = campus.buildings.find((b) => b.style === 'hall' && b.top - b.ground < 8 && Math.hypot(b.rings[0][0][0] - 470, b.rings[0][0][1] + 134) < 22 && b.rings[0].length > 9);
+  const four = campus.buildings.find((b) => b.style === 'hall' && b.top - b.ground < 13 && Math.hypot(b.rings[0][0][0] - 470, b.rings[0][0][1] + 134) < 22 && b.rings[0].length > 9);
   if (four) {
     four.rings[0].forEach((p, i, r) => { const q = r[(i + 1) % r.length], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); if (l > 0.4) kit.box('#2a7fd4', (p[0] + q[0]) / 2 + (dy / l) * 0.12, (p[1] + q[1]) / 2 - (dx / l) * 0.12, four.top - 0.4, l + 0.1, 0.3, 1.5, Math.atan2(dy, dx)); });
     const x = Math.min(...four.rings[0].map((p) => p[0]));
     sign(x - 0.5, -137, four.top - 1, 7, 0.7, 270, letters('HALL OF RESIDENCE 4', '#3a4046', 44), [600, 60]);
+  }
+
+  // Round islands with a low hedge and palms: at the way in to Hall 16, and in the yard of Hall 3
+  for (const [x, y, r] of campus.halls.islands) {
+    const z = campus.land(x, y); kit.add(CYL, '#c9c6bd', x, y, z + 0.05, r, 0.4, r); kit.add(CYL, '#4d6b2c', x, y, z + 0.12, r - 0.35, 0.4, r - 0.35);
+    for (let i = 0; i < 16; i++) { const w = i * 2.4, d = (r - 1) * Math.sqrt((i + 0.4) / 16); kit.add(LEAF, i % 3 ? '#5c9a38' : '#79b04a', x + Math.cos(w) * d, y + Math.sin(w) * d, z + 0.35, 0.95, 0.6, 0.95, i); }
+  }
+  // Hall 3: a glass roof on grey posts beside the island
+  {
+    const x = 57.5, y = 577.5, z = campus.land(x, y), a = 0.85;
+    kit.box('#a9d6cd', x, y, z + 4.1, 11, 8, 0.12, a, { transparent: true, opacity: 0.55 });
+    for (const u of [-5, 0, 5]) kit.box('#59626b', x + u * Math.cos(a), y + u * Math.sin(a), z + 3.9, 0.22, 8.4, 0.22, a);
+    for (const u of [-5, 5]) for (const v of [-3.6, 3.6]) kit.box('#59626b', x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a), z - 0.4, 0.35, 0.35, 4.4, a);
   }
 
   hallSix(campus, t, { sign, letters });
