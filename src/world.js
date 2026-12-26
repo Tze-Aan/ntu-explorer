@@ -610,7 +610,7 @@ function buildings(scene, campus, kit) {
     const high = typeof top === 'function' ? top : top + parapet;
     const look = hallLook(b), pattern = look.wall ?? (style === 'tower' && !SLABS.test(b.name ?? '') ? 'flats' : WALL[style] ?? style), tall = b.top - b.ground > 7, end = look.ends && new THREE.Color(look.ends);
     const side = (p, q, len) => {                  // some sides of a hall are open corridors or blank painted walls
-      if (HALL.has(style) && tall && look.wall !== 'louvre' && (b.roof || look.gallery) && len > 7 && faces(b, p, q, len)) { balconies(kit, b, p, q, len, look.gallery); return { to: walls.gallery ??= bucket() }; }
+      if (HALL.has(style) && (tall || look.open !== undefined) && look.wall !== 'louvre' && (b.roof || look.gallery) && len > 7 && (faces(b, p, q, len) || (look.open !== undefined && Math.cos((look.open * Math.PI) / 180 - Math.atan2(q[1] - p[1], p[0] - q[0])) > 0.8 && len > 12))) { balconies(kit, b, p, q, len, look.gallery); return { to: walls.gallery ??= bucket() }; }
       return end && len > 5 && len < 14 ? { to: walls[look.wall ? 'slits' : pattern] ??= bucket(), tint: end } : null;
     };
     if (look.tint) tint.set(look.tint);
@@ -630,7 +630,7 @@ function buildings(scene, campus, kit) {
     else if (hip) hipRoof(pitched[SLATE] ??= bucket(), rings[0], b.top, 5, 1.4);
     else if (style === 'grass') { addCurved(lawn, rings, top); lawnEdge(kit, rings[0], top); } else addFlat(tops, rings, top, true, new THREE.Color(b.colour ?? ROOF[style] ?? '#b9bab6'));
     if (['slab', 'tower', 'drum', 'admin'].includes(style) && size > 260 && !b.over) rooftop(kit, rings, top, campus.panels, n);
-    if (look.panels) hallPanels(walls.hall ??= bucket(), rings[0], b, look.panels);
+    if (look.panels) hallPanels(walls.hall ??= bucket(), rings[0], b, look.panels, look.ends);
     if (style === 'tower') {
       if (SLABS.test(b.name ?? '')) strips(kit, rings[0], b, 22, 2.2, '#4a535a', 0.14);
       else { strips(kit, rings[0], b, 10, 1.4, '#43484e', 0.14); if (rings[0][0][1] > 850 && rings[0][0][0] > 700) strips(kit, rings[0], b, 16, 1.7, '#e3bb3c', 0.2); if (rings[0][0][1] < 720 && rings[0][0][0] < 700) strips(kit, rings[0], b, 6, 0.9, '#e0a59a', 0.1); }
@@ -710,11 +710,11 @@ function strips(kit, ring, b, every, wide, color, thick) {
   });
 }
 // Blocks of colour round the upper windows of a hall, on the outer walls.
-function hallPanels(out, ring, b, color) {
+function hallPanels(out, ring, b, color, blank) {
   const none = { to: bucket() }, tint = new THREE.Color(color);
   ring.forEach((p, i) => {
     const q = ring[(i + 1) % ring.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), bays = Math.max(1, Math.round(len / 4));
-    if (len < 9 || faces(b, p, q, len)) return;
+    if (len < (blank ? 14 : 9) || faces(b, p, q, len)) return;
     const at = (t) => [p[0] + dx * t + (dy / len) * 0.06, p[1] + dy * t - (dx / len) * 0.06];
     for (let k = 1; k < bays; k += 3) { const from = at(k / bays); addWalls(out, [[from, at((k + 1) / bays)]], b.top - 9.9, b.top - 0.05, tint, { from: b.top, storey: 3.3, other: (c) => (c === from ? null : none) }); }
   });
