@@ -50,8 +50,8 @@ export async function buildWorld(scene, campus, pause = async () => {}) {
   const forest = trees(scene, campus), blades = tufts(scene, campus);
   shops(scene, campus);
   for (const p of campus.places) scene.add(signpost(p, campus));
-  const SEATS = { r: '#c5352c', g: '#5d6468', n: '#6fae5b', l: '#8ccf2e' };
-  for (const [x, y, z, seat] of campus.tables) table(kit, x, y, z, SEATS[seat]);
+  const SEATS = { g: '#5d6468', l: '#8ccf2e', y: '#efb63a', b: '#3f7fc4' };
+  for (const [x, y, z, seat, turn] of campus.tables) table(kit, x, y, z, SEATS[seat], turn);
   await pause(0.9);
   kit.build();
   cutIntoTiles(scene);
@@ -378,6 +378,18 @@ function floors(scene, campus, kit) {
       for (let i = 0; y < 256; i++) { const h = 16 + Math.floor(noise(i) * 3) * 8; g.fillStyle = ['#73777d', '#dcdcd8', '#8d8a88', '#5c6067', '#c4c5c4'][i % 5]; g.fillRect(0, y, 512, h); y += h; }
       g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 2; for (let i = 0; i < 512; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke(); }
     }, true), 7],
+    pale: [canvasTexture(256, 256, (g) => {        // pale stone of the open court on the food lane
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { g.fillStyle = ['#d8d6d0', '#d2d0ca', '#dedcd6'][Math.floor(noise(i * 9 + j) * 3)]; g.fillRect(i * 64, j * 32, 64, 32); g.strokeStyle = 'rgba(90,90,90,.22)'; g.strokeRect(i * 64, j * 32, 64, 32); }
+    }, true), 3.6],
+    plank: [canvasTexture(512, 256, (g) => {       // long grey planks in front of McDonald's and Subway
+      for (let j = 0; j < 8; j++) for (let i = -1; i < 3; i++) { const x = i * 192 + (j % 3) * 64; g.fillStyle = ['#c9c7c4', '#bdbbb8', '#d3d1ce', '#c3c0bb'][Math.floor(noise(i * 7 + j * 3 + 40) * 4)]; g.fillRect(x, j * 32, 192, 32); g.strokeStyle = 'rgba(70,65,60,.25)'; g.strokeRect(x, j * 32, 192, 32); }
+    }, true), 3.2],
+    cream: [canvasTexture(256, 256, (g) => {       // warm shiny tiles of the South Spine canteen
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = ['#e2d6b8', '#dfd2b2', '#e6dbbf'][Math.floor(noise(i * 5 + j) * 3)]; g.fillRect(i * 64, j * 64, 64, 64); g.strokeStyle = 'rgba(140,120,80,.28)'; g.strokeRect(i * 64, j * 64, 64, 64); }
+    }, true), 3.2],
+    slate: [canvasTexture(256, 256, (g) => {       // dark tiles under the canopy outside it
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = ['#7d7c79', '#767572', '#84827f'][Math.floor(noise(i * 5 + j) * 3)]; g.fillRect(i * 64, j * 64, 64, 64); g.strokeStyle = 'rgba(40,40,40,.3)'; g.strokeRect(i * 64, j * 64, 64, 64); }
+    }, true), 3.2],
     tile: [canvasTexture(256, 256, (g) => {        // large pale tiles of the covered concourses
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = ['#c9c4ba', '#c2bdb3', '#cec9c0'][Math.floor(noise(i * 5 + j) * 3)]; g.fillRect(i * 64, j * 64, 64, 64); }
       g.strokeStyle = 'rgba(80,70,60,.3)'; g.lineWidth = 2; for (let i = 0; i < 256; i += 64) { g.strokeRect(i, -4, 64, 264); g.strokeRect(-4, i, 264, 64); }
@@ -389,7 +401,7 @@ function floors(scene, campus, kit) {
       for (let i = 0; i < 256; i += 32) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); }
     }, true), 2.2],
   };
-  const white = new THREE.Color('#e9eae7'), sides = bucket(), tops = {}, ceil = { plain: bucket(), blue: bucket() }, over = bucket(), roof = bucket(), parapets = bucket();
+  const white = new THREE.Color('#e9eae7'), sides = bucket(), tops = {}, ceil = { plain: bucket(), blue: bucket(), dark: bucket(), hall: bucket(), panels: bucket() }, over = bucket(), roof = bucket(), parapets = bucket();
   const TOP = campus.southTop;
   const every = [...campus.floors, ...campus.stairs];
   for (const f of every) {
@@ -397,11 +409,11 @@ function floors(scene, campus, kit) {
     const under = (x, y) => campus.land(x, y) - 1.5;
     addWalls(sides, f.rings, f.thin ? () => f.z - 0.55 : under, (x, y) => (f.z ?? slopeAt(f, x, y)) - 0.01, white, { bay: 3, doors: campus });
     if (f.ceiling == null) continue;
-    const link = f.above === 'link', top = link ? f.ceiling + 0.5 : f.above === 'low' ? f.ceiling + 0.6 : TOP;
-    addFlat(ceil[link ? 'blue' : 'plain'], f.rings, f.ceiling, false, null, 4);
+    const link = f.above === 'link', canopy = f.above === 'canopy', top = link ? f.ceiling + 0.5 : canopy ? f.ceiling + 0.45 : TOP;
+    addFlat(ceil[link ? 'blue' : { plank: 'dark', cream: 'hall', slate: 'panels' }[f.look] ?? 'plain'], f.rings, f.ceiling, false, null, 4);
     if (f.above === 'deck') continue;
-    addWalls(link ? parapets : over, f.rings, f.ceiling, top + (link ? 1 : 0.9), white, { doors: campus });
-    addFlat(roof, f.rings, top, true, new THREE.Color(f.above === 'low' ? '#3d4654' : '#b9bab6'));
+    addWalls(link || canopy ? parapets : over, f.rings, f.ceiling, top + (link ? 1 : canopy ? 0 : 0.9), white, { doors: campus });
+    addFlat(roof, f.rings, top, true, new THREE.Color(canopy ? '#d9ccb8' : '#b9bab6'));
   }
   for (const [k, b] of Object.entries(tops)) scene.add(toMesh(b, lambert({ map: looks[k][0], emissive: '#ffffff', emissiveMap: looks[k][0], emissiveIntensity: 0.1 })));
   scene.add(toMesh(sides, lambert({ vertexColors: true, side: THREE.DoubleSide }, 'wall'), { cast: true }));
@@ -419,6 +431,13 @@ function floors(scene, campus, kit) {
   }, true);
   scene.add(toMesh(ceil.plain, new THREE.MeshBasicMaterial({ map: slats }), { cast: true, receive: false }));
   scene.add(toMesh(ceil.blue, new THREE.MeshBasicMaterial({ map: ribs }), { cast: true, receive: false }));
+  const ducts = canvasTexture(128, 128, (g) => {              // black ceiling with pipes and round lamps
+    g.fillStyle = '#34312f'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#45413e'; for (const x of [10, 52, 90]) g.fillRect(x, 0, 5, 128); g.fillStyle = '#292624'; g.fillRect(0, 30, 128, 9); g.fillRect(0, 96, 128, 5);
+    g.fillStyle = '#fffdf2'; g.beginPath(); g.arc(70, 66, 8, 0, 7); g.fill();
+  }, true);
+  const plaster = canvasTexture(128, 128, (g) => { g.fillStyle = '#e9e3d3'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#fffbe8'; g.beginPath(); g.arc(64, 64, 9, 0, 7); g.fill(); }, true);
+  const grey = canvasTexture(128, 128, (g) => { g.fillStyle = '#b3b8ba'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#949a9d'; g.lineWidth = 3; g.strokeRect(0, 0, 64, 128); g.strokeRect(64, 0, 64, 128); g.beginPath(); g.moveTo(0, 64); g.lineTo(128, 64); g.stroke(); }, true);
+  for (const [k, map] of [['dark', ducts], ['hall', plaster], ['panels', grey]]) scene.add(toMesh(ceil[k], new THREE.MeshBasicMaterial({ map }), { cast: true, receive: false }));
 
   // Steps, drawn as thin slabs across each flight and cut to its outline.
   for (const s of campus.stairs) {
@@ -466,6 +485,8 @@ function floors(scene, campus, kit) {
     }
   });
   for (const [x, y, z, tall] of campus.pillars) {
+    if (Math.abs(tall - 4.1) < 0.05) { kit.add(CYL, '#a3a9ac', x, y, z + tall / 2, 0.42, tall, 0.42); kit.add(CYL, '#8f9598', x, y, z + tall - 1, 0.8, 0.14, 0.8); continue; }      // under the canopy of the South Spine canteen
+    if (tall > 7) { kit.box('#e8dfc8', x, y, z, 0.85, 0.85, tall, Math.atan2(y + 324.7, x - 117.9), { emissive: '#e8dfc8', emissiveIntensity: 0.12 }); continue; }
     kit.box('#f1efe8', x, y, z, 0.7, 0.7, tall, y > -160 && x < 0 ? 0 : Math.PI / 4, { emissive: '#f1efe8', emissiveIntensity: 0.12 });
   }
 }
@@ -567,12 +588,12 @@ function wallTexture(style) {
 }
 
 const TINTS = {
-  tct: ['#f4f4f1'], mural: ['#f3f3f0'], under: ['#d9d8d2'], lkc: ['#b08a72'], plain: ['#eceae3'],
+  tct: ['#f4f4f1'], mural: ['#f3f3f0'], under: ['#d9d8d2'], lkc: ['#b08a72'], lid: ['#f1f2ef'], plain: ['#eceae3'],
   slab: ['#f3f4f2', '#eceeed', '#f0f0ec'], hall: ['#f6f3ea', '#f1ece0', '#f4efe6'], redhall: ['#f3ece0'], tower: ['#eef0f0', '#e6e9ea'], limehall: ['#eef1ef'], office: ['#f1f3f2'], brownhall: ['#c9a08e'], pinkhall: ['#ecd2bd', '#efd8c6'], reservoir: ['#c9cbc6'], sports: ['#eef0ee'], station: ['#cfd1cd'], fins: ['#efe3c8'], gaia: ['#ffffff'], arc: ['#f6e9de'], heritage: ['#ffffff'],
   glass: ['#e6f0f2'], grass: ['#dfeaea'], drum: ['#f3f4f2'], drumlow: ['#f1f1ee'], shops: ['#f3f1ea'], admin: ['#e4e2da'], auditorium: ['#eef3f4'], pavilion: ['#ffffff'],
 };
-const WALL = { office: 'limehall', brownhall: 'tower', reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', mural: 'plain', under: 'plain', lkc: 'lkc', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
-const ROOF = { mural: '#8f938f', lkc: '#3d4654', reservoir: '#a9aca6', sports: '#d9dcda', station: '#dfe1de', pinkhall: '#c4beb1', slab: '#b9bab6', drum: '#b9bab6', drumlow: '#c4c5c0', shops: '#a9a59b', gaia: '#cfcac0', arc: '#7ba556', glass: '#8d989c', admin: '#aaa8a1', auditorium: '#8b9398', grass: '#7aad4c' };
+const WALL = { office: 'limehall', brownhall: 'tower', reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', mural: 'plain', under: 'plain', lkc: 'lkc', lid: 'plain', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
+const ROOF = { mural: '#8f938f', lkc: '#3d4654', lid: '#3d4654', reservoir: '#a9aca6', sports: '#d9dcda', station: '#dfe1de', pinkhall: '#c4beb1', slab: '#b9bab6', drum: '#b9bab6', drumlow: '#c4c5c0', shops: '#a9a59b', gaia: '#cfcac0', arc: '#7ba556', glass: '#8d989c', admin: '#aaa8a1', auditorium: '#8b9398', grass: '#7aad4c' };
 
 let tiles;                                   // the pattern of roof tiles
 function buildings(scene, campus, kit) {
@@ -997,8 +1018,14 @@ function arched(scene, kit, x, y, half, deep, top, foot) {
 const LEAF = new THREE.IcosahedronGeometry(1, 1);
 function bush(kit, x, y, z, r, i = 0) { kit.add(LEAF, ['#4f8f3a', '#5f9f44', '#3f7d36', '#76a84a'][Math.abs(i) % 4], x, y, z + r * 0.35, r, r * 0.8, r, i); }
 
-function table(kit, x, y, z, seat = '#c5352c') {
-  if (seat === '#8ccf2e') {                                   // North Spine: white square tables with lime green chairs
+function table(kit, x, y, z, seat, turn = 0) {
+  if (seat === '#3f7fc4') {                                   // a long white table with blue seats fixed to the floor
+    const c = Math.cos(turn), s = Math.sin(turn), at = (u, v) => [x + c * u - s * v, y + s * u + c * v];
+    kit.box('#f3f4f2', x, y, z + 0.72, 0.72, 2.3, 0.06, turn); kit.box('#83898c', x, y, z, 0.1, 1.5, 0.72, turn);
+    for (const u of [-0.72, 0.72]) for (const v of [-0.75, 0, 0.75]) { kit.box('#6a7074', ...at(u, v), z, 0.08, 0.08, 0.42, turn); kit.box(seat, ...at(u, v), z + 0.42, 0.42, 0.46, 0.07, turn); kit.box(seat, ...at(u * 1.28, v), z + 0.5, 0.06, 0.46, 0.34, turn); }
+    return;
+  }
+  if (seat === '#8ccf2e' || seat === '#efb63a') {             // white square tables with lime green or yellow chairs
     kit.box('#f6f6f2', x, y, z + 0.72, 1.15, 1.15, 0.05); kit.box('#9aa0a3', x, y, z, 0.09, 0.09, 0.72);
     for (let i = 0; i < 4; i++) {
       const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
@@ -1304,7 +1331,7 @@ function shops(scene, campus) {
     const turn = turned(s), [nx, ny] = facing(s), g = new THREE.Group();
     const map = canvasTexture(1024, 96, (c) => {
       c.fillStyle = s.color; c.fillRect(0, 0, 1024, 96);
-      c.fillStyle = '#fff'; c.font = '700 64px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.label, 512, 52, 980);
+      c.fillStyle = s.ink ?? '#fff'; c.font = '700 64px Overpass, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.label, 512, 52, 980);
     });
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.w * 0.094), new THREE.MeshBasicMaterial({ map }));
     sign.position.set(0, 3.45, 0.22);
