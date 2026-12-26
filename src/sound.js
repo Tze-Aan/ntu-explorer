@@ -54,6 +54,7 @@ export class Sound {
   }
 
   step(hard) { const p = 0.85 + Math.random() * 0.3; this.puff(620 * p, 210 * p, 0.09, 0.16 + hard * 0.12, 0.9); }
+  voice(hz) { const p = hz * (0.9 + Math.random() * 0.25); this.tone(p, 0.07, 0.05, 0, p * 1.12, 'triangle'); }      // a little babble while someone talks
   silk() { this.puff(900, 3800, 0.22, 0.22, 2.2, 0.03); this.tone(520, 0.16, 0.05, 0, 1150, 'triangle'); }
   launch() { this.puff(220, 2400, 0.75, 0.4, 0.8, 0.12); this.tone(120, 0.4, 0.12, 0, 420, 'triangle'); }
   thump(hard) { this.puff(260, 70, 0.2, 0.25 + hard * 0.35, 0.7); }

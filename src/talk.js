@@ -11,11 +11,14 @@ const lower = (s) => s[0].toLowerCase() + s.slice(1);
 // What each person can be asked: [question, answer]. An answer is text, or a list of text and page elements.
 function topics(t, guide) {
   if (t.role === 'prof') {
+    if (!t.code) return [['What do you do?', () => t.about], ['What is a normal day like?', () => t.day], ['Do you teach?', () => t.teach], [t.ask, () => t.join]];
     return [
       ['What is it about?', () => t.about],
       ['Which topics?', () => ['We cover:', list(t.topics)]],
       ['What will I be able to do?', () => t.learn],
       ['AUs and semester?', () => t.load],
+      ['Any tips?', () => t.tip],
+      ['What else do you do?', () => t.beyond],
     ];
   }
   if (t.role === 'stall') {
@@ -40,9 +43,9 @@ function topics(t, guide) {
   ];
 }
 
-const hello = (t) => (t.role === 'prof' ? `Hello! I teach ${t.code}, ${t.title}. What would you like to know?`
+const hello = (t) => (t.role === 'prof' && !t.code ? `Hello! I'm ${t.name}. Do you have a minute? I have exactly one.` : t.role === 'prof' ? `Hello! I teach ${t.code}, ${t.title}. What would you like to know?`
   : t.role === 'stall' ? 'Hello! What would you like to eat today?' : `Hi, welcome to ${t.name}!`);
-const note = (t) => (t.role === 'prof' ? 'Made-up prof. Module details from NTU,' : t.role === 'stall' ? 'Sample stall: the food and prices are made up until we collect the real ones.' : "Hours and dietary information from NTU's outlet directory,");
+const note = (t) => (t.role === 'prof' && !t.code ? 'A made-up prof.' : t.role === 'prof' ? 'Made-up prof and small talk. Module details from NTU,' : t.role === 'stall' ? 'Sample stall: the food and prices are made up until we collect the real ones.' : "Hours and dietary information from NTU's outlet directory,");
 
 export class Talk {
   constructor(guide) {
@@ -53,13 +56,13 @@ export class Talk {
   get open() { return this.box.open; }
   start(t) {
     const { guide } = this;
-    $('talk-name').textContent = t.role === 'prof' ? t.name : t.role === 'stall' ? t.name : `Staff at ${t.name}`;
+    $('talk-name').textContent = t.role === 'prof' ? `[${t.code ?? t.tag}] ${t.name}` : t.role === 'stall' ? t.name : `Staff at ${t.name}`;
     const say = (answer) => { $('talk-say').replaceChildren(...[answer].flat().map((a) => (typeof a === 'string' ? el('p', a) : a))); $('talk-say').scrollTop = 0; };
     say(hello(t));
     $('talk-ask').replaceChildren(...topics(t, guide).map(([q, answer]) => {
       const b = el('button', q); b.onclick = () => { say(answer()); b.classList.add('asked'); }; return b;
     }));
-    $('talk-note').textContent = t.role === 'stall' ? note(t) : `${note(t)} ${t.checked ?? guide.checked}.`;
+    $('talk-note').textContent = t.role === 'stall' || (t.role === 'prof' && !t.code) ? note(t) : `${note(t)} ${t.checked ?? guide.checked}.`;
     if (t.link) $('talk-note').append(' ', el('a', 'Module page', { href: t.link, target: '_blank', rel: 'noopener' }));
     this.with = guide.keeper(t);
     if (!this.box.open) this.box.showModal();
