@@ -93,6 +93,7 @@ The groups, their names and their members are made up, on purpose. The kinds of 
 | Levels, stairs, floors and pillars | `tools/build_map.py`, then rebuild the map (below) |
 | Hall name boards, porches, palms and extra parking | `data/halls.json`, then rebuild the map (below) |
 | How each hall is painted, its bridges and towers | `src/facades.js` (walls of the school buildings), `src/halls.js` |
+| Small things at one spot: stair towers, garden walls, railings | `src/details.js` |
 | Spaces and trees in the open car parks | `tools/parking.py`, then rebuild the map (below) |
 | Corrections to the open map: courtyards, roofs, solar panels, sports grounds, hedges and site fences | `tools/shapes.py`, then rebuild the map (below) |
 | Colours and shapes of buildings and trees | `src/world.js` |
