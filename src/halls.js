@@ -21,11 +21,12 @@ export function hallLook(b) {
   if (b.style === 'hall' && x > 440 && x < 612 && y > -195 && y < -86) return { tint: '#f7f9fb', panels: b.top - b.ground > 12 ? '#3a86d6' : null };
   if (b.style === 'hall' && x > 600 && x < 770 && y > -190 && y < -58 && b.rings.length > 1) return { wall: 'limehall', tint: '#f6f8f8', gallery: '#b9cb45', foot: '#a3c653' };
   if (n === 'Blk 2') return { wall: 'oldhall', tint: '#f7f0e0', gallery: '#f7f0e0', open: 0 };      // open corridors on the side of the road
+  if (n === 'Blk 4') return { wall: 'oldhall', tint: '#f7f0e0', gallery: '#f7f0e0', open: 85 };     // and on the side of the drive
   if (/^Block 1[2-8]$/.test(n) || /^Blk ([1-9]|1[01])$/.test(n)) return { wall: 'oldhall', tint: '#f7f0e0', gallery: '#eed9c0' };
   if (/^Blk (5[7-9]|60)$/.test(n)) return { panels: '#bcd86c', gallery: '#efe8da', ends: '#d5e59a' };
-  if (/^Blk 6[1-4]$/.test(n)) return { panels: n === 'Blk 61' ? '#4a90dc' : '#7fb1e0', gallery: '#efe8da', ends: n === 'Blk 61' ? '#f4efe6' : null };
-  if (/^Blk 6[56]A?$/.test(n)) return { panels: '#edb158', gallery: '#efe8da' };
-  if (/^Blk (6[7-9]|7[0-4])$/.test(n)) return { panels: '#8a4263', gallery: '#efe8da' };
+  if (/^Blk 6[1-4]$/.test(n)) return { wall: 'small', panels: n === 'Blk 61' ? '#4a90dc' : '#7fb1e0', gallery: '#efe8da', ends: n === 'Blk 61' ? '#f4efe6' : null };
+  if (/^Blk 6[56]A?$/.test(n)) return { wall: 'small', panels: '#edb158', gallery: '#efe8da' };
+  if (/^Blk (6[7-9]|7[0-4])$/.test(n)) return { wall: 'small', panels: '#8a4263', gallery: '#efe8da' };
   return {};
 }
 

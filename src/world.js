@@ -556,9 +556,9 @@ function wallTexture(style) {
       g.fillStyle = '#ece6d8'; g.fillRect(0, 0, 14, 256);
     } else if (style === 'redbase') {       // red wall, white panels under green window frames
       g.fillStyle = '#c4604c'; g.fillRect(0, 0, 256, 256);
-      for (const x of [14, 142]) { g.fillStyle = '#ece6da'; g.fillRect(x, 150, 100, 60); g.fillStyle = '#3c5f50'; g.fillRect(x, 52, 100, 100); pane(x + 7, 66, 86, 78); lines([x + 48], 5, 66, 78, '#3c5f50'); }
+      for (const x of [14, 142]) { g.fillStyle = '#ece6da'; g.fillRect(x, 150, 100, 60); g.fillStyle = '#3c5f50'; g.fillRect(x, 52, 100, 100); pane(x + 7, 66, 86, 78, '#4d5b63', '#1f272c'); lines([x + 48], 5, 66, 78, '#3c5f50'); }
     } else if (style === 'redhall') {       // green window frames in pairs
-      for (const x of [14, 142]) { g.fillStyle = '#3c5f50'; g.fillRect(x, 62, 100, 122); pane(x + 7, 78, 86, 72); lines([x + 48], 5, 78, 72, '#3c5f50'); g.fillStyle = '#ece6da'; g.fillRect(x + 4, 154, 92, 28); }
+      for (const x of [14, 142]) { g.fillStyle = '#3c5f50'; g.fillRect(x, 62, 100, 122); pane(x + 7, 78, 86, 72, '#4d5b63', '#1f272c'); lines([x + 48], 5, 78, 72, '#3c5f50'); g.fillStyle = '#ece6da'; g.fillRect(x + 4, 154, 92, 28); }
       g.fillStyle = 'rgba(50,40,30,.5)'; g.fillRect(0, 236, 256, 12);
     } else if (style === 'tower') {          // long window strips between white bands
       pane(0, 70, 256, 88, '#7c929c', '#3e4f59'); lines([0, 64, 128, 192], 5, 70, 88, '#c3cacd');
@@ -619,10 +619,10 @@ function wallTexture(style) {
 
 const TINTS = {
   tct: ['#f4f4f1'], mural: ['#f3f3f0'], under: ['#d9d8d2'], lkc: ['#b08a72'], lid: ['#f1f2ef'], plain: ['#eceae3'],
-  slab: ['#f3f4f2', '#eceeed', '#f0f0ec'], hall: ['#f6f3ea', '#f1ece0', '#f4efe6'], redhall: ['#f3ece0'], tower: ['#eef0f0', '#e6e9ea'], limehall: ['#eef1ef'], office: ['#f1f3f2'], brownhall: ['#c9a08e'], pinkhall: ['#ecd2bd', '#efd8c6'], reservoir: ['#c9cbc6'], sports: ['#eef0ee'], station: ['#cfd1cd'], fins: ['#efe3c8'], gaia: ['#ffffff'], arc: ['#f6e9de'], heritage: ['#ffffff'],
+  slab: ['#f3f4f2', '#eceeed', '#f0f0ec'], hall: ['#f6f3ea', '#f1ece0', '#f4efe6'], redhall: ['#f3ece0'], tower: ['#eef0f0', '#e6e9ea'], limehall: ['#eef1ef'], office: ['#d6dadd'], brownhall: ['#c9a08e'], pinkhall: ['#ecd2bd', '#efd8c6'], reservoir: ['#c9cbc6'], sports: ['#eef0ee'], station: ['#cfd1cd'], fins: ['#efe3c8'], gaia: ['#ffffff'], arc: ['#f6e9de'], heritage: ['#ffffff'],
   glass: ['#e6f0f2'], grass: ['#dfeaea'], drum: ['#f3f4f2'], drumlow: ['#f1f1ee'], shops: ['#f3f1ea'], base: ['#eeeeea'], fascia: ['#f1f1ec'], admin: ['#e4e2da'], auditorium: ['#eef3f4'], pavilion: ['#ffffff'],
 };
-const WALL = { office: 'limehall', brownhall: 'tower', reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', mural: 'plain', under: 'plain', lkc: 'lkc', lid: 'plain', fascia: 'plain', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
+const WALL = { office: 'wide', brownhall: 'tower', reservoir: 'plain', station: 'plain', fins: 'arc', tct: 'plain', mural: 'plain', under: 'plain', lkc: 'lkc', lid: 'plain', fascia: 'plain', grass: 'glass', heritage: 'brick', drum: 'slab', drumlow: 'plain', admin: 'plain', auditorium: 'glass' };
 const ROOF = { mural: '#8f938f', lkc: '#3d4654', lid: '#3d4654', reservoir: '#a9aca6', sports: '#d9dcda', station: '#dfe1de', pinkhall: '#c4beb1', slab: '#b9bab6', drum: '#b9bab6', drumlow: '#c4c5c0', shops: '#a9a59b', gaia: '#cfcac0', arc: '#7ba556', glass: '#8d989c', admin: '#aaa8a1', auditorium: '#8b9398', grass: '#7aad4c' };
 
 let tiles;                                   // the pattern of roof tiles
@@ -647,7 +647,7 @@ function buildings(scene, campus, kit) {
     };
     if (look.tint) tint.set(look.tint);
     addWalls(walls[pattern] ??= bucket(), rings, b.low, high, tint, { from: typeof top === 'function' ? b.ground + FLOOR * 3 : top, storey: STOREYS[style] ?? FLOOR, other: side });
-    if (own) facadeParts(b, own, { kit, CYL, land, addWalls, walls, bucket, grow, arch: top, color: (c) => new THREE.Color(c) });
+    if (own) facadeParts(b, own, { campus, kit, CYL, land, addWalls, walls, bucket, grow, arch: top, color: (c) => new THREE.Color(c) });
     if (look.foot) addWalls(walls.plain ??= bucket(), rings.slice(0, 1).map((r) => grow(r, 0.15)), b.low, b.ground + (style === 'pinkhall' ? 3.2 : 2), new THREE.Color(look.foot));
     if (style === 'pinkhall') strips(kit, rings[0], { ground: b.ground - 1, top: b.ground + 3.6 }, 4.6, 0.55, '#f3f3f1', 0.7);
     if (look.bands) for (let h = b.top - 0.7; h > b.ground + 2; h -= 3.3) addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.12)), h - 0.25, h + 0.65, new THREE.Color(look.bands));
@@ -663,12 +663,12 @@ function buildings(scene, campus, kit) {
     else if (hip) hipRoof(pitched[SLATE] ??= bucket(), rings[0], b.top, 5, 1.4);
     else if (style === 'grass') { addCurved(lawn, rings, top); lawnEdge(kit, rings[0], top); } else addFlat(tops, rings, top, true, new THREE.Color(b.colour ?? ROOF[style] ?? '#b9bab6'));
     if (['slab', 'tower', 'drum', 'admin'].includes(style) && size > 260 && !b.over) rooftop(kit, rings, top, campus.panels, n);
-    if (look.panels) hallPanels(walls.hall ??= bucket(), rings[0], b, look.panels, look.ends);
+    if (look.panels) hallPanels(walls[look.wall ?? 'hall'] ??= bucket(), rings[0], b, look.panels, look.ends);
     if (style === 'tower') {
       if (SLABS.test(b.name ?? '')) strips(kit, rings[0], b, 22, 2.2, '#4a535a', 0.14);
       else { strips(kit, rings[0], b, 10, 1.4, '#43484e', 0.14); if (rings[0][0][1] > 850 && rings[0][0][0] > 700) strips(kit, rings[0], b, 16, 1.7, '#e3bb3c', 0.2); if (rings[0][0][1] < 720 && rings[0][0][0] < 700) strips(kit, rings[0], b, 6, 0.9, '#e0a59a', 0.1); }
     }
-    if (style === 'office') strips(kit, rings[0], b, 11, 1.7, '#4f8a35', 0.5);
+    if (style === 'office') strips(kit, rings[0], b, 14, 2.2, '#4a7434', 0.8);
     if (style === 'gaia') timberFins(kit, rings[0], b);
     if (b.over) {                                // the underside, with beams and lamps
       addFlat(tops, rings, b.low, false, new THREE.Color('#d8d6cc'));

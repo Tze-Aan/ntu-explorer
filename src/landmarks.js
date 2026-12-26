@@ -165,6 +165,8 @@ function koufu(campus, { scene, kit, canvasTexture, CYL }) {
     for (const u of [-0.8, 0, 0.8]) { kit.bar('#6b6b6b', [x + u, 158.2, L2 + 1.75], [x + u, 158.2, L2 + 3.7], 0.02); kit.add(CYL, '#d9d9d6', x + u, 158.2, L2 + 1.7, 0.13, 0.2, 0.13); }
     if (known[i]) board(w - 0.4, 0.42, words(known[i], '#5a3d1f', null, 0.7), x, 159.44, L2 + 2.66, Math.PI);
   }
+  // An honest notice, until somebody films the hall: the photos show the look of the stalls, but not which one stands where.
+  board(5.6, 1, (g, w, h) => { g.fillStyle = '#c2255c'; g.beginPath(); g.roundRect(0, 0, w, h, 22); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 46px Overpass, Arial, sans-serif'; g.fillText('Not confirmed yet', w / 2, h * 0.33); g.font = '600 33px Overpass, Arial, sans-serif'; g.fillText('The order of these stalls is a guess', w / 2, h * 0.72); }, -120.6, 159.6, L2 + 2.85, Math.PI, 640);
   board(5, 0.42, words('TRAY RETURN STATION', '#5a3d1f', null, 0.75), -145.3, 159.44, L2 + 2.66, Math.PI);
   kit.box('#f0efe9', -145.3, 158.9, L2, 10, 0.2, 2.4); for (let x = -149; x < -141; x += 1.7) { kit.box('#5b7f96', x, 159.15, L2 + 0.5, 1.3, 0.3, 1.4); for (let k = 0; k < 4; k++) kit.box('#dfe5e8', x, 159.32, L2 + 0.6 + k * 0.34, 1.2, 0.08, 0.05); }
   kit.box('#f0efe9', -150.3, 155.7, L2, 0.2, 7.2, 3.7); kit.box('#f0efe9', -100.95, 155, L2, 0.2, 9, 3.7);
@@ -307,7 +309,7 @@ function lakePavilion(campus, { kit, CYL }) {
 }
 
 // ---- Round the Administration Building and the School of Biological Sciences -----------
-function adminWalk(campus, { kit, CYL, hip }) {
+function adminWalk(campus, { scene, canvasTexture, kit, CYL, hip }) {
   // The big round white canopy where the walkways meet
   const x = -51, y = -111, z = campus.height(x, y);
   kit.add(CYL, '#f1f0ea', x, y, 5.6, 10.6, 0.4, 10.6); kit.add(CYL, WHITE, x, y, (z + 5.6) / 2, 0.55, 5.6 - z, 0.55); kit.add(CYL, PALE, x, y, 5.95, 1.8, 0.35, 1.8);
@@ -355,6 +357,11 @@ function adminWalk(campus, { kit, CYL, hip }) {
     const paint = y > 700 && y < 830 && x < 100 ? '#efc393' : y > 750 && y < 900 && x > 100 && x < 210 ? '#8a4263' : null;       // Halls 14 and 15: a wide band of colour round the middle
     if (paint) kit.box(paint, x, y, low + (top - low) * 0.45, 5.68, 5.68, (top - low) * 0.32, a);
     for (let h = low + 5; h < top - 4; h += 3.3) kit.box('#54656c', x, y, h, 1.1, 5.7, 1.5, a);
+  }
+  {                                                               // the name over the porch of the Student Services Centre
+    const map = canvasTexture(1024, 96, (g) => { g.fillStyle = '#2b3f94'; g.font = '700 84px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Student Services Centre', 512, 54); }), t = 0.204;
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 1.08), new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.3 })), x = 232.9, y = 0.05;
+    sign.position.set(x, campus.land(233.6, -3.2) + 4.68, -y); sign.rotation.y = Math.PI + t; scene.add(sign);
   }
   // Round canopies on the covered walk by the Student Services Centre
   for (const [cx, cy, r] of [[217, 81, 5.5], [244, -116, 5]]) { const f = campus.height(cx, cy); kit.add(CYL, '#f1f0ea', cx, cy, f + 4, r, 0.3, r); kit.add(CYL, WHITE, cx, cy, f + 2, 0.3, 4, 0.3); }
