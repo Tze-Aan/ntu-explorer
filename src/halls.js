@@ -17,7 +17,7 @@ export function hallLook(b) {
   if (/^Blk 1[78][A-D]$/.test(n)) return { wall: 'crespion', tint: '#f5f5f3', foot: '#6f7876' };
   if (/^Blk (19|2[01])[A-D]?$/.test(n)) return { tint: '#d3d7dc' };        // North Hill: cool grey
   const six = { 'Blk 32': '#c9694f', 'Blk 33': '#d9a13b', 'Blk 34': '#4f9a63', 'Blk 35': '#4f7fae' }[n];   // green and red from photos; which of 33 and 35 is yellow is a guess
-  if (six) return { wall: 'hall', tint: '#f0ebe2', bands: six };
+  if (six) return { wall: 'hall', tint: '#f0ebe2', bands: six, skirts: '#7d4436', ledge: 2 };
   if (b.style === 'hall' && x > 440 && x < 612 && y > -195 && y < -86) return { tint: '#f7f9fb', panels: b.top - b.ground > 12 ? '#3a86d6' : null };
   if (b.style === 'hall' && x > 600 && x < 770 && y > -190 && y < -58 && b.rings.length > 1) return { wall: 'limehall', tint: '#f6f8f8', gallery: '#b9cb45', foot: '#a3c653' };
   if (n === 'Blk 2') return { wall: 'oldhall', tint: '#f7f0e0', gallery: '#f7f0e0', open: 0 };      // open corridors on the side of the road

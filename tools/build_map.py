@@ -207,6 +207,8 @@ tunnels = []
 # Nanyang Drive runs under the medical school. Street View shows it; the open map does not.
 for s, p, name in load('segment'):
     if name == 'Nanyang Drive' and s.intersects(g.box(-310, -95, -285, -55)): tunnels += [s.intersection(g.box(-310, -96, -280, -50)).buffer(5.2, cap_style='square')]
+# The white bridge from the medical school to Biological Sciences stands on round columns, open underneath.
+tunnels.append(g.Polygon([(-294.2, -62.2), (-253.2, -62.6), (-252.3, -71.6), (-282, -71.1), (-282.7, -82.7), (-285.3, -84.4)]).buffer(.15))
 # The elevated Jurong Region Line, still being built. Two tracks on concrete piers, with three stations.
 tracks = [s.intersection(area) for s, p, _ in load('segment') if p['subtype'] == 'rail' and 'Jurong Region' in str(p.get('names')) and s.intersects(area)]
 tracks = [q for s in tracks for q in ([s] if s.geom_type == 'LineString' else s.geoms) if q.length > 60]
@@ -241,7 +243,7 @@ for q, p, name in raw:
     if name and 'Pavilion' in name and 'Lake' not in name: style, fl = 'pavilion', 1
     for q in big(real.opened(q).difference(unary_union([f[0] for f in floors] + [t[0] for t in stairs]).buffer(.05))):
         for whole, high in real.stepped(q, fl):
-            for part in big(whole.difference(tunnels)): found.append((part, name, high, style, None, TOP.get(name) or real.high(q)))
+            for part in big(whole.difference(tunnels)): found.append((part, name, high, style, None, (TOP.get(name) if high == fl else None) or real.high(q)))
         for part in big(q.intersection(tunnels)): found.append((part, name, fl, style, 'over', TOP.get(name) or real.high(q)))
 # The viaduct stops where the station at Nanyang Crescent is still an open pit.
 tracks = [q for c in [t.difference(real.GAP) for t in tracks] for q in ([c] if c.geom_type == 'LineString' else c.geoms) if q.length > 40]
@@ -920,7 +922,7 @@ for t, line in zip(tracks, rail):
             q = t.interpolate(d + shift)
             if not keep_off.intersects(q): piers.append([round(q.x, 1), round(q.y, 1), round(land.at(q.x, q.y), 1), line[min(len(line) - 1, int((d + shift) / t.length * (len(line) - 1)))][2]]); break
 for x, y, *_ in piers: block_out(g.Point(x, y).buffer(1), -99, 99, .6)
-roofs = shapely.union_all([real.rect(x, y, l + 2, w + 2, math.degrees(a)) for x, y, l, w, a, *_ in shelters])
+roofs = shapely.union_all([g.Point(-299, 64).buffer(5), g.LineString([(-296, 56), (-286, 50), (-265, 50)]).buffer(3.5), *[real.rect(x, y, l + 2, w + 2, math.degrees(a)) for x, y, l, w, a, *_ in shelters]])
 trees = [t for t in trees if not roofs.contains(g.Point(t[0], t[1]))]
 json.dump({'shelters': shelters, 'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, 'grid': [rle(r) for r in grid.tolist()], 'under': {str(j): rle(r) for j, r in enumerate(g2.tolist()) if any(r)},
            'links': [[j * nx + i, b * nx + a] for (j, i), out in links.items() for b, a in out], 'buildings': buildings,
