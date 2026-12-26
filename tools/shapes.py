@@ -40,6 +40,8 @@ EXTRA = [(P([(632, 272), (647, 275), (671, 262), (671, 238), (645, 236), (622, 2
 SLOTS = [(703, -84), (727, -108), (625, -138), (652, -161)]                               # Hall 5: rings round a narrow yard
 # The map outlines of Halls 9 to 11 include the open porch at the entrance, which is drawn by itself.
 YARDS += [shapely.affinity.rotate(box(x - 5.2, y - 4.6, x + 5.2, y + 4.6), -face, origin=(x, y)) for _, x, y, face in HALLS['porches']]
+# Hall 14: a high porch with a glass roof over the drive, which src/halls.js draws
+YARDS += [P([(98.7, 829.5), (110.8, 838.7), (116.2, 831.5), (103.7, 822.8), (99, 827)])]
 # How many storeys a building has, and its walls, where Street View shows something else than the map: a point inside it, storeys, style
 SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2, 'redhall'), ((437, 591), 4, 'redhall'),       # the main buildings of Halls 8 to 11
         ((468, -138), 3, 'hall'), ((-19, 523), 1, 'hall')]                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
@@ -47,6 +49,18 @@ def seen(q, fl, style):
     for p, f, s in SEEN:
         if q.contains(g.Point(p)): return f, s
     return fl, style
+# Buildings that step down: a point in the building, then the lower parts and their storeys and roof colour
+def _end(x, y, dx, dy, a, b, w):                                            # the part of a long block between a and b metres from its corner
+    l = math.hypot(dx, dy); dx, dy = dx / l, dy / l
+    return P([(x + dx * u + dy * v, y + dy * u - dx * v) for u, v in ((a, -1), (b, -1), (b, w), (a, w))])
+STEPS = [((-20, 745), [(_end(-43, 724, 39, 42, 35.5, 41.3, 13), 3), (_end(-43, 724, 39, 42, 41.3, 47.5, 13), 2), (_end(-43, 724, 39, 42, 47.5, 70, 13), 1)]),
+         ((471, 294), [(P([(440, 284), (440, 297.2), (500, 295), (500, 280)]), 1)])]           # the shops beside Canteen 2
+def stepped(q, fl):
+    for p, parts in STEPS:
+        if q.distance(g.Point(p)) < 1:
+            out = [(q.intersection(a), f) for a, f in parts]
+            return [(q.difference(unary_union([a for a, _ in parts])), fl)] + out
+    return [(q, fl)]
 def opened(q):
     q = q.difference(unary_union(YARDS))
     if q.geom_type == 'Polygon' and not q.interiors and any(q.contains(g.Point(p)) for p in SLOTS):
@@ -66,8 +80,8 @@ ROOFS = [(box(-40, 440, 140, 660), ('limehall',), 'tile', '#a8654c'), (box(600, 
          (box(-140, 535, 420, 1010), H, 'tile', '#7a5344'),                                 # Halls 12 to 15
          (box(250, -90, 760, 400), H, 'tile', '#96634c'), (box(590, -440, 800, -200), H, 'tile', '#85503f'),
          (box(-60, 160, 100, 285), H, 'flat', '#d9d6cd')]
-TILED = [((-19, 523), '#747a7d'), ((648, -84), '#96634c'), ((791, 548), '#7d4f45'), ((748, 567), '#7d4f45'), ((647, 1066), '#7a5344'), ((242, 275), '#96634c'), ((236, 253), '#96634c')]
-CAPS = [((685, -123), '#8fa9a6'), ((751, 639), '#d8cfc0'), ((477, 308), '#a3a5a2'), ((437, 286), '#a9aaa5'), ((476, 333), '#a9aaa8'), ((-36, -258), '#ddd6c6'), ((-71, -285), '#ddd6c6'), ((741, 247), '#c9c5ba'), ((-184, 536), '#9fb3b6'), ((827, 856), '#b5b0a5'), ((715, -300), '#9a5a4e'), ((640, -330), '#9a5a4e'), ((-252, -60), '#a9a8a2'), ((-298, -120), '#a7a69f'),
+TILED = [((452, 289), '#b0714f'), ((-19, 523), '#747a7d'), ((648, -84), '#96634c'), ((791, 548), '#7d4f45'), ((748, 567), '#7d4f45'), ((647, 1066), '#7a5344'), ((242, 275), '#96634c'), ((236, 253), '#96634c')]
+CAPS = [((451, 282), '#dfded8'), ((461, 282), '#dfded8'), ((472, 281), '#dfded8'), ((482, 281), '#dfded8'), ((685, -123), '#8fa9a6'), ((751, 639), '#d8cfc0'), ((477, 308), '#a3a5a2'), ((437, 286), '#a9aaa5'), ((476, 333), '#a9aaa8'), ((-36, -258), '#ddd6c6'), ((-71, -285), '#ddd6c6'), ((741, 247), '#c9c5ba'), ((-184, 536), '#9fb3b6'), ((827, 856), '#b5b0a5'), ((715, -300), '#9a5a4e'), ((640, -330), '#9a5a4e'), ((-252, -60), '#a9a8a2'), ((-298, -120), '#a7a69f'),
         ((-126, 156), '#c9c5bb'), ((-126, 159), '#c9c5bb'), ((-143, 214), '#d5d1c8'), ((-243, 75), '#a3a29a'), ((-194, 76), '#b08a5f'), ((-161, 74), '#cbb88f'), ((-131, 75), '#4f7480'),
         ((-234, 161), '#a9a79f'), ((180, 124), '#7f8f5c'), ((178, 360), '#e3e2dc'), ((-64, 396), '#5f6468'), ((912, 380), '#8b929c'), ((761, 471), '#a5a59f'),
         ((-393, 347), '#cfd0cd'), ((770, 521), '#8d9396'), ((726, 503), '#cfd2cf'), *[(p, '#a9adab') for p in ((909, 460), (924, 460), (926, 469), (933, 473), (935, 455), (936, 461), (942, 472))], ((230, -381), '#c9c3b6')]
