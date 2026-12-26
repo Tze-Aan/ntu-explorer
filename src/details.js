@@ -25,23 +25,26 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL }) {
 
   // Bus shelters and other open roofs, where the open map has them. The campus kind: a curved pale roof on
   // thick green posts with a yellow ring, over red bricks. The two on the northern roads have flat dark roofs.
-  const curved = campus.shelters.filter(([, y, l, w]) => l > w * 1.5 && y < 1000);
+  const curved = campus.shelters.filter(([, y, l, w, , tall]) => l > w * 1.5 && y < 1000 && !tall);
   const arc = new THREE.CylinderGeometry(1, 1, 1, 14, 1, true, -0.85, 1.7).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).translate(0, -Math.cos(0.85), 0).scale(1, 1, 0.5 / Math.sin(0.85));
   const seams = canvasTexture(64, 256, (g) => { g.fillStyle = '#e6e8e6'; g.fillRect(0, 0, 64, 256); g.fillStyle = '#b9bebd'; for (let y = 0; y < 256; y += 32) g.fillRect(0, y, 64, 4); });
   const roofs = new THREE.InstancedMesh(arc, new THREE.MeshLambertMaterial({ map: seams, side: THREE.DoubleSide }), curved.length), m = new THREE.Object3D();
   roofs.castShadow = roofs.receiveShadow = true;
-  for (const [x, y, l, w, a] of campus.shelters) {
+  for (const [x, y, l, w, a, tall] of campus.shelters) {
     const at = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v], feet = [[0, 0], [-l / 2, 0], [l / 2, 0], [0, -w / 2], [0, w / 2]].map(([u, v]) => land(...at(u, v))), h = Math.max(...feet);
     const n = Math.max(1, Math.round(l / 4)), k = curved.findIndex((s) => s[0] === x && s[1] === y);
     if (k >= 0) {
       m.position.set(x, h + 2.75, -y); m.rotation.set(0, a, 0); m.scale.set(l + 0.6, 2.4, w + 0.6); m.updateMatrix(); roofs.setMatrixAt(k, m.matrix);
       for (let i = 0; i <= n; i++) { const q = at((i / n - 0.5) * (l - 1.6), 0), foot = land(...q); kit.add(CYL, '#1f4f45', ...q, foot + (h + 3.4 - foot) / 2, 0.17, h + 3.4 - foot, 0.17); kit.add(CYL, '#e2b63a', ...q, foot + 1.5, 0.18, 0.12, 0.18); kit.box('#1f4f45', ...q, h + 2.85, 0.1, w - 0.4, 0.12, a); }
       if (h - Math.min(...feet) < 0.4) kit.box('#a8604c', x, y, h - 0.5, l, w, 0.53, a);
+    } else if (tall) {                         // a high flat roof over a drive, white underneath, on thin steel columns
+      kit.box('#8f979b', x, y, h + tall, l, w, 0.35, a); kit.box('#f1f2f0', x, y, h + tall - 0.08, l - 0.3, w - 0.3, 0.1, a);
+      for (let i = 0; i < 4; i++) for (const v of [-w / 2 + 1.6, w / 2 - 1.6]) { const q = at((i / 3 - 0.5) * (l - 3), v), foot = land(...q); kit.add(CYL, '#5c676e', ...q, (foot + h + tall) / 2, 0.14, h + tall - foot, 0.14); }
     } else {
       const back = Math.min(w / 2 - 0.3, 1); kit.box('#565e64', x, y, h + 2.75, l, w, 0.2, a); kit.box('#dfe3e4', x, y, h + 2.7, l - 0.3, w - 0.3, 0.06, a);
       for (let i = 0; i <= n; i++) for (const v of [-back, back]) { const q = at((i / n - 0.5) * (l - 0.8), v), foot = land(...q); kit.box('#3f474c', ...q, foot, 0.14, 0.14, h + 2.75 - foot, a); }
     }
-    if (l > w * 1.5) for (const u of l > 9 ? [-l / 4, l / 4] : [0]) { kit.box('#6a7278', ...at(u, 0.5), h + 0.45, Math.min(2.4, l / 3), 0.4, 0.07, a); for (const e of [-1, 1]) kit.box('#3f474c', ...at(u + e * Math.min(1, l / 7), 0.5), h, 0.08, 0.3, 0.45, a); }
+    if (l > w * 1.5 && !tall) for (const u of l > 9 ? [-l / 4, l / 4] : [0]) { kit.box('#6a7278', ...at(u, 0.5), h + 0.45, Math.min(2.4, l / 3), 0.4, 0.07, a); for (const e of [-1, 1]) kit.box('#3f474c', ...at(u + e * Math.min(1, l / 7), 0.5), h, 0.08, 0.3, 0.45, a); }
   }
   scene.add(roofs);
 
@@ -115,11 +118,31 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL }) {
     for (const u of [-0.25, 0.25]) for (let z = 0.25; z < 3.6; z += 0.24) kit.box('#8b9296', x + Math.cos(a) * u * l + Math.sin(a) * 1.02 * (Math.cos(a) < 0 ? -1 : 1), y + Math.sin(a) * u * l - Math.abs(Math.cos(a)) * 1.02, h + z, l * 0.42, 0.06, 0.13, a);
   });
 
-  // Patterned stair walls on the grey flats of Tan Lark Sye Walk
-  for (const [x, y, deg] of [[331.4, 40, -76], [335.3, 24, -76], [339.2, 8, -76], [338.5, 64.4, -149.2], [353.5, 73.4, -149.2]]) {
+  // Patterned stair walls on the grey flats of Tan Lark Sye Walk, and on Block 17
+  for (const [x, y, deg, wall = '#6d7c86', dot = '#eef0ef'] of [[696.4, 50, -47.4, '#e4dfcf', '#6f6a5c'], [332.7, 40.3, -76.4], [336.6, 24.3, -76.4], [340.4, 8.3, -76.4], [338.5, 64.4, -149.2], [353.5, 73.4, -149.2]]) {
     const a = rad(deg), out = [Math.sin(a) * -1, Math.cos(a)], h = land(x + out[0], y + out[1]), at = (u, v) => [x + Math.cos(a) * u + out[0] * v, y + Math.sin(a) * u + out[1] * v];
-    kit.box('#6d7c86', ...at(0, 0.1), h, 2.5, 0.24, 9.4, a); kit.box('#4a3b35', ...at(0, 0.24), h, 1.2, 0.06, 2.2, a); kit.box('#8c5b4b', ...at(0, 1), h - 0.1, 2.6, 1.6, 0.2, a);
-    for (let r = 0; r < 17; r++) for (let c = 0; c < 5; c++) kit.box('#eef0ef', ...at((c - 2) * 0.46 + ((r % 2) - 0.5) * 0.12, 0.26), h + 2.7 + r * 0.38, 0.27, 0.08, 0.27, a);
+    kit.box(wall, ...at(0, 0.1), h, 2.5, 0.24, 9.4, a); kit.box('#4a3b35', ...at(0, 0.24), h, 1.2, 0.06, 2.2, a); kit.box('#8c5b4b', ...at(0, 1), h - 0.1, 2.6, 1.6, 0.2, a);
+    for (let r = 0; r < 17; r++) for (let c = 0; c < 5; c++) kit.box(dot, ...at((c - 2) * 0.46 + ((r % 2) - 0.5) * 0.12, 0.26), h + 2.7 + r * 0.38, 0.27, 0.08, 0.27, a);
+  }
+
+  // The low hall between Halls 14 and 15: tall windows on a raised terrace with a railing
+  {
+    const p = [150.9, 843.25], a = rad(127.6), at = (u, v) => [p[0] + Math.cos(a) * u + Math.sin(a) * v, p[1] + Math.sin(a) * u - Math.cos(a) * v], floor = -31.6;
+    kit.box('#f1ede2', ...at(0, 1.1), floor - 4, 19, 2.2, 4, a); kit.box('#d8d2c4', ...at(0, 1.1), floor, 19.2, 2.4, 0.12, a);
+    for (let k = 0; k < 4; k++) { kit.box('#3f4a50', ...at(-6.3 + k * 4.2, 0.08), floor + 0.1, 3, 0.12, 3, a); for (const u of [-0.75, 0, 0.75]) kit.box('#e6e6e0', ...at(-6.3 + k * 4.2 + u, 0.16), floor + 0.1, 0.08, 0.06, 3, a); kit.box('#e6e6e0', ...at(-6.3 + k * 4.2, 0.16), floor + 2.1, 3, 0.06, 0.08, a); }
+    for (const z of [0.35, 0.65, 1]) kit.box(RAIL, ...at(0, 2.1), floor + z, 19, 0.05, 0.05, a); for (let k = 0; k <= 10; k++) kit.box(RAIL, ...at(-9.5 + k * 1.9, 2.1), floor, 0.06, 0.06, 1.03, a);
+  }
+
+  // Block 16E towards Nanyang Walk: a bright green strip beside the white end wall
+  kit.box('#a5bf3a', 16.4, 457.9, land(16.4, 457.9) - 3, 3.6, 0.5, 8.6 - land(16.4, 457.9) + 3, rad(-51.2));
+
+  // Under Block N1, beside the drive: grey columns, dark parking behind them, a guard room with two small windows, a shutter
+  for (let k = 0; k < 7; k++) {
+    const y = 12 + k * 8, x = 1.5 + y * 0.005, h = land(x + 0.6, y);
+    kit.box('#c9ccce', x + 0.5, y, h - 0.3, 1, 0.9, 4.4 - h); if (k === 6) continue;
+    kit.box('#eceeee', x + 0.1, y + 4, h + 3.2, 0.3, 7.2, 0.9); if (k !== 3) kit.box('#2f3336', x + 0.12, y + 4, h, 0.2, 7, 3.2);
+    if (k === 3) { kit.box('#e2e4e4', x + 0.1, y + 4, h, 0.3, 7.1, 3.3); for (const u of [-1.7, 1.7]) kit.box('#5d4a78', x + 0.24, y + 4 + u, h + 1.2, 0.1, 1.5, 1.1); }
+    if (k === 4) { kit.box('#dadcdc', x + 0.2, y + 4, h, 0.2, 4.4, 3.2); kit.box('#8d9396', x + 0.32, y + 4, h, 0.06, 2.6, 2.5); }
   }
 
   // SIMTech Valley Block: round stair towers with bands of dark louvres, two red discs on the wall above each

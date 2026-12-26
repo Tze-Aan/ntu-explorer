@@ -669,7 +669,7 @@ function buildings(scene, campus, kit) {
     if (look.panels) hallPanels(walls[look.wall ?? 'hall'] ??= bucket(), rings[0], b, look.panels, look.ends);
     if (style === 'tower') {
       if (SLABS.test(b.name ?? '')) strips(kit, rings[0], b, 22, 2.2, '#4a535a', 0.14);
-      else { strips(kit, rings[0], b, 10, 1.4, '#43484e', 0.14); if (rings[0][0][1] > 850 && rings[0][0][0] > 700) strips(kit, rings[0], b, 16, 1.7, '#e3bb3c', 0.2); if (rings[0][0][1] < 720 && rings[0][0][0] < 700) strips(kit, rings[0], b, 6, 0.9, '#e0a59a', 0.1); }
+      else { strips(kit, rings[0], b, 10, 1.4, '#43484e', 0.14); if (rings[0][0][1] > 850 && rings[0][0][0] > 700) strips(kit, rings[0], b, 16, 1.7, '#e3bb3c', 0.2); if (rings[0][0][1] < 720 && rings[0][0][0] < 700) strips(kit, rings[0], b, 22, 1.6, '#d9824f', 0.1); }
     }
     if (style === 'office') strips(kit, rings[0], b, 14, 2.2, '#4a7434', 0.8);
     if (style === 'gaia') timberFins(kit, rings[0], b);

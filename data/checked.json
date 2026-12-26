@@ -139,6 +139,42 @@
 {
 "x": 900,
 "y": 1085
+},
+{
+"x": 124,
+"y": 470
+},
+{
+"x": 140,
+"y": 186
+},
+{
+"x": -232,
+"y": 502
+},
+{
+"x": -172,
+"y": 10
+},
+{
+"x": -112,
+"y": 2
+},
+{
+"x": 388,
+"y": 430
+},
+{
+"x": 44,
+"y": 118
+},
+{
+"x": 60,
+"y": 186
+},
+{
+"x": 148,
+"y": 210
 }
 ],
 "views": [
@@ -1778,7 +1814,7 @@
 "y": 645,
 "state": "part",
 "source": "Street View",
-"note": "Flats on Nanyang Heights: ten floors; the orange walls and dark bay windows are missing"
+"note": "Flats on Nanyang Heights: tall dark end windows and orange match; the glass stair shafts are missing"
 },
 {
 "x": 795,
@@ -1961,6 +1997,202 @@
 "state": "ok",
 "source": "Street View",
 "note": "Nanyang Drive under the train line"
+},
+{
+"x": 635,
+"y": 936,
+"state": "ok",
+"source": "Street View",
+"note": "High open porch of the flats at Nanyang Crescent, palms in front"
+},
+{
+"x": 51,
+"y": 409,
+"state": "ok",
+"source": "Street View",
+"note": "Nanyang Walk towards Hall 12 and the green slope"
+},
+{
+"x": 651,
+"y": 1152,
+"state": "ok",
+"source": "Street View",
+"note": "Nanyang Crescent below Block 50s and Graduate Hall"
+},
+{
+"x": 240,
+"y": 953,
+"state": "part",
+"source": "Street View",
+"note": "Hall 15, Block 72: size matches; the purple panel sits low at the corner in reality"
+},
+{
+"x": -62,
+"y": 288,
+"state": "part",
+"source": "Street View",
+"note": "Nanyang Drive beside the train site: green fence, half built"
+},
+{
+"x": 49,
+"y": -192,
+"state": "ok",
+"source": "Street View",
+"note": "Nanyang Avenue under South Spine with the zebra crossing"
+},
+{
+"x": -264,
+"y": -149,
+"state": "part",
+"source": "Street View",
+"note": "Medical school from Nanyang Drive: the glass upper bridge over the road is missing"
+},
+{
+"x": 427,
+"y": -368,
+"state": "ok",
+"source": "Street View",
+"note": "Nanyang Drive beside the expressway, trees and hedge"
+},
+{
+"x": 424,
+"y": 604,
+"state": "part",
+"source": "Street View",
+"note": "Hall 8 common block: one floor under a red roof matches; stone foot and clerestory are missing"
+},
+{
+"x": 708,
+"y": 587,
+"state": "part",
+"source": "Street View",
+"note": "Nanyang Heights: dark end windows with orange match; the round glass stairs are missing"
+},
+{
+"x": 831,
+"y": 990,
+"state": "ok",
+"source": "Street View",
+"note": "Nanyang Crescent flats behind the trees"
+},
+{
+"x": 655,
+"y": 469,
+"state": "ok",
+"source": "Street View",
+"note": "Nanyang House: yellow ledges and dark windows towards Nanyang Hill"
+},
+{
+"x": 155,
+"y": 864,
+"state": "ok",
+"source": "Street View",
+"note": "Low hall between Halls 14 and 15 with its raised terrace"
+},
+{
+"x": 29,
+"y": 534,
+"state": "part",
+"source": "Street View",
+"note": "Hall 3 brick road: lime towers match; the walkway bridge and parking are simplified"
+},
+{
+"x": 548,
+"y": 330,
+"state": "part",
+"source": "Street View",
+"note": "Hall 1, Block 1: covered walk and red roofs match; the plain end wall with the number is hidden"
+},
+{
+"x": 557,
+"y": 993,
+"state": "part",
+"source": "Street View",
+"note": "Hall 11, Block 53: red below, white above match; green window hoods and stair tower are missing"
+},
+{
+"x": 339,
+"y": 51,
+"state": "ok",
+"source": "Street View",
+"note": "Grey-blue flats with patterned stair walls on Tan Lark Sye Walk"
+},
+{
+"x": 708,
+"y": 66,
+"state": "ok",
+"source": "Street View",
+"note": "Block 17 with the patterned wall in the middle"
+},
+{
+"x": -195,
+"y": 142,
+"state": "part",
+"source": "Street View",
+"note": "Block N2 above its car park: long ledges and white walls between open bays match; the stairs are missing"
+},
+{
+"x": -184,
+"y": 140,
+"state": "part",
+"source": "Street View",
+"note": "Block N2 west corner: match in shape; the block sign and the planted car park roof are missing"
+},
+{
+"x": 133,
+"y": 352,
+"state": "ok",
+"source": "Street View",
+"note": "SIMTech Valley Block: round tower and red panels beside the lawn"
+},
+{
+"x": 259,
+"y": 245,
+"state": "ok",
+"source": "Street View",
+"note": "White houses under orange tiles east of N3.1"
+},
+{
+"x": 4,
+"y": 46,
+"state": "part",
+"source": "Street View",
+"note": "Under Block N1: columns, shutter and guard room match; the parking behind them is only painted"
+},
+{
+"x": -306,
+"y": -27,
+"state": "part",
+"source": "Street View",
+"note": "CBE building on Nanyang Drive: dark round glass corner matches; the brick drive under it is missing"
+},
+{
+"x": 1,
+"y": 443,
+"state": "part",
+"source": "Street View",
+"note": "Hall 16, Block 16E: white end wall and green strip match; slide and stairs on the slope are missing"
+},
+{
+"x": 122,
+"y": -453,
+"state": "part",
+"source": "Street View",
+"note": "Back of SPMS: white wall with rows of windows matches; machines and cut-out corner are missing"
+},
+{
+"x": -19,
+"y": 592,
+"state": "part",
+"source": "Visitor photo",
+"note": "Hall 13 garden yard: open corridors match; the garden and its sign are missing"
+},
+{
+"x": -43,
+"y": 440,
+"state": "part",
+"source": "Street View",
+"note": "NIE sports block: tall piers and parking under trees match; the brick road and the green edge of the roof are missing"
 },
 {
 "x": -100,
