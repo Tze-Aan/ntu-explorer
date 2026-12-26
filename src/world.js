@@ -6,6 +6,7 @@ import { PHONE } from './config.js';
 import { halls, hallLook } from './halls.js';
 import { face, PATTERNS, facadeParts } from './facades.js';
 import { landmarks, sportsGround } from './landmarks.js';
+import { details } from './details.js';
 import { dress, fadeNear, skyDome, seeThrough, nearest, tick, SUN, HAZE, toned } from './looks.js';
 
 export const FLOOR = 3.8;       // height of one storey
@@ -43,6 +44,7 @@ export async function buildWorld(scene, campus, pause = async () => {}) {
   const hip = (b, z, rise, color = '#8f5c4d') => { const g = bucket(); hipRoof(g, b, z, rise, 0.9); g.nor = []; scene.add(toMesh(g, lambert({ color, map: tiles, side: THREE.DoubleSide }, 'wall'), { cast: true })); };
   halls(campus, { scene, kit, lambert, canvasTexture, CYL, LEAF, hip });
   landmarks(campus, { box, scene, kit, toMesh, bucket, addFlat, lambert, canvasTexture, wallTexture, bush, CYL, BLOCK, LEAF, hip });
+  details(campus, { scene, kit, bush, canvasTexture });
   linkway(campus, kit);
   coveredWalks(scene, campus, kit);
   carParks(campus, kit);

@@ -1,4 +1,106 @@
 {
+"nophoto": [
+{
+"x": -212,
+"y": 50
+},
+{
+"x": 152,
+"y": 154
+},
+{
+"x": 720,
+"y": 198
+},
+{
+"x": 908,
+"y": 990
+},
+{
+"x": -468,
+"y": -170
+},
+{
+"x": -228,
+"y": 682
+},
+{
+"x": 260,
+"y": 614
+},
+{
+"x": -40,
+"y": 1094
+},
+{
+"x": 134,
+"y": 72
+},
+{
+"x": -424,
+"y": 274
+},
+{
+"x": -232,
+"y": 310
+},
+{
+"x": -132,
+"y": -34
+},
+{
+"x": 100,
+"y": 232
+},
+{
+"x": 145,
+"y": 232
+},
+{
+"x": -84,
+"y": 418
+},
+{
+"x": -324,
+"y": 510
+},
+{
+"x": 80,
+"y": 658
+},
+{
+"x": 312,
+"y": 674
+},
+{
+"x": -468,
+"y": -122
+},
+{
+"x": -248,
+"y": 254
+},
+{
+"x": 44,
+"y": 90
+},
+{
+"x": -104,
+"y": 78
+},
+{
+"x": 8,
+"y": 150
+},
+{
+"x": -125,
+"y": 146
+},
+{
+"x": 12,
+"y": 218
+}
+],
 "views": [
 {
 "x": 176,
@@ -598,9 +700,9 @@
 {
 "x": 290,
 "y": -382,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Nanyang Avenue by the Chinese garden: crossing and trees match; the railing is missing"
+"note": "Nanyang Avenue by the Chinese garden: crossing, trees and railing"
 },
 {
 "x": 301,
@@ -654,9 +756,9 @@
 {
 "x": 214,
 "y": -28,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Student Services Centre: panels match; the steel fire stairs are missing"
+"note": "Student Services Centre: panels and steel fire stairs"
 },
 {
 "x": -292,
@@ -731,9 +833,9 @@
 {
 "x": 354,
 "y": 65,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Tan Lark Sye Walk: blue-grey flats; long windows and patterned stairs are missing"
+"note": "Tan Lark Sye Walk: blue-grey flats with long windows and patterned stair walls"
 },
 {
 "x": -167,
@@ -885,9 +987,9 @@
 {
 "x": 290,
 "y": -382,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Bridge on Nanyang Avenue by the art school: railing is missing"
+"note": "Bridge on Nanyang Avenue by the art school: crossing, trees and railing"
 },
 {
 "x": 133,
@@ -908,7 +1010,7 @@
 "y": -69,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "Administration Building: glass side and white walkway match; brick road, banners and striped drop-off are missing"
+"note": "Administration Building: glass side, white walkway and striped paving match; the brown road and banners are missing"
 },
 {
 "x": -122,
@@ -1011,9 +1113,9 @@
 {
 "x": 27,
 "y": 339,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "New Innovation Centre: long panels and columns match; the covered walk in front is missing"
+"note": "New Innovation Centre: long panels, columns and the covered walk in front"
 },
 {
 "x": 729,
@@ -1032,16 +1134,16 @@
 {
 "x": 443,
 "y": 751,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "Hall 9 above the car park: long red block matches; white stair tower is missing"
+"note": "Hall 9 above the car park: long red block and white stair tower"
 },
 {
 "x": 370,
 "y": 251,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 1, Block 4: open corridors match; the gable over the entrance is missing"
+"note": "Hall 1, Block 4: open corridors, raised middle bay with the number 4"
 },
 {
 "x": 650,
@@ -1102,16 +1204,16 @@
 {
 "x": 112,
 "y": -458,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Physical and Mathematical Sciences, back road: glass above matches; plant boxes and parked cars are missing"
+"note": "Physical and Mathematical Sciences, back road: glass above and louvred machine boxes below"
 },
 {
 "x": 352,
 "y": -18,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Terrace houses on Tan Lark Sye Walk: height and roof match; brick porches are missing"
+"note": "Terrace houses on Tan Lark Sye Walk: roof, brick beside the doors and planters match; the stepped-back upper floor is simplified"
 },
 {
 "x": 795,
@@ -1172,16 +1274,16 @@
 {
 "x": 182,
 "y": -145,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Block S3.1: three floors of open corridors match; its stair tower is missing"
+"note": "Block S3.1: three floors of open corridors and the stair tower with its number"
 },
 {
 "x": 450,
 "y": 650,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "Hall 8 above the lawn: matches; stair tower in the middle is missing"
+"note": "Hall 8 above the lawn: red block and white stair tower"
 },
 {
 "x": 431,
@@ -1277,9 +1379,9 @@
 {
 "x": -4,
 "y": 260,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "The Arc from the north road: fins and pointed corner match; low wall and flower beds are missing"
+"note": "The Arc from the north road: pointed corner, low wall, flowers and hedge"
 },
 {
 "x": 477,
