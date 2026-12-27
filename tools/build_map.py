@@ -258,6 +258,14 @@ found.append((max(polys(found[rtp][0].intersection(tower)), key=lambda p: p.area
 # The low west wing of the Nanyang Executive Centre has a red tiled roof
 wing = g.Polygon([(680, 625), (694, 650), (711.5, 634.2), (722, 630), (722, 605)]); nec = next(i for i, f in enumerate(found) if f[1] == 'Nanyang Executive Center')
 found.append((max(polys(found[nec][0].intersection(wing)), key=lambda p: p.area), 'Nanyang Executive Center, west wing', 2, 'hall', None, -12)); found[nec] = (max(polys(found[nec][0].difference(wing)), key=lambda p: p.area),) + found[nec][1:]
+# The low half of the centre: a front wing with a red roof, a round hall under a glass roof and a terrace; only the hotel wing behind has six storeys
+nec = next(i for i, f in enumerate(found) if f[1] == 'Nanyang Executive Center'); left = found[nec][0]
+for part, name, top in ((g.Point(725, 644.3).buffer(17.3), 'round hall', -12), (rect(722, 600, 755.5, 630), 'front wing', -12), (rect(722, 630, 757, 672), 'terrace', -18)):
+    found.append((max(polys(left.intersection(part)), key=lambda p: p.area), 'Nanyang Executive Center, ' + name, 3, 'slab', None, top)); left = left.difference(part)
+found[nec] = (max(polys(left), key=lambda p: p.area),) + found[nec][1:5] + (-5.6,)
+# The restaurant at the north end of the clubhouse, under one long roof that slopes down to the road
+part = g.Polygon([(733.9, 579.4), (731, 600), (770, 600), (756, 572.9)]); club = next(i for i, f in enumerate(found) if f[1] == 'Campus Club House' and f[0].contains(g.Point(748, 560)))
+found.append((max(polys(found[club][0].intersection(part)), key=lambda p: p.area), 'Campus Club House, restaurant', 1, 'slab', None, -23.2)); found[club] = (max(polys(found[club][0].difference(part)), key=lambda p: p.area),) + found[club][1:5] + (-18.7,)
 # The round block at the entrance of Hall 4
 i = next(i for i, f in enumerate(found) if f[0].intersects(g.Point(465, -140).buffer(2)))
 found[i] = (found[i][0], 'Hall 4, round block', 3, 'drumlow', None, -14.5)
@@ -516,7 +524,8 @@ for f in found:
     if q.buffer(-.06).is_empty: continue                        # a sliver left over from cutting
     kind, colour = real.roof(q, style)
     if key in middles: colour = '#8a7a68'
-    if name == 'Nanyang Executive Center, west wing': kind, colour = 'flat', '#9a5246'
+    if name in ('Nanyang Executive Center, west wing', 'Nanyang Executive Center, front wing', 'Campus Club House, restaurant'): kind, colour = 'flat', '#9a5246'
+    if name in ('Nanyang Executive Center, terrace', 'Nanyang Executive Center, round hall'): kind, colour = 'flat', '#d8cfc0'
     m = list(whole[key].minimum_rotated_rectangle.exterior.coords) if key in whole else None
     buildings.append({'name': name, 'style': style, 'colour': colour, 'around': m and [[round(v, 1) for v in p] for p in m[:4]], 'roof': pitched(q, top, deepest=3.4 if real.mansard(q) else 16, tidy=style == 'brownhall') if kind == 'tile' and not over and q.area > 60 else None, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over or key in second else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
                       'rings': rings(q)})
@@ -615,7 +624,8 @@ for wide, pts, *color in real.HALLS['walks']:
     print('tiled walk', round(l.length), 'm,', len(posts), 'posts, in a building:', round(l.intersection(built).length, 1))
 
 # ---- Trees -------------------------------------------------------------------
-free = area.difference(unary_union([real.HALL_CLEAR, *[g.LineString(w[1]).buffer(w[0] / 2 + 2.5) for w in walks], *[g.LineString([w[1:3], w[3:]]).buffer(1.5) for w in real.HALLS['walls']], real.LAYBY.buffer(1), built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), cycle.buffer(1.5), water.buffer(2), pitch, parking, plaza, bands, *[l.buffer(1.6) for _, l in beside], *[g.Point(p[:2]).buffer(2) for p in lamps], sporty.buffer(5), dirt, works, motorway.buffer(5), real.box(-323, 538, -263, 580), *real.LAWN, unary_union([t.buffer(6) for t in tracks] + [s.buffer(3) for s in stations if not s.intersects(real.PIT)])]))
+buslines = [g.LineString(r['line']).buffer(3.2) for r in json.load(open('data/buses.json'))]         # no trunks in the way of a bus
+free = area.difference(unary_union([real.HALL_CLEAR, *buslines, *[g.LineString(w[1]).buffer(w[0] / 2 + 2.5) for w in walks], *[g.LineString([w[1:3], w[3:]]).buffer(1.5) for w in real.HALLS['walls']], real.LAYBY.buffer(1), built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), cycle.buffer(1.5), water.buffer(2), pitch, parking, plaza, bands, *[l.buffer(1.6) for _, l in beside], *[g.Point(p[:2]).buffer(2) for p in lamps], sporty.buffer(5), dirt, works, motorway.buffer(5), real.box(-323, 538, -263, 580), *real.LAWN, unary_union([t.buffer(6) for t in tracks] + [s.buffer(3) for s in stations if not s.intersects(real.PIT)])]))
 fp, wp = prep(free), prep(wood.buffer(1)) if not wood.is_empty else None
 trees, cells, FOREST = [], {}, 7.6
 # Tall conifers on the lawn by the Administration Building
@@ -641,9 +651,9 @@ for v in holes:                              # tall trees between the wings of t
     L = max(math.dist(a, b) for a, b in zip(v.exterior.coords, v.exterior.coords[1:]))
     for t_ in np.arange(-L / 2 + 3, L / 2 - 2, 6): trees.append([round(v.centroid.x + t_ * u, 1), round(v.centroid.y + t_ * u, 1), round(random.uniform(1.3, 1.6), 2), 0])
 for s, p, _ in lands:
-    if p['class'] == 'tree' and area.contains(s): add_tree(s.x, s.y, 2)
+    if p['class'] == 'tree' and area.contains(s) and not any(l.contains(s) for l in buslines): add_tree(s.x, s.y, 2)
 # Street trees: Street View shows rain trees along nearly every campus road, a few steps from the kerb
-near_road = prep(area.difference(unary_union([rect(100, -310, 160, -262), real.HALL_CLEAR, built.buffer(4.5), hive.buffer(6), road.buffer(2.1), path.buffer(.9), cycle.buffer(.9), water.buffer(2), pitch, parking, plaza, bands, sporty.buffer(3), dirt, works, motorway.buffer(2.5), *[l.buffer(2.6) for _, l in beside], *[g.LineString(w[1]).buffer(w[0] / 2 + 2) for w in walks], *[g.Point(p[:2]).buffer(2.2) for p in lamps], *[t.buffer(6) for t in tracks]])))
+near_road = prep(area.difference(unary_union([*buslines, rect(100, -310, 160, -262), real.HALL_CLEAR, built.buffer(4.5), hive.buffer(6), road.buffer(2.1), path.buffer(.9), cycle.buffer(.9), water.buffer(2), pitch, parking, plaza, bands, sporty.buffer(3), dirt, works, motorway.buffer(2.5), *[l.buffer(2.6) for _, l in beside], *[g.LineString(w[1]).buffer(w[0] / 2 + 2) for w in walks], *[g.Point(p[:2]).buffer(2.2) for p in lamps], *[t.buffer(6) for t in tracks]])))
 kerbside = 0
 for q in polys(road.buffer(2.9)) + polys(motorway.buffer(4)):
     for r in [q.exterior, *q.interiors]:

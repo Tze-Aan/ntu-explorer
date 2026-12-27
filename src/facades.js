@@ -20,7 +20,11 @@ export const FACES = {
   'Graduate Hall 2': { wall: 'frames', tint: '#c9cbcb' },
   'NTU Administration Building': { part: (p, q) => (Math.min(p[0], q[0]) < -45 && Math.max(p[0], q[0]) < 0 && long(p, q) ? 'glass' : null), porches: [{ at: [-21.6, -100], wide: 28, deep: 5.4, tall: 4, turn: 45 }] },
   'School of Humanities and Social Sciences': { wall: 'screens', tint: '#eff1f2', part: (p, q) => (long(p, q) ? null : 'plain') },
-  'Nanyang Executive Center, west wing': { wall: 'greenband', tint: '#f3efe6' },
+  'Nanyang Executive Center, west wing': { wall: 'plain', tint: '#f3efe6' },
+  'Nanyang Executive Center, front wing': { wall: 'plain', tint: '#f3efe6' },
+  'Nanyang Executive Center, round hall': { wall: 'plain', tint: '#f3efe6' },
+  'Nanyang Executive Center, terrace': { wall: 'greenband', tint: '#f3efe6' },
+  'Campus Club House, restaurant': { wall: 'shops', tint: '#5b6064' },
   'Campus Club House': { wall: 'wide', tint: '#ece6d8', porches: [{ at: [735.5, 577.5], wide: 13, deep: 12, tall: 5.2, turn: -42, thick: 1.5, color: '#b9b7b0', round: 0.55 }] },
   'University Health Service': { wall: 'hall', tint: '#f4f3ee' },
   'Nanyang Playhouse': { wall: 'piers', tint: '#efe0c4', fins: ['#efe0c4', 6, 1.6, 1.2] },
@@ -36,7 +40,7 @@ export const FACES = {
   'BLK 2 (Education)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 1 (Administration)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   // The long curved side towards Nanyang Link is blue glass above a white ground floor.
-  'School of Physical and Mathematical Sciences': { tint: '#f1f2f0', part: (p, q) => (p[1] < -395 && q[1] < -395 && p[0] > 15 && p[0] < 100 ? 'glass' : p[0] > 70 && p[0] < 78 && q[0] < 45 && q[1] > -330 ? 'curtain' : p[0] < 34 && p[1] > -330 && q[0] < 0 ? 'slatglass' : p[0] > 104 && p[1] < -440 ? (long(p, q) ? 'wide' : 'plain') : null), foot: '#eceeed', lobby: { glass: [[19.1, -407.0], [22.7, -408.3], [25.4, -410.1], [27.4, -413.0], [28.3, -415.4]], stone: [[28.3, -415.4], [25.4, -418.2]], tall: 6.6 } },
+  'School of Physical and Mathematical Sciences': { soffit: true, tint: '#f1f2f0', part: (p, q) => (p[0] < 18 && p[1] < -378 && q[1] < -402 || p[0] < 10 && q[0] < 18 && p[1] < -409 ? 'squares' : p[1] < -395 && q[1] < -395 && p[0] > 15 && p[0] < 100 ? 'glass' : p[0] > 70 && p[0] < 78 && q[0] < 45 && q[1] > -330 ? 'curtain' : p[0] < 34 && p[1] > -330 && q[0] < 0 ? 'slatglass' : p[0] > 104 && p[1] < -440 ? (long(p, q) ? 'wide' : 'plain') : null), foot: '#eceeed', lobby: { glass: [[19.1, -407.0], [22.7, -408.3], [25.4, -410.1], [27.4, -413.0], [28.3, -415.4]], stone: [[28.3, -415.4], [25.4, -418.2]], tall: 6.6 } },
 };
 FACES['Nanyang Business School at Wee Cho Yaw Plaza'] = { wall: 'gaia', part: (p, q) => (Math.abs(p[0] - q[0]) <= 8 ? null : p[1] > -298 && q[1] > -298 ? 'slits' : Math.max(p[1], q[1]) < -455 && q[0] - p[0] > 12 ? 'plain' : null) };
 // The first school blocks, N1 to N4 and S1 to S4: open corridors behind long white ledges on every floor of the long sides.

@@ -372,7 +372,7 @@
 "y": 641,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Executive centre: low white wing with green windows; the round glass canopy is missing"
+"note": "Executive centre: low white wing with green windows, round glass hall behind; its garden wall is missing"
 },
 {
 "x": 817,
@@ -433,9 +433,9 @@
 {
 "x": 701,
 "y": -135,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 5 entrance: broad steps under the curved canopy, green walls, bay windows"
+"note": "Hall 5 entrance: broad steps under the square canopy with its curved ceiling, lime wall, bay windows, planter and board"
 },
 {
 "x": 598,
@@ -643,9 +643,9 @@
 {
 "x": 12,
 "y": -414,
-"state": "part",
+"state": "ok",
 "source": "Street View Mar 2021",
-"note": "Entrance of Physical and Mathematical Sciences: round overhang and glass doors; planter and dark slots are missing"
+"note": "Entrance of Physical and Mathematical Sciences: round overhang with dark slots, white wall under a blue glass band, palms, flower bed"
 },
 {
 "x": 350,
@@ -762,9 +762,9 @@
 {
 "x": 545,
 "y": 1141,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Graduate Hall 2 drive: white tower and curved drive match; deep window frames are missing"
+"note": "Graduate Hall 2 drive: timber slat ceiling on grey posts, open floor behind it, deep window frames"
 },
 {
 "x": 31,
@@ -846,9 +846,9 @@
 {
 "x": 618,
 "y": 458,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "12 Nanyang Hill: plain cream walls; the glass canopy is missing"
+"note": "12 Nanyang Hill: glass roof over the road, dark doors, passage, grey door and slit window"
 },
 {
 "x": 511,
@@ -951,9 +951,9 @@
 {
 "x": 205,
 "y": 924,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 15, Block 71: end wall should be plain with a purple panel"
+"note": "Hall 15: purple corner panel with the number 71, small tiled shelter, plain end wall of Block 70 with a purple strip"
 },
 {
 "x": 471,
@@ -1163,7 +1163,7 @@
 "y": 109,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Behind Pioneer Hall: curved blocks match; white screens and balconies are missing"
+"note": "Behind Pioneer Hall: curved blocks and white upright rods match; the paved court with round planters is a road in the game"
 },
 {
 "x": -173,
@@ -1196,9 +1196,16 @@
 {
 "x": 729,
 "y": 587,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Campus Club House porch: big roof on round columns matches; ramp, palms and sign are missing"
+"note": "Campus Club House: long sloping roof over dark glass, palms and flowers, big porch on round columns; the steps behind the porch are not drawn"
+},
+{
+"x": 729,
+"y": 587,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Nanyang Executive Centre, road side: low front wing with two boxes of green glass over dark doors"
 },
 {
 "x": 620,
@@ -1420,9 +1427,9 @@
 {
 "x": 599,
 "y": -193,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 5 drive: long white block with blue panels matches; roof terrace is missing"
+"note": "Drive between Halls 4 and 5: low white front, open white roof on columns, bicycles and hedge"
 },
 {
 "x": 462,
@@ -1518,9 +1525,9 @@
 {
 "x": -137,
 "y": 647,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Hall 12 along Nanyang Crescent: green panels match; the low tiled house at the corner is missing"
+"note": "Hall 12 along Nanyang Crescent: white walls with green panels, two low tiled houses at the end of Block 57 and one at Block 58"
 },
 {
 "x": 896,
@@ -1672,9 +1679,9 @@
 {
 "x": 782,
 "y": -91,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Block 18: matches; the stone garden wall is missing"
+"note": "Block 18: three floors behind a low stone garden wall with a hedge"
 },
 {
 "x": 653,

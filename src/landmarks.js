@@ -316,13 +316,13 @@ function adminWalk(campus, { scene, canvasTexture, kit, CYL, hip }) {
   // The glass dome of the Nanyang Executive Centre
   const nec = campus.buildings.find((b) => b.name === 'Nanyang Executive Center');
   if (nec) {
-    const Z = nec.top;
-    kit.add(CYL, '#e4ddd0', 731, 640, Z + 0.9, 18, 1.8, 18); kit.add(DOME, '#6f8f98', 731, 640, Z + 1.8, 16, 5.5, 16); kit.add(CYL, '#b8b4a8', 731, 640, Z + 7, 4.5, 0.9, 4.5); kit.add(DOME, '#8fb4bb', 731, 640, Z + 7.3, 3.8, 1.8, 3.8);
+    const Z = nec.top, low = -12;                   // the hotel wing; the round hall and the front wings are lower
+    kit.add(CYL, '#e4ddd0', 731, 640, low + 0.9, 18, 1.8, 18); kit.add(DOME, '#6f8f98', 731, 640, low + 1.8, 16, 5.5, 16); kit.add(CYL, '#b8b4a8', 731, 640, low + 7, 4.5, 0.9, 4.5); kit.add(DOME, '#8fb4bb', 731, 640, low + 7.3, 3.8, 1.8, 3.8);
     for (let i = 0; i < 20; i++) {                 // white ribs over the glass
-      const a = (i / 20) * Math.PI * 2, at = (r) => [731 + Math.cos(a) * r, 640 + Math.sin(a) * r, Z + 1.95 + 5.5 * Math.sqrt(1 - (r / 16) ** 2)];
+      const a = (i / 20) * Math.PI * 2, at = (r) => [731 + Math.cos(a) * r, 640 + Math.sin(a) * r, low + 1.95 + 5.5 * Math.sqrt(1 - (r / 16) ** 2)];
       kit.bar(WHITE, at(15.9), at(12), 0.22); kit.bar(WHITE, at(12), at(4.6), 0.22);
     }
-    for (const [x, y, l, w, a] of [[787, 620, 20, 9.5, -0.09], [743, 615, 12, 6.5, -0.15], [706, 627, 14, 7.5, -0.3]]) hip({ x, y, l, w, a }, Z, 3.4);
+    for (const [x, y, l, w, a] of [[787, 620, 20, 9.5, -0.09], [737, 616, 15, 6, -0.33], [706, 627, 14, 7.5, -0.3]]) hip({ x, y, l, w, a }, x > 760 ? Z : low, x > 760 ? 3.4 : 2.4);
     for (const [x, y] of [[764, 619], [806, 630]]) { kit.add(CYL, '#efe9de', x, y, (nec.ground + Z + 4) / 2, 4.2, Z + 4 - nec.ground, 4.2); kit.add(CYL, '#cfc7b8', x, y, Z + 4.1, 4.5, 0.3, 4.5); }
   }
   // Hall 2's canteen: a glass lantern on the roof, and a terrace with small timber roofs

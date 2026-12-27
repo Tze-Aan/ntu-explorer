@@ -48,6 +48,10 @@ SLOTS = [(703, -84), (727, -108), (625, -138), (652, -161)]                     
 YARDS += [shapely.affinity.rotate(box(x - 5.2, y - 4.6, x + 5.2, y + 4.6), -face, origin=(x, y)) for _, x, y, face in HALLS['porches']]
 # Hall 14: a high porch with a glass roof over the drive, which src/halls.js draws
 YARDS += [P([(98.7, 829.5), (110.8, 838.7), (116.2, 831.5), (103.7, 822.8), (99, 827)])]
+# Hall 5: broad steps rise into the front of the building, and the wing beside them stands back behind a planter
+YARDS += [P([(684.7, -141.8), (680.2, -135.3), (691.6, -127.3), (696.2, -133.8)]), P([(696.7, -133.5), (694.4, -130.2), (700.5, -125.9), (702.8, -129.2)])]
+# Between Halls 4 and 5: an open white roof on columns round the drive, which src/halls.js draws
+YARDS += [P([(600.3, -173), (613, -173), (613, -188), (607, -188), (606, -178.5), (600.2, -178.5)])]
 # How many storeys a building has, and its walls, where Street View shows something else than the map: a point inside it, storeys, style
 SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2, 'redhall'), ((437, 591), 4, 'redhall'),       # the main buildings of Halls 8 to 11
         ((468, -138), 3, 'hall'), ((-19, 523), 1, 'hall'),
@@ -56,7 +60,7 @@ SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2,
         ((237, 224), 1, 'hall'), ((240, 251), 1, 'hall'), ((242, 275), 1, 'hall'),          # white houses under orange tiles east of N3.1
         ((488, 808), 1, 'redhall'),         # the low house on the brick road of Hall 9
         ((601, 615), 10, 'tower')]                          # Students Walk: one long floor under a red roof; Nanyang Avenue's north end                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
-HIGH = [((181, -106), -9.6), ((623, 94), -14.6), ((738, -29), -22.2), ((518, 1064), -27.7)]                                                              # Block S3.1: three storeys above the car park; Blocks 16, 18 and 54
+HIGH = [((181, -106), -9.6), ((623, 94), -14.6), ((738, -29), -22.2), ((518, 1064), -27.7), ((682, -126), -16.2)]                                                              # Block S3.1: three storeys above the car park; Blocks 16, 18 and 54
 def high(q): return next((h for p, h in HIGH if q.distance(g.Point(p)) < 1), None)
 def seen(q, fl, style):
     for p, f, s in SEEN:
@@ -70,6 +74,8 @@ _FRONT = P([(490, -156.8), (620, -174.2), (620, -200), (490, -200)])            
 _SBS = P([(-178.2, -125.8), (-256, -143.6), (-256, -165), (-165, -150), (-165, -125.8)])      # Biological Sciences: three floors along the road, the laboratories stand behind
 STEPS = [((-210, -130), [(_SBS, 3)]), ((440, 590), [(_end(412.3, 576.9, 17.3, 29.5, -.5, 34.6, 5), 1)]),    # Hall 8: a low kitchen lane under its own tiled roof
          ((495, 973), [(P([(464.2, 980.8), (516, 1001), (519.2, 993), (467.4, 972.8)]), 1.65)]),      # Hall 11: a low white front on a stone foot
+         ((-103, 650), [(_end(-126, 632.5, 38, 42.1, -.5, 8.9, 13), 1), (_end(-126, 632.5, 38, 42.1, 8.9, 15.5, 13), 2)]),      # Hall 12: two low tiled houses at the end of Block 57
+         ((-90, 617), [(_end(-127.1, 609.1, 21.2, 23.4, -.5, 12.8, 9.8), 1)]),                                          # and one at the end of Block 58
          ((519, -156), [(_FRONT, 1)]), ((573, -169), [(_FRONT, 1)]),
          ((-20, 745), [(_end(-43, 724, 39, 42, 35.5, 41.3, 13), 3), (_end(-43, 724, 39, 42, 41.3, 47.5, 13), 2), (_end(-43, 724, 39, 42, 47.5, 70, 13), 1)]),
          ((471, 294), [(P([(440, 284), (440, 297.2), (500, 295), (500, 280)]), 1)])]           # the shops beside Canteen 2
