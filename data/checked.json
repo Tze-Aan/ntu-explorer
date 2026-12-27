@@ -617,7 +617,7 @@
 "y": 64,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "Bus stop below Block N1: the covered stairs up the slope are missing"
+"note": "Bus stop below Block N1: shelter and covered stairs match; the slope is steeper in reality"
 },
 {
 "x": -306,
@@ -631,7 +631,7 @@
 "y": -130,
 "state": "part",
 "source": "Street View May 2022",
-"note": "School of Biological Sciences: grey panels and long windows match; the open tower with its roof frame is missing"
+"note": "Biological Sciences: low wing and tall laboratories match; the open portal frame is missing"
 },
 {
 "x": -25,
@@ -664,9 +664,9 @@
 {
 "x": 409,
 "y": 578,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "Common block of Halls 8 to 11: height and roof match, doors differ"
+"note": "Lane behind Hall 8: low tiled roof, stone foot and louvred doors"
 },
 {
 "x": 412,
@@ -965,9 +965,9 @@
 {
 "x": -226,
 "y": -168,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "School of Biological Sciences, road side: long blue windows match; the front stairs are missing"
+"note": "Biological Sciences, road side: three floors, long blue windows and the front stairs"
 },
 {
 "x": 794,
@@ -1175,9 +1175,9 @@
 {
 "x": 117,
 "y": -160,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Court of S4: corridors match; the dark glass block on the left is missing"
+"note": "Court of S4: glass front below, open corridors above"
 },
 {
 "x": -306,
@@ -1315,9 +1315,9 @@
 {
 "x": -299,
 "y": -66,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Medical school entrance under the overhang: columns and roof match; dark glass front is simplified"
+"note": "Medical school under its bridge: dark glass above a pale wall, open sides and columns"
 },
 {
 "x": 93,
@@ -1679,9 +1679,9 @@
 {
 "x": 653,
 "y": 520,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Nanyang House on its hill: the folded concrete front and the stone wall are missing"
+"note": "Nanyang House on its hill: stone wall, concrete wall and folded front"
 },
 {
 "x": 14,
@@ -1812,9 +1812,9 @@
 {
 "x": 612,
 "y": 645,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Flats on Nanyang Heights: tall dark end windows and orange match; the glass stair shafts are missing"
+"note": "Nanyang Heights: dark end windows, orange walls and glass stair shafts"
 },
 {
 "x": 795,
@@ -1854,9 +1854,9 @@
 {
 "x": 409,
 "y": 578,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Lane behind Hall 8: the long low tiled roof is missing"
+"note": "Lane behind Hall 8: low tiled roof, stone foot and louvred doors"
 },
 {
 "x": 703,
@@ -2064,9 +2064,9 @@
 {
 "x": 708,
 "y": 587,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Nanyang Heights: dark end windows with orange match; the round glass stairs are missing"
+"note": "Nanyang Heights: dark end windows, orange walls and glass stair shaft"
 },
 {
 "x": 831,
@@ -2190,9 +2190,9 @@
 {
 "x": -43,
 "y": 440,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "NIE sports block: tall piers and parking under trees match; the brick road and the green edge of the roof are missing"
+"note": "NIE Block 1, car park side: piers with blue feet, green beams, flower hedge"
 },
 {
 "x": -100,

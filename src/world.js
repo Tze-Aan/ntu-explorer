@@ -649,7 +649,7 @@ function buildings(scene, campus, kit) {
     };
     if (look.tint) tint.set(look.tint);
     addWalls(walls[pattern] ??= bucket(), rings, b.low, high, tint, { from: typeof top === 'function' ? b.ground + FLOOR * 3 : top, storey: STOREYS[style] ?? FLOOR, other: side });
-    if (own) facadeParts(b, own, { campus, kit, CYL, land, addWalls, walls, bucket, grow, arch: top, color: (c) => new THREE.Color(c) });
+    if (own || look.skirts) facadeParts(b, look, { campus, kit, CYL, land, addWalls, walls, bucket, grow, arch: top, color: (c) => new THREE.Color(c) });
     if (look.foot) addWalls(walls.plain ??= bucket(), rings.slice(0, 1).map((r) => grow(r, 0.15)), b.low, b.ground + (style === 'pinkhall' ? 3.2 : 2), new THREE.Color(look.foot));
     if (/^(Blk [56]\d[A-Z]?|Block 1[57])$/.test(b.name ?? '') && b.ground - b.low > 3) addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.12)), b.low, b.top - Math.floor((b.top - b.ground) / 3.3 + 0.1) * 3.3 + 0.2, tint);   // no windows in the foot on the low side of a slope
     if (style === 'pinkhall') strips(kit, rings[0], { ground: b.ground - 1, top: b.ground + 3.6 }, 4.6, 0.55, '#f3f3f1', 0.7);

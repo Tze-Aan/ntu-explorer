@@ -29,7 +29,7 @@ export const FACES = {
     blocks: [[251.6, 0.35, 12, 1.2, 23, 11.7], [231.8, -7, 1.4, 6, 23, 11.7]], porches: [{ at: [233.6, -3.2], wide: 25, deep: 6.4, tall: 4, turn: 11.7, thick: 1.3 }] },
   'BLK 5 (Physical Education)': { wall: 'piers', tint: '#efe8d8', part: (p, q) => (p[1] > 515 && q[1] > 515 ? 'plain' : null), fins: ['#efe8d8', 5, 0.9, 1.3] },
   // Nanyang House: long dark windows between yellow ledges and posts on the side towards Nanyang Hill
-  'Nanyang House': { part: (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > 5 && (p[0] - q[0]) / l < -0.5 ? 'yellow' : null; }, awning: '#8f9496' },
+  'Nanyang House': { part: (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (Math.min(p[1], q[1]) > 498 && Math.max(p[0], q[0]) < 648) return 'plain'; return l > 5 && (p[0] - q[0]) / l < -0.5 ? 'yellow' : null; }, awning: '#8f9496' },
   'Block 54': { part: (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > 7 && l < 14 ? 'plain' : null; } },
   'BLK 7 (Science)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 3 (Arts)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
@@ -46,6 +46,8 @@ for (const name of ['School of Mechnical and Aerospace Engineering', 'College of
   'S. Rajaratnam School of International Studies (S4)', 'Nanyang Business School (S3)']) FACES[name] = LEDGES;
 // Block N2 stands on white walls with open parking between them, on the north side.
 FACES['Asian School of the Environment'] = { ...LEDGES, stilts: (s) => s.p[1] > 125 && s.len > 14 };
+// The academy in the court of S4: two floors of dark glass in white frames below, open corridors above.
+FACES['SAF-NTU Academy'] = { ...LEDGES, glassfoot: 8.2 };
 // Buildings without a name, by a point inside them.
 const AT = [
   [91, 554, { wall: 'hall', tint: '#f3f1ea', apron: { path: [[60.2, 566.2], [63.4, 569.8], [79.8, 588.3], [84.6, 588.4], [92.2, 597]], tall: 4.8 } }],   // Hall 3: a sandstone wall at the foot of the common block
@@ -57,6 +59,7 @@ const AT = [
   [873, 754, { wall: 'hall', tint: '#f4f3f2', cars: '#8b83b4' }],
   [343, 73, { wall: 'hall', tint: '#8ea9b6' }],                                                    // Tan Lark Sye Walk: blue-grey flats
   [134, 826, { wall: 'hall', tint: '#f4efe2', part: (p, q) => (p[0] > 144 && q[0] > 144 && Math.max(p[1], q[1]) > 850 ? 'plain' : null) }],                                                  // the low hall between Halls 14 and 15
+  [-319, -64.6, { wall: 'curtain', tint: '#8f9aa0' }],                                              // the dark glass front of the medical school under its bridge
   [726, 1172, { wall: 'corrugated', tint: '#8fa592' }],                                            // sheds behind a green metal fence
 ];
 const LILAC = { wall: 'wide', tint: '#c6b4b6', skirts: '#b4543c' };                                 // Nanyang View, lower end: pale lilac flats
@@ -179,12 +182,13 @@ export function facadeParts(b, f, { kit, CYL, land, addWalls, walls, bucket, col
       for (const u of [-0.47, 0.47]) kit.box('#69747b', ...at(u, 0.14), h, 0.05, 0.04, 2.6, s.a); kit.box('#69747b', ...at(0, 0.14), h + 1.5, 2.8, 0.04, 0.05, s.a);
     }
   }
+  if (f.glassfoot) addWalls(walls.curtain ??= bucket(), b.rings.map((r) => grow(r, 0.1)), b.low, (x, y) => land(x, y) + f.glassfoot, color('#7d868c'));
   if (f.stilts) for (const s of sides) if (f.stilts(s)) {
     const q = [s.p[0] + s.u * s.len, s.p[1] + s.v * s.len], n = Math.ceil(s.len / 12), at = (k) => [s.p[0] + (q[0] - s.p[0]) * k / n + s.v * 0.12, s.p[1] + (q[1] - s.p[1]) * k / n - s.u * 0.12];
     for (let k = 0; k < n; k++) { const foot = Math.min(land(...at(k)), land(...at(k + 1))); addWalls(walls.stilts ??= bucket(), [[at(k), at(k + 1)]], foot - 0.3, foot + 4.6, color('#eceeee'), { storey: 4.6, from: foot + 4.6 }); }
   }
   if (f.awning) for (const s of sides) if (s.len > 5 && s.u > 0.5) kit.box(f.awning, s.p[0] + s.u * s.len / 2 + s.v * 0.8, s.p[1] + s.v * s.len / 2 - s.u * 0.8, b.top - 8.9, s.len, 1.6, 0.3, s.a);
-  if (f.skirts) for (const s of sides) if (s.len > 5) for (let h = b.top - 3.3; h > land(...s.p) + 2; h -= 3.3) kit.box(f.skirts, s.p[0] + s.u * s.len / 2 + s.v * 0.3, s.p[1] + s.v * s.len / 2 - s.u * 0.3, h - 0.1, s.len - 1, 0.6, 0.3, s.a);
+  if (f.skirts) for (const s of sides) if (s.len > (f.ledge ?? 5)) for (let h = b.top - 3.3; h > land(...s.p) + 2; h -= 3.3) kit.box(f.skirts, s.p[0] + s.u * s.len / 2 + s.v * 0.3, s.p[1] + s.v * s.len / 2 - s.u * 0.3, h - 0.1, s.len - (f.ledge ? 0 : 1), f.ledge ? 1.1 : 0.6, f.ledge ? 0.5 : 0.3, s.a);
   if (f.band) for (const s of sides) {         // a band of louvres and a floor edge high up on the side above the road
     const foot = (x, y) => land(x, y); if (s.len < 6 || land(...s.p) > f.band.below) continue;
     const q = [s.p[0] + s.u * s.len, s.p[1] + s.v * s.len], base = Math.max(foot(...s.p), foot(...q)), m = s.len / 2, mid = (out) => [s.p[0] + s.u * m + s.v * out, s.p[1] + s.v * m - s.u * out];
