@@ -650,7 +650,7 @@ function buildings(scene, campus, kit) {
     if (look.tint) tint.set(look.tint);
     addWalls(walls[pattern] ??= bucket(), rings, b.low, high, tint, { from: typeof top === 'function' ? b.ground + FLOOR * 3 : top, storey: STOREYS[style] ?? FLOOR, other: side });
     if (own || look.skirts) facadeParts(b, look, { campus, kit, CYL, land, addWalls, walls, bucket, grow, arch: top, color: (c) => new THREE.Color(c) });
-    if (look.foot) addWalls(walls.plain ??= bucket(), rings.slice(0, 1).map((r) => grow(r, 0.15)), b.low, b.ground + (style === 'pinkhall' ? 3.2 : 2), new THREE.Color(look.foot));
+    if (look.foot && !b.over) addWalls(walls.plain ??= bucket(), rings.slice(0, 1).map((r) => grow(r, 0.15)), b.low, b.ground + (style === 'pinkhall' ? 3.2 : 2), new THREE.Color(look.foot));
     if (/^(Blk [56]\d[A-Z]?|Block 1[57])$/.test(b.name ?? '') && b.ground - b.low > 3) addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.12)), b.low, b.top - Math.floor((b.top - b.ground) / 3.3 + 0.1) * 3.3 + 0.2, tint);   // no windows in the foot on the low side of a slope
     if (style === 'pinkhall') strips(kit, rings[0], { ground: b.ground - 1, top: b.ground + 3.6 }, 4.6, 0.55, '#f3f3f1', 0.7);
     if (look.bands) for (let h = b.top - 0.7; h > b.ground + 2; h -= 3.3) addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.12)), h - 0.25, h + 0.65, new THREE.Color(look.bands));
@@ -665,7 +665,7 @@ function buildings(scene, campus, kit) {
     if (b.roof) tiledRoof(caps, pitched[b.colour] ??= bucket(), tops, b.roof, b.top);
     else if (hip) hipRoof(pitched[SLATE] ??= bucket(), rings[0], b.top, 5, 1.4);
     else if (style === 'grass') { addCurved(lawn, rings, top); lawnEdge(kit, rings[0], top); } else addFlat(tops, rings, top, true, new THREE.Color(b.colour ?? ROOF[style] ?? '#b9bab6'));
-    if (['slab', 'tower', 'drum', 'admin'].includes(style) && size > 260 && !b.over) rooftop(kit, rings, top, campus.panels, n);
+    if (['slab', 'tower', 'drum', 'admin'].includes(style) && size > 260 && !b.over && b.name !== 'Campus Club House, restaurant') rooftop(kit, rings, top, campus.panels, n);
     if (look.panels) hallPanels(walls[look.wall ?? 'hall'] ??= bucket(), rings[0], b, look.panels, look.ends);
     if (style === 'tower') {
       if (SLABS.test(b.name ?? '')) strips(kit, rings[0], b, 22, 2.2, '#4a535a', 0.14);
@@ -675,7 +675,7 @@ function buildings(scene, campus, kit) {
     if (style === 'gaia') timberFins(kit, rings[0], b);
     if (b.over) {                                // the underside, with beams and lamps
       addFlat(tops, rings, b.low, false, new THREE.Color('#d8d6cc'));
-      const m = box(rings[0]), c = Math.cos(m.a), s = Math.sin(m.a);
+      const m = box(rings[0]), c = Math.cos(m.a), s = Math.sin(m.a); if (look.soffit) m.l = 0;
       for (let u = -m.l + 2; u < m.l; u += 4) kit.box('#cfcdc3', m.x + u * c, m.y + u * s, b.low - 0.35, 0.5, m.w * 1.9, 0.4, m.a);
       for (let u = -m.l + 4; u < m.l; u += 6) kit.box('#fffbe6', m.x + u * c, m.y + u * s, b.low - 0.5, 1.6, 0.25, 0.12, m.a, { emissive: '#fff6d8' });
     }

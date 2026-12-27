@@ -172,11 +172,33 @@ for (let i = 0; i < 90; i++) { const u = 3.3 - ((i * 0.83) % (3.4 - (i / 90) * 1
     for (const k of [0.2, 0.8]) kit.box(cream, ax + (bx - ax) * k, ay + (by - ay) * k, z - 0.6, 0.8, 0.8, 8.5, a);
     if (name) sign(x + Math.sin(a) * 1.36, y - Math.cos(a) * 1.36, z + 4.95, 9, 0.6, 235, letters(name, '#a8713a', 42), [600, 40]);
   }
-  // Hall 5: a curved white roof over the steps to the entrance
+  // Hall 5: broad steps under a square white frame with a curved ceiling, a green wall and bay windows behind a planter
   {
-    const x = 695.3, y = -139.6, z = ground(x, y);
-    for (const s of [-5, 5]) for (const d of [-4, 4]) kit.box('#f4f6f6', x + s, y + d, z - 0.5, 0.7, 0.7, 5.2, 0.6);
-    for (let i = 0; i < 10; i++) { const p = (i + 0.5) / 10, u = (p - 0.5) * 12.5, h = z + 4.5 + Math.sin(p * Math.PI) * 2.3, tilt = Math.cos(p * Math.PI) * 0.52; kit.add(new THREE.BoxGeometry(1, 1, 1), '#e9ecea', x + u * Math.cos(0.6), y + u * Math.sin(0.6), h, 1.45, 0.14, 10, 0.6, 0, tilt); }
+    const p = [683.1, -143], a = 0.611, at = (u, v) => [p[0] + Math.cos(a) * u + Math.sin(a) * v, p[1] + Math.sin(a) * u - Math.cos(a) * v], white = '#f1f3f2';
+    const z = ground(...at(9, 0.6)), roof = z + 5.2;
+    for (let k = 0; k < 14; k++) kit.box('#cbbfa9', ...at(9, -0.1 - k * 0.42), z - 1, 13.8, 0.44, 1 + (k + 1) * 0.17, a);
+    kit.box('#cbbfa9', ...at(9, -7), z - 1, 13.8, 2.2, 3.38, a);
+    for (const u of [5.8, 12.2]) for (const [v, k] of [[0, 1], [-2.9, 8], [-5.7, 14]]) { const [x, y] = at(u, v); kit.box('#6b7378', x, y, z + (k - 1) * 0.17, 0.06, 0.06, 1.1, a); if (k < 14) { const w = k === 1 ? -2.9 : -5.7, up = (k === 1 ? 8 : 14) * 0.17 - 0.17; kit.bar('#6b7378', [x, y, z + (k - 1) * 0.17 + 1.1], [...at(u, w), z + up + 1.1], 0.07); } }
+    kit.box('#3c4a50', ...at(9, -7.9), z + 2.38, 6, 0.2, 2.6, a); for (const u of [6, 7.5, 9, 10.5, 12]) kit.box('#dfe3e2', ...at(u, -7.78), z + 2.38, 0.1, 0.1, 2.6, a);
+    kit.box('#e3e5e3', ...at(9, -4), z + 6.6, 14.2, 8.2, 0.8, a);                          // the floor above the steps
+    for (const u of [2.4, 15.8]) for (const v of [0.6, 8.4]) kit.box(white, ...at(u, v), ground(...at(u, v)) - 0.5, 0.8, 0.8, roof - ground(...at(u, v)) + 0.6, a);
+    for (const v of [0.6, 8.4]) kit.box(white, ...at(9.1, v), roof, 14.2, 0.8, 1.5, a); for (const u of [2.4, 15.8]) kit.box(white, ...at(u, 4.5), roof, 0.8, 8, 1.5, a);
+    for (let i = 0; i < 10; i++) { const t = (i + 0.5) / 10, tilt = Math.cos(t * Math.PI) * 0.36; kit.add(new THREE.BoxGeometry(1, 1, 1), '#e9ecea', ...at(2.8 + t * 12.6, 4.5), roof + 0.2 + Math.sin(t * Math.PI) * 1.4, 1.42, 0.14, 7.4, a, 0, tilt); kit.box('#8d9599', ...at(2.8 + t * 12.6, 4.5), roof + 0.02 + Math.sin(t * Math.PI) * 1.4, 0.07, 7.4, 0.07, a); }
+    for (let v = 2; v < 8; v += 1.5) for (let i = 0; i < 10; i++) { const t = (i + 0.5) / 10; kit.box('#8d9599', ...at(2.8 + t * 12.6, v), roof + 0.02 + Math.sin(t * Math.PI) * 1.4, 1.3, 0.07, 0.07, a); }
+    // The wing: a planter with a white edge, a lime wall, three floors of bay windows
+    const g = Math.min(ground(...at(17, 0.6)), ground(...at(23.6, 0.6))), top = -16.2;
+    kit.box(white, ...at(16.4, -2), z - 1, 0.8, 4.4, top - z + 1, a);
+    kit.box('#eceeeb', ...at(20.4, -0.1), g - 0.6, 7.4, 0.4, 2, a); kit.box('#5b4a36', ...at(20.4, -2), g - 0.6, 7.2, 3.6, 1.8, a);
+    for (let k = 0; k < 16; k++) { const [x, y] = at(17.2 + (k % 8) * 0.92, k < 8 ? -0.8 : -1.9); if (Math.hypot(x - 699.7, y + 130.9) < 1.5) continue; kit.add(LEAF, k % 3 ? '#4f8a35' : '#6fa648', x, y, g + 1.75, 0.75, 1.3, 0.75, k); if (k % 4 === 1) kit.add(LEAF, '#a8508f', x, y, g + 2.35, 0.3, 0.25, 0.3, k); }
+    kit.box('#8fb51f', ...at(20.5, -3.85), g + 1, 6.6, 0.2, 3.7, a);
+    for (let k = 0; k < 4; k++) {
+      const h = g + 6.4 + k * 3.8; if (h + 2.6 > top) break;
+      kit.box(white, ...at(20.4, -3.6), h - 1.3, 5.8, 1, 0.35, a); kit.box('#4a5256', ...at(20.4, -3.75), h - 0.95, 4.4, 0.6, 0.65, a); kit.box(white, ...at(20.4, -3.6), h - 0.3, 5.8, 1, 0.3, a);
+      kit.box('#3f8fae', ...at(20.4, -3.6), h, 5.4, 0.9, 2.4, a); kit.box('#7fb5a6', ...at(20.4, -3.58), h + 0.5, 3.9, 0.95, 1.7, a); kit.box(white, ...at(20.4, -3.6), h + 2.4, 5.8, 1, 0.3, a);
+      for (const u of [18.4, 19.4, 20.4, 21.4, 22.4]) kit.box('#2f3a40', ...at(u, -3.55), h, 0.1, 1, 2.4, a); kit.box('#2f3a40', ...at(20.4, -3.55), h + 0.42, 4, 1, 0.1, a);
+    }
+    // Glass roofs over the courts between the blocks
+    for (const [x, y, l, w] of [[679.3, -121.4, 33, 7.5], [706, -98.8, 9, 8.5], [641.3, -145.9, 9, 8.5]]) kit.box('#8fb9b1', x, y, -15.9, l, w, 0.15, a);
   }
   // Hall 4: name on the round building at the entrance, under a blue edge
   const four = campus.buildings.find((b) => b.style === 'hall' && b.top - b.ground < 13 && Math.hypot(b.rings[0][0][0] - 470, b.rings[0][0][1] + 134) < 22 && b.rings[0].length > 9);

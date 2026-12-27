@@ -372,7 +372,7 @@
 "y": 641,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Executive centre: low white wing with green windows; the round glass canopy is missing"
+"note": "Executive centre: low white wing with green windows, round glass hall behind; its garden wall is missing"
 },
 {
 "x": 817,
@@ -433,9 +433,9 @@
 {
 "x": 701,
 "y": -135,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 5 entrance: broad steps under the curved canopy, green walls, bay windows"
+"note": "Hall 5 entrance: broad steps under the square canopy with its curved ceiling, lime wall, bay windows, planter and board"
 },
 {
 "x": 598,
@@ -643,9 +643,9 @@
 {
 "x": 12,
 "y": -414,
-"state": "part",
+"state": "ok",
 "source": "Street View Mar 2021",
-"note": "Entrance of Physical and Mathematical Sciences: round overhang and glass doors; planter and dark slots are missing"
+"note": "Entrance of Physical and Mathematical Sciences: round overhang with dark slots, white wall under a blue glass band, palms, flower bed"
 },
 {
 "x": 350,
@@ -846,9 +846,9 @@
 {
 "x": 618,
 "y": 458,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "12 Nanyang Hill: plain cream walls; the glass canopy is missing"
+"note": "12 Nanyang Hill: glass roof over the road, dark doors, passage, grey door and slit window"
 },
 {
 "x": 511,
@@ -1196,9 +1196,16 @@
 {
 "x": 729,
 "y": 587,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Campus Club House porch: big roof on round columns matches; ramp, palms and sign are missing"
+"note": "Campus Club House: long sloping roof over dark glass, palms and flowers, big porch on round columns; the steps behind the porch are not drawn"
+},
+{
+"x": 729,
+"y": 587,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Nanyang Executive Centre, road side: low front wing with two boxes of green glass over dark doors"
 },
 {
 "x": 620,

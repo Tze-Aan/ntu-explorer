@@ -48,6 +48,8 @@ SLOTS = [(703, -84), (727, -108), (625, -138), (652, -161)]                     
 YARDS += [shapely.affinity.rotate(box(x - 5.2, y - 4.6, x + 5.2, y + 4.6), -face, origin=(x, y)) for _, x, y, face in HALLS['porches']]
 # Hall 14: a high porch with a glass roof over the drive, which src/halls.js draws
 YARDS += [P([(98.7, 829.5), (110.8, 838.7), (116.2, 831.5), (103.7, 822.8), (99, 827)])]
+# Hall 5: broad steps rise into the front of the building, and the wing beside them stands back behind a planter
+YARDS += [P([(684.7, -141.8), (680.2, -135.3), (691.6, -127.3), (696.2, -133.8)]), P([(696.7, -133.5), (694.4, -130.2), (700.5, -125.9), (702.8, -129.2)])]
 # How many storeys a building has, and its walls, where Street View shows something else than the map: a point inside it, storeys, style
 SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2, 'redhall'), ((437, 591), 4, 'redhall'),       # the main buildings of Halls 8 to 11
         ((468, -138), 3, 'hall'), ((-19, 523), 1, 'hall'),
@@ -56,7 +58,7 @@ SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2,
         ((237, 224), 1, 'hall'), ((240, 251), 1, 'hall'), ((242, 275), 1, 'hall'),          # white houses under orange tiles east of N3.1
         ((488, 808), 1, 'redhall'),         # the low house on the brick road of Hall 9
         ((601, 615), 10, 'tower')]                          # Students Walk: one long floor under a red roof; Nanyang Avenue's north end                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
-HIGH = [((181, -106), -9.6), ((623, 94), -14.6), ((738, -29), -22.2), ((518, 1064), -27.7)]                                                              # Block S3.1: three storeys above the car park; Blocks 16, 18 and 54
+HIGH = [((181, -106), -9.6), ((623, 94), -14.6), ((738, -29), -22.2), ((518, 1064), -27.7), ((682, -126), -16.2)]                                                              # Block S3.1: three storeys above the car park; Blocks 16, 18 and 54
 def high(q): return next((h for p, h in HIGH if q.distance(g.Point(p)) < 1), None)
 def seen(q, fl, style):
     for p, f, s in SEEN:
