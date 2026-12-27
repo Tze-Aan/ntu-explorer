@@ -27,13 +27,16 @@ def dropped(q): return any(q.contains(g.Point(p)) or q.distance(g.Point(p)) < 1 
 HALLS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'halls.json')))      # name boards, porches, palms and parking at the halls
 HALL_CLEAR = unary_union([g.Point(b[2], b[3]).buffer(5) for b in HALLS['boards']] + [g.Point(b[1], b[2]).buffer(9) for b in HALLS['porches']] + [g.Point(x, y).buffer(r) for x, y, r in HALLS['clear']] + [g.LineString([b[:2], b[2:4]]).buffer(4) for b in HALLS['bays']] + [box(792, 629, 808, 653)]
                          # no trees on the palm strip and porch at Block 100, the gate drive of the science school, the ramp at NIE Block 3, the medical school bridge
-                         + [g.Point(x, y).buffer(r) for x, y, r in ((886, 630, 9), (876, 632, 7), (903, 631, 7), (888, 648, 8), (891, 617, 8), (20, -330, 9), (-395, 212, 9), (-277, -69, 8), (-262, -69, 8), (-283, -84, 7), (848, 116, 8), (860, 114, 9), (872, 114, 8), (549, 996, 6), (680, 990, 6), (842, 925, 7), (219, 404, 7), (642, 356, 5), (690, 648, 5))])
+                         + [g.Point(x, y).buffer(r) for x, y, r in ((886, 630, 9), (876, 632, 7), (903, 631, 7), (888, 648, 8), (891, 617, 8), (20, -330, 9), (-395, 212, 9), (-277, -69, 8), (-262, -69, 8), (-283, -84, 7), (848, 116, 8), (860, 114, 9), (872, 114, 8), (549, 996, 6), (680, 990, 6), (842, 925, 7), (219, 404, 7), (642, 356, 5), (690, 648, 5), (744, 327, 5), (239, 951, 8), (156, 4, 11))]
+                         + [g.LineString([(744, 391), (761, 451)]).buffer(4)])
 RED_YARD = g.Point(54, 584).buffer(13)                                                    # the yard with the round island at Hall 3
 RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9).union(g.Point(56, 588).buffer(16))                                 # the brick road between Halls 3 and 16
 # Car parks and brick yards that the open map leaves out, after satellite views
 CAR_PARKS = [P([(-101.8, -317.2), (-86.4, -300.2), (-61.6, -322.6), (-77, -339.6)])]           # between S1 and S2
 CAR_AISLES = unary_union([g.LineString([(-95.4, -303.6), (-64.2, -331.8)]).buffer(2.9)])                     # the lane between the rows
 BRICK_YARD = unary_union([box(794.6, 631.5, 806.5, 651)])                                 # in front of the Nanyang Executive Centre
+BRICK_YARD = BRICK_YARD.union(g.LineString([(878.2, 716.1), (886.5, 731.2), (890.1, 741.8), (892.7, 758.4), (892.3, 769.2), (888.9, 785.3), (886, 793.3), (875.6, 810.7), (868.1, 819.1), (860.2, 826)]).buffer(6, cap_style=2))      # and up to the foot of the curved block at Nanyang Meadows
+BRICK_YARD = BRICK_YARD.union(g.Polygon([(145, 1), (146, 4), (166, 14.5), (168, 9), (164, 1), (151, -4)]))      # the drive at the health centre
 BRICK_ROAD = unary_union([box(390, 548, 446, 628), box(800, 585, 818, 690), box(838, 640, 985, 870), box(818, 612, 918, 662)])                      # and the drives of Nanyang Meadows
 LAYBY = unary_union([g.Polygon([(52, -203.6), (75.4, -227), (72.6, -229.2), (49.4, -206)]),        # brick lay-by on the road side of South Spine
                      g.Polygon([(27, -331.4), (22.3, -335.9), (12.5, -331.5), (20.8, -321.5)])])        # and the drive to the delivery gate of the science school

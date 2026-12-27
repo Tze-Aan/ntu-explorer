@@ -225,7 +225,7 @@
 "y": 27,
 "state": "ok",
 "source": "Street View Jul 2024",
-"note": "Nanyang Avenue by the health centre: flat covered walk, red porch, railing and the N4 building with its name"
+"note": "Nanyang Avenue by the health centre: flat covered walk, planting, railing and the N4 building with its name"
 },
 {
 "x": 374,
@@ -237,9 +237,9 @@
 {
 "x": -36,
 "y": 303,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Block by the drive is white, not teal; train line works beside the road"
+"note": "Train line works beside Nanyang Drive: green fence with concrete barriers, white block behind"
 },
 {
 "x": -141,
@@ -363,9 +363,9 @@
 {
 "x": 765,
 "y": 443,
-"state": "part",
+"state": "ok",
 "source": "Street View Oct 2019",
-"note": "Sports hall: white with louvres above a ribbed base, trees along the wall"
+"note": "Sport Hall, side wall: ribbed low wall, louvres, white posts and junipers"
 },
 {
 "x": 678,
@@ -419,9 +419,9 @@
 {
 "x": -467,
 "y": 205,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "NIE blocks above the lawn are cream concrete"
+"note": "Lawn below NIE Block 3: low wall with a hedge, path and wide trees"
 },
 {
 "x": 581,
@@ -461,9 +461,9 @@
 {
 "x": 127,
 "y": 902,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Hall 15 corner: dense clump of trees missing"
+"note": "Corner of Hall 15 on Nanyang Crescent: road, blue path and the clump of trees"
 },
 {
 "x": 377,
@@ -580,9 +580,9 @@
 {
 "x": 152,
 "y": 13,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "University Health Service: white house with a brown roof and a round porch"
+"note": "University Health Service: half-round porch with the name, brick drive and hedge"
 },
 {
 "x": 451,
@@ -1261,7 +1261,7 @@
 "y": 829,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows, back court: brick drive matches; tiled porch is missing"
+"note": "Nanyang Meadows, curved block: windows, tiled awning and brick paving drawn; the open parking under it is a dark wall in the game"
 },
 {
 "x": 687,
@@ -2029,9 +2029,9 @@
 {
 "x": 240,
 "y": 953,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 15, Block 72: size matches; the purple panel sits low at the corner in reality"
+"note": "Hall 15, back of Block 71: dark red fields, small windows and the blue sign"
 },
 {
 "x": -62,

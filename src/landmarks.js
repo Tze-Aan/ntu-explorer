@@ -437,15 +437,17 @@ function stations(campus, { scene, kit, toMesh, bucket, lambert }) {
     scene.add(toMesh(roof, lambert({ color: '#979ca0', side: THREE.DoubleSide }), { cast: true }));
     for (let u = -long / 2 + 3; u < long / 2; u += 10.5) for (const s of [-1, 1]) kit.bar('#c4c7c6', at(u, s * (wide / 2 - 1), deck), at(u, s * (wide / 2 - 1), deck + 7.9), 0.5);
   }
-  // The pit: concrete walls and beams across it, and white hoardings round it.
+  // The pit: concrete walls and beams across it, and hoardings round it: green with concrete barriers towards Nanyang Drive, white elsewhere.
   const [east, north] = [Math.cos(turnTo(26)), Math.sin(turnTo(26))], z = (x, y) => campus.land(x, y);
   for (const [x, y, n] of [[-84, 312, 5], [-62, 322, 5], [-46, 331, 5], [2, 353, 6]]) for (let i = 0; i < n; i++) {
     const cx = x + i * 3.4 * east, cy = y + i * 3.4 * north, h = z(cx, cy) + 0.3;
     kit.bar('#ddd6c8', [cx + 9 * north, cy - 9 * east, h], [cx - 9 * north, cy + 9 * east, h], 1.1, null, 0.8);
   }
+  const inPit = (r, x, y) => { let hit = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) hit = !hit; return hit; };
   for (const rings of campus.ground.dirt ?? []) rings[0].forEach((p, i) => {
     const q = rings[0][(i + 1) % rings[0].length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(l / 6));
-    for (let k = 0; k < n; k++) { const x = p[0] + ((q[0] - p[0]) * (k + 0.5)) / n, y = p[1] + ((q[1] - p[1]) * (k + 0.5)) / n; kit.box('#e6e8e6', x, y, z(x, y) - 0.6, l / n, 0.12, 3, Math.atan2(q[1] - p[1], q[0] - p[0])); }
+    for (let k = 0; k < n; k++) { const x = p[0] + ((q[0] - p[0]) * (k + 0.5)) / n, y = p[1] + ((q[1] - p[1]) * (k + 0.5)) / n; const a = Math.atan2(q[1] - p[1], q[0] - p[0]), out = [x + 0.5 * 5, y - 0.87 * 5], drive = !campus.ground.dirt.some((r) => inPit(r[0], ...out)) && Math.abs(Math.sin(a - turnTo(29))) < 0.35;
+      kit.box(drive ? '#1f5d42' : '#e6e8e6', x, y, z(x, y) - 0.6, l / n, 0.12, 3, a); if (drive) for (const u of [-1.5, 1.5]) kit.box('#d3d4d0', x + 0.45 + Math.cos(a) * u, y - 0.78 + Math.sin(a) * u, z(x + 0.45, y - 0.78), 2.85, 0.5, 0.85, a); }
   });
   for (const [x, y, c] of [[-20, 345, '#e0a92c'], [30, 372, '#c8482e']]) {     // cranes
     const g = z(x, y); kit.box(c, x, y, g, 4.4, 3, 2.6, 0.5); kit.bar(c, [x, y, g + 2], [x + 14, y + 9, g + 26], 0.6); kit.bar('#3a3f42', [x + 14, y + 9, g + 26], [x + 14, y + 9, g + 8], 0.08);
