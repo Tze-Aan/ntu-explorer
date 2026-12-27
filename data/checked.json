@@ -533,7 +533,7 @@
 "y": 365,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Hall 6 end wall was still white here; the painted walls follow newer NTU photos"
+"note": "Nanyang Green below Hall 6: red path, covered walk and palms match; the end wall was still white here, the painted walls follow newer NTU photos"
 },
 {
 "x": 440,
@@ -916,9 +916,9 @@
 {
 "x": -167,
 "y": -210,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Back of Nanyang Auditorium: plain grey wall; louvred openings are missing"
+"note": "Back of Nanyang Auditorium: plain grey wall, louvres above, three small windows and the loading bay match"
 },
 {
 "x": 569,
@@ -1154,9 +1154,9 @@
 {
 "x": 843,
 "y": 945,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "North Hill, back road: tall grey towers match; upright white piers are missing"
+"note": "North Hill, back drive: grey towers with white uprights, portal frames, paved court and planting match"
 },
 {
 "x": 837,
@@ -1805,9 +1805,9 @@
 {
 "x": 652,
 "y": 988,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "North Hill from Nanyang Avenue: the white garden wall is missing"
+"note": "North Hill from Nanyang Avenue: towers, white garden wall and bushes match"
 },
 {
 "x": -50,
@@ -1877,7 +1877,7 @@
 "y": 1208,
 "state": "part",
 "source": "Street View",
-"note": "North gate: low white buildings match; the guard post is missing"
+"note": "North gate: low white houses, louvres, steel frame and hedges match; blue doors and their canopy are drawn by eye"
 },
 {
 "x": 551,
@@ -2214,6 +2214,20 @@
 "state": "ok",
 "source": "Street View May 2022",
 "note": "Learning Vision childcare centre: one floor with green shutters, roof terrace with a white railing"
+},
+{
+"x": 209,
+"y": 399,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Workshop yard behind 73 Nanyang Drive: white walled store with a green gate, low wall and thick trees match"
+},
+{
+"x": 678,
+"y": 641,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Nanyang View, lower entrance: white flats with red edges, covered walk on red bricks and the blue name post match"
 },
 {
 "x": -100,

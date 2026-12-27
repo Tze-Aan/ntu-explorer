@@ -51,6 +51,8 @@ for (const name of ['School of Mechnical and Aerospace Engineering', 'College of
 // Block N2 stands on white walls with open parking between them, on the north side.
 FACES['Asian School of the Environment'] = { ...LEDGES, stilts: (s) => s.p[1] > 125 && s.len > 14 };
 // The academy in the court of S4: two floors of dark glass in white frames below, open corridors above.
+// North Hill: grey towers with white uprights in front of dark windows; the narrow sides are plain concrete.
+for (const name of ['Blk 19A', 'Blk 19B', 'Blk 20A', 'Blk 20B', 'Blk 21A', 'Blk 21B']) FACES[name] = { wall: 'fingrid', tint: '#d3d8da', part: (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l < 5.5 ? 'plain' : null; } };
 FACES['SAF-NTU Academy'] = { ...LEDGES, glassfoot: 8.2 };
 // Buildings without a name, by a point inside them.
 const AT = [
@@ -58,6 +60,7 @@ const AT = [
   [447, 127, { wall: 'wide', tint: '#dfe5e8' }],                                                    // Tan Lark Sye Walk: white and blue-grey, long dark windows
   [327, 28, { wall: 'wide', tint: '#93a1af' }], [345, 72, { wall: 'wide', tint: '#93a1af' }],         // grey flats on Tan Lark Sye Walk
   [185, -202, { wall: 'hall', tint: '#eceeef', part: () => 'plain' }],                              // the plain white block between S3 and the Humanities
+  [961, 1188, { wall: 'hall', tint: '#f2f3f1', part: () => 'plain' }], [937, 1172, { wall: 'hall', tint: '#f2f3f1', part: () => 'plain' }],      // low white service houses at the north gate
   [181, -106, LEDGES],                                                                             // Block S3.1
   [344, -34, { wall: 'wide', tint: '#f1efe9' }],                                                   // terrace houses on Tan Lark Sye Walk
   [885, 752, { wall: 'hall', tint: '#f4f3f2', cars: '#8b83b4' }],                 // Nanyang Meadows: violet lower walls above open parking
@@ -72,7 +75,7 @@ for (const [x, y] of [[629, 754], [638, 750], [652, 753], [661, 750], [652, 784]
 export const inside = (r, x, y) => { let odd = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) odd = !odd; return odd; };
 // Nanyang View: white flats with long dark windows and a tiled ledge over them.
 const VIEW = { wall: 'wide', tint: '#f3f3f1', skirts: '#b4543c' };
-export const inView = (b) => b.style === 'hall' && !b.name && b.rings[0].every(([x, y]) => x > (y > 793 ? 655 : 680) && x < 830 && y > 730 && y < 865) && b.rings[0].reduce((s, p, i, r) => { const q = r[(i + 1) % r.length]; return s + (p[0] * q[1] - q[0] * p[1]) / 2; }, 0) ** 2 < 200 ** 2;
+export const inView = (b) => b.style === 'hall' && !b.name && b.rings[0].every(([x, y]) => x > (y > 793 ? 655 : 680) && x < 830 && y > 730 && y < 865 || x > 650 && x < 716 && y > 650 && y < 732) && b.rings[0].reduce((s, p, i, r) => { const q = r[(i + 1) % r.length]; return s + (p[0] * q[1] - q[0] * p[1]) / 2; }, 0) ** 2 < 200 ** 2;
 // The long sides of those flats are plain, with one bay window (src/details.js); the windows are on the short sides.
 export const longSide = (b) => {
   let c = 0, s = 0; b.rings[0].forEach((p, i, r) => { const q = r[(i + 1) % r.length], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); if (l < 5) return; const a = 2 * Math.atan2(dy, dx); c += Math.cos(a) * l ** 3; s += Math.sin(a) * l ** 3; });
@@ -141,6 +144,11 @@ export const PATTERNS = {
   },
   slatglass(g, pane, lines) {                  // blue glass behind rows of thin white slats, white uprights
     pane(0, 0, 256, 256, '#7d9fb0', '#3d5a6a'); g.fillStyle = '#f1f3f3'; for (let y = 14; y < 226; y += 17) g.fillRect(0, y, 256, 7); g.fillRect(0, 226, 256, 30); lines([0, 128], 9, 0, 256, '#f1f3f3');
+  },
+  fingrid(g, pane, lines) {                    // grey tower: white uprights, dark windows set back above a pale ledge
+    g.fillStyle = 'rgba(70,78,84,.55)'; g.fillRect(0, 0, 256, 256);
+    for (const x of [14, 142]) { pane(x, 34, 100, 128, '#4d5f68', '#232c31'); g.fillStyle = '#aeb6b9'; g.fillRect(x, 168, 100, 44); g.fillStyle = '#5b666b'; g.fillRect(x + 48, 34, 4, 128); }
+    g.fillStyle = '#f1f3f3'; for (const x of [0, 120, 246]) g.fillRect(x, 0, x === 120 ? 16 : 10, 256); g.fillStyle = '#d5dadb'; g.fillRect(0, 222, 256, 22);
   },
   frames(g, pane, lines) {                     // grey concrete frames, green windows deep inside them
     g.fillStyle = '#8d8f8f'; g.fillRect(12, 26, 104, 206); g.fillRect(140, 26, 104, 206); g.fillStyle = 'rgba(20,22,24,.4)'; g.fillRect(12, 26, 104, 30); g.fillRect(140, 26, 104, 30); g.fillRect(12, 26, 20, 206); g.fillRect(140, 26, 20, 206);
