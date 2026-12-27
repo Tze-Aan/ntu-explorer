@@ -594,9 +594,9 @@
 {
 "x": 957,
 "y": 452,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "The Wave's north end: grey mesh screen and yellow walls are missing"
+"note": "The Wave's north end: grey ribbed mesh, yellow walls and the concrete plant house"
 },
 {
 "x": 951,
@@ -680,7 +680,7 @@
 "y": 791,
 "state": "part",
 "source": "Street View Feb 2018",
-"note": "Block 47: outside stairs and red columns are missing"
+"note": "Hall 9, Block 47: stone wall and low tiled house match; outside stairs, red columns and green window frames are missing"
 },
 {
 "x": 419,
@@ -790,9 +790,9 @@
 {
 "x": 764,
 "y": 769,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang View 73: white flats with tiled roofs; planting and balconies are missing"
+"note": "Nanyang View 73: white flats with tiled roofs, open stairs and hedges"
 },
 {
 "x": 943,
@@ -1014,9 +1014,9 @@
 {
 "x": -195,
 "y": -404,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "School of Communication: white wall with small blue windows; the glass porch is missing"
+"note": "School of Communication: steel and glass roof over the drive, steps and the open hall"
 },
 {
 "x": 275,
@@ -1233,7 +1233,7 @@
 "y": -493,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "Gaia from Nanyang Drive: timber frame matches; the white end blocks and bus lay-by are missing"
+"note": "Gaia from Nanyang Drive: timber frame and white ends match; the road and bus lay-by lie outside the game map"
 },
 {
 "x": 364,
@@ -1294,9 +1294,9 @@
 {
 "x": 795,
 "y": 769,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang View 67: white flats with tiled ledges match; open stairs are missing"
+"note": "Nanyang View 67: plain long sides with bay windows, tiled ledges and open stairs"
 },
 {
 "x": 628,
@@ -1329,9 +1329,9 @@
 {
 "x": 688,
 "y": 816,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang View 41: height and tiled ledges match; open stair balconies are missing"
+"note": "Nanyang View 29 to 41: windows, tiled ledges and open stairs between the blocks"
 },
 {
 "x": 599,
@@ -1429,7 +1429,7 @@
 "y": 791,
 "state": "part",
 "source": "Street View Feb 2018",
-"note": "Hall 9 back court: brick drive and green window frames are missing here"
+"note": "Hall 9, Block 47: stone wall and low tiled house match; outside stairs, red columns and green window frames are missing"
 },
 {
 "x": 245,
@@ -1819,9 +1819,9 @@
 {
 "x": 795,
 "y": 769,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Nanyang View: matches; the open stair bays are missing"
+"note": "Nanyang View 67: plain long sides with bay windows, tiled ledges and open stairs"
 },
 {
 "x": -218,
