@@ -218,6 +218,8 @@ for s, p, _ in load('segment'):
         if 'is_tunnel' in f['values'] and s.length > 1:
             a, b = f.get('between') or (0, 1); c = substring(s, a, b, normalized=True)
             if c.length > 1: tunnels.append(c.buffer(2.2 if p['class'] == 'footway' else 4.6, cap_style='square'))
+tunnels.append(g.Polygon([(389.1, 977.8), (402.4, 997.5), (388.5, 1006.9), (375.2, 987.2)]))           # the drive below Tamarind Hall
+tunnels.append(g.Polygon([(-9.2, 665.4), (-2.9, 673.9), (6.9, 665.5), (.4, 658.6)]))     # the road below Hall 13
 tunnels = unary_union(tunnels)
 CLEAR = 4.6                                 # headroom under a building
 stations = []

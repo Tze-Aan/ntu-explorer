@@ -18,7 +18,7 @@ def rect(x, y, l, w, a=0): return shapely.affinity.rotate(g.box(x - l / 2, y - w
 P, box = g.Polygon, g.box
 
 # ---- Not buildings: courts, pools, steps and covered walks that the map calls buildings ----
-DROP = [(803, 303), (784, 308), (822, 298), (875, 283), (870, 323), (858, 328), (860, 287), (847, 290), (910, 529), (741, 501), (765, 500),
+DROP = [(-25, 640), (803, 303), (784, 308), (822, 298), (875, 283), (870, 323), (858, 328), (860, 287), (847, 290), (910, 529), (741, 501), (765, 500),
         (375, 273), (-306, 475), (-276, 525), (-270, 486), (-291, 578), (-132, -81), (58, -25), (-60, 274), (-245, -418), (-238, -389), (-288, 55), (246, -96), (860, 478), (396, -160),
         (899, 315), (884, 319), (890, 279), (772, 423), (-428, 518), (-343, 514), (479, 1052), (453, 620), (452, 749), (702, -148), (529, 989), (452, 717),
         (936, 460), (934, 455), (925, 460), (932, 473), (925, 469), (909, 461)]                     # The Wave's north end: one block, drawn in src/details.js
@@ -32,7 +32,7 @@ RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9).union(g.Point(56, 588
 CAR_PARKS = [P([(-101.8, -317.2), (-86.4, -300.2), (-61.6, -322.6), (-77, -339.6)])]           # between S1 and S2
 CAR_AISLES = unary_union([g.LineString([(-95.4, -303.6), (-64.2, -331.8)]).buffer(2.9)])                     # the lane between the rows
 BRICK_YARD = unary_union([box(794.6, 631.5, 806.5, 651)])                                 # in front of the Nanyang Executive Centre
-BRICK_ROAD = unary_union([box(800, 585, 818, 690), box(838, 640, 985, 870)])                      # and the drives of Nanyang Meadows
+BRICK_ROAD = unary_union([box(390, 548, 446, 628), box(800, 585, 818, 690), box(838, 640, 985, 870)])                      # and the drives of Nanyang Meadows
 LAYBY = g.Polygon([(52, -203.6), (75.4, -227), (72.6, -229.2), (49.4, -206)])                   # brick lay-by on the road side of South Spine
 PAVERS = unary_union([g.Point(b[1], b[2]).buffer(27) for b in HALLS['porches']])
 UMBRELLAS = [(87.5, -351.5), (90.6, -357.4), (96, -360.8)]                      # white umbrella roofs outside the South Spine canteen
@@ -60,7 +60,7 @@ SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2,
         ((237, 224), 1, 'hall'), ((240, 251), 1, 'hall'), ((242, 275), 1, 'hall'),          # white houses under orange tiles east of N3.1
         ((488, 808), 1, 'redhall'),         # the low house on the brick road of Hall 9
         ((601, 615), 10, 'tower')]                          # Students Walk: one long floor under a red roof; Nanyang Avenue's north end                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
-HIGH = [((181, -106), -9.6), ((623, 94), -14.6), ((738, -29), -22.2), ((518, 1064), -27.7), ((682, -126), -16.2)]                                                              # Block S3.1: three storeys above the car park; Blocks 16, 18 and 54
+HIGH = [((181, -106), -9.6), ((623, 94), -14.6), ((738, -29), -22.2), ((518, 1064), -27.7), ((682, -126), -16.2), ((471, 770), -12.4), ((124, 821), -21.8)]                                                              # Block S3.1: three storeys above the car park; Blocks 16, 18 and 54
 def high(q): return next((h for p, h in HIGH if q.distance(g.Point(p)) < 1), None)
 def seen(q, fl, style):
     for p, f, s in SEEN:

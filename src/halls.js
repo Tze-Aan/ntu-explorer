@@ -151,15 +151,16 @@ for (let i = 0; i < 90; i++) { const u = 3.3 - ((i * 0.83) % (3.4 - (i / 90) * 1
     for (const s of [-1.4, 1.4]) { for (const h of [0.95, 1.3, 1.65]) kit.bar('#c9cbc9', [ax - s * Math.sin(a), ay + s * Math.cos(a), za + h], [bx - s * Math.sin(a), by + s * Math.cos(a), za + h], 0.06);
       for (const k of [0.04, 0.32, 0.68, 0.96]) { const p = [ax + (bx - ax) * k - s * Math.sin(a), ay + (by - ay) * k + s * Math.cos(a)], g = campus.land(...p) - 0.3; if (za - g > 0.6) kit.box('#b8503d', ...p, g, 0.75, 0.75, za - g, a); kit.box(WHITE, ...p, za, 0.6, 0.6, 1.9, a); kit.box('#4a3630', ...p, za + 1.9, 0.25, 0.25, 1.6, a); } }
   }
-  // Halls 12 and 13: a white stair tower each, on both sides of the way in. One has a round top, the other a gable.
+  // Halls 12 and 13: a white stair tower each over the road, on columns. One has a round top, the other a gable.
   for (const [no, x, y, color] of [[12, -28, 642.5, '#8fc043'], [13, -3.5, 667, '#2b86d0']]) {
     const z = campus.land(x, y), a = Math.PI / 4, top = Math.max(campus.land(-28, 642.5), campus.land(-3.5, 667)) + 19.5;
-    kit.box('#f7f3ea', x, y, z - 0.5, 8, 7.4, top + 0.5 - z, a);
+    const low = z + 5.4; kit.box('#f7f3ea', x, y, low, 8, 7.4, top - low, a); kit.box('#ddd8cb', x, y, low - 0.5, 8.3, 7.7, 0.55, a);
+    for (const s of [-3.5, 3.5]) for (const f of [45, 225]) { const p = beside(...front(x, y, f, 3.2), f, s), g = campus.land(...p) - 0.3; kit.box('#ece7da', ...p, g, 0.85, 0.85, low - g, a); kit.box('#3b3a38', ...p, g, 0.92, 0.92, 1.1, a); }
     if (no === 12) kit.add(CYL, '#f7f3ea', x, y, top, 4, 7.4, 4, a, Math.PI / 2); else hip({ x, y, l: 3.6, w: 3.2, a }, top, 3, '#c8705c');
     for (const face of [135, 315]) {
       const at = (s, d = 3.75) => beside(...front(x, y, face, d), face, s);
       kit.box(no === 12 ? '#2f7d5c' : '#2b6db4', ...at(0), top - 5.6, 1.4, 0.1, 2.6, a);
-      kit.box(color, ...at(-1.6, 3.78), z + 3.4, 1, 0.12, 6.4, a); kit.box(color, ...at(-2.4, 3.78), z + 5.6, 2.8, 0.12, 1, a); kit.box(color, ...at(-0.6, 3.78), z + 8.6, 2.6, 0.12, 1, a);
+      kit.box(color, ...at(-1.6, 3.78), z + 5.9, 1, 0.12, 6.4, a); kit.box(color, ...at(-2.4, 3.78), z + 8.1, 2.8, 0.12, 1, a); kit.box(color, ...at(-0.6, 3.78), z + 11.1, 2.6, 0.12, 1, a);
       sign(...at(0, 3.9), top - (no === 12 ? 0.7 : 1.5), 4.2, 2.4, face, letters(`Hall\nof\nResidence ${no}`, no === 12 ? '#79a932' : '#2b6db4', 44), [256, 146]);
     }
   }
