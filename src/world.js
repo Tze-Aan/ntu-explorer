@@ -946,8 +946,8 @@ function timberFins(kit, ring, b) {
     kit.bar('#d6cbb8', [p[0], p[1], b.top + 1], [q[0], q[1], b.top + 1], 0.9, null, 0.35);
   });
 }
-// The north ends of Gaia's two wings are plain white walls with a few small windows.
-const gaiaEnd = (p, q) => p[1] > -298 && q[1] > -298 && Math.abs(p[0] - q[0]) > 8;
+// The ends of Gaia's two wings, north and south, are plain white walls with a few small windows.
+const gaiaEnd = (p, q) => Math.abs(p[0] - q[0]) > 8 && ((p[1] > -298 && q[1] > -298) || (Math.max(p[1], q[1]) < -455 && q[0] - p[0] > 12));
 // The way in from Nanyang Avenue: a flat timber roof on rows of timber posts, with broad stone steps down to the road.
 function gaiaPorch(kit) {
   const x0 = 253, x1 = 268.5, y0 = -386, y1 = -364, floor = land(255, -375) + 0.15, h = floor + 5.4;

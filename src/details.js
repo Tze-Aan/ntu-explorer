@@ -1,6 +1,7 @@
 // Small things seen on street photos, each at its own spot: stair towers, garden walls, railings,
 // steel stairs, planters. Drawn by hand. Numbers are metres on the map: x east, y north.
 import * as THREE from '../vendor/three.module.min.js';
+import { inside as within, inView, longSide } from './facades.js';
 
 const RAIL = '#8f989c', WHITE = '#eceeed';
 
@@ -228,5 +229,78 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL }) {
     });
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(11.2, 1.4), new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.3 }));
     sign.position.set(p[0] + n[0] * 0.25, h + 0.85, -(p[1] + n[1] * 0.25)); sign.rotation.y = Math.PI / 2 + a; scene.add(sign);
+  }
+
+  // Nanyang View: a tall bay window on the long plain side of each block, and open stairs between two blocks
+  const flats = campus.buildings.filter(inView);
+  const covered = (x, y, own) => flats.some((b) => b !== own && within(b.rings[0], x, y));
+  for (const b of flats) {
+    const long = longSide(b), r = b.rings[0];
+    r.forEach((p, i) => {
+      const q = r[(i + 1) % r.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (len < 4 || !long(p, q)) return;
+      const u = [(q[0] - p[0]) / len, (q[1] - p[1]) / len], n = [u[1], -u[0]], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], a = Math.atan2(u[1], u[0]);
+      if ([-0.4, 0, 0.4].some((k) => covered(m[0] + u[0] * len * k + n[0] * 1.6, m[1] + u[1] * len * k + n[1] * 1.6, b))) return;
+      const c = [m[0] + n[0] * 0.45, m[1] + n[1] * 0.45];
+      for (let k = 0; k < 3; k++) {
+        const h = b.top - 1 - (k + 1) * 3.3; if (h < land(...c) + 2.2) break;
+        kit.box('#59616a', ...c, h, 2.5, 0.9, 0.8, a); kit.box('#2c3a46', ...c, h + 0.8, 2.4, 0.84, 2.1, a); kit.box('#59616a', ...c, h + 2.9, 2.5, 0.9, 0.4, a);
+        for (const v of [-0.62, 0, 0.62]) kit.box('#7b848c', c[0] + u[0] * v + n[0] * 0.44, c[1] + u[1] * v + n[1] * 0.44, h + 0.8, 0.07, 0.05, 2.1, a);
+      }
+    });
+  }
+  const openStairs = ([x, y], turn, foot, top) => {      // two side walls, a landing on every floor with a railing, a small tiled roof
+    const a = rad(turn), at = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v];
+    for (const u of [-1.5, 1.5]) kit.box('#eeefed', ...at(u, 0), foot - 1, 0.25, 3.2, top - foot + 1, a);
+    kit.box('#c9c5bd', ...at(0, 1.4), foot, 2.8, 0.2, top - foot, a);
+    for (let h = foot + 3.3; h < top - 1.5; h += 3.3) {
+      kit.box('#8b939a', ...at(0, 0), h - 0.35, 3, 3.2, 0.4, a); kit.box(RAIL, ...at(0, -1.5), h + 1, 2.8, 0.06, 0.06, a);
+      for (let u = -1.3; u < 1.4; u += 0.2) kit.box(RAIL, ...at(u, -1.5), h, 0.04, 0.04, 1, a);
+    }
+    kit.box('#b4543c', ...at(0, 0), top, 3.7, 3.8, 0.35, a); kit.box('#a34a34', ...at(0, 0), top + 0.35, 2.4, 2.6, 0.5, a);
+  };
+  for (const [x, y, turn, [i, j]] of [[755, 779.6, -45, [757, 785]], [778, 779.8, -45, [779, 787]], [801.2, 779.6, -45, [802, 787]], [732, 779.6, -45, [734, 785]],
+    [801.2, 757.6, 225, [802, 750]], [779, 758.4, 225, [780, 751]], [757, 758.6, 225, [757, 751]], [675.6, 815.2, 45, [666, 817]], [675.4, 838, 45, [667, 840]]]) {
+    const b = flats.find((f) => within(f.rings[0], i, j)); if (b) openStairs([x, y], turn, land(x, y), b.top - 2.4);
+  }
+  for (const [x0, y0, x1, y1] of [[738, 775, 752, 775], [760, 775, 775, 775], [783, 775, 797, 775], [738, 763, 752, 763], [761, 763, 775, 763], [783, 763, 797, 763], [679.5, 818, 680, 834]])
+    along([[x0, y0], [x1, y1]], 1.3, (x, y, a, l, k) => bush(kit, x, y + Math.sin(k * 2.4) * 0.5, land(x, y) + 0.1, 0.75 + (k % 3) * 0.12, k));
+
+  // Hall 9: a stone wall holds the bank beside the brick road, with climbing plants
+  along([[459.4, 795.5], [485.5, 841]], 2.6, (x, y, a, l, k) => {
+    const h = land(x, y); kit.box('#7d6a58', x, y, h - 0.6, l + 0.05, 0.35, 2.3, a); kit.box('#94836f', x, y, h + 1.7, l + 0.05, 0.45, 0.12, a);
+    if (k % 4 === 1) for (const v of [-0.7, 0.1, 0.8]) bush(kit, x + Math.cos(a) * v + Math.sin(a) * 0.3, y + Math.sin(a) * v - Math.cos(a) * 0.3, h + 0.9 - v * 0.3, 0.5, k);
+  });
+
+  // School of Communication: a high glass and steel roof over the drive, broad steps into the open hall, a ramp behind a low white wall
+  {
+    const f = [-190.4, -402.2], a = Math.atan2(-8, 9), at = (u, v) => [f[0] + Math.cos(a) * u - Math.sin(a) * v, f[1] + Math.sin(a) * u + Math.cos(a) * v], h = land(...at(0, -2)), roof = h + 5.6;
+    kit.box('#4d5559', ...at(0, 0.1), h, 10.6, 0.4, 4.3, a);
+    for (let u = -4.6; u < 5; u += 1.55) { kit.box('#7f97a3', ...at(u, -0.12), h + 0.6, 1.3, 0.06, 2.4, a); kit.box('#c9cfd1', ...at(u + 0.775, -0.14), h + 0.6, 0.12, 0.08, 3.7, a); } kit.box('#e9ebea', ...at(0, -0.1), h + 4.3, 11, 0.5, 0.4, a);
+    for (let k = 0; k < 4; k++) kit.box('#b9b7b0', ...at(1.6, -0.5 - k * 0.35), h, 5.6, 0.36, 0.6 - k * 0.15, a);
+    kit.box('#7a2f2a', ...at(4.6, -0.6), h, 1.4, 0.8, 1.2, a); kit.box('#2f5f8f', ...at(5.9, -0.7), h, 1.1, 1.4, 4.2, a);
+    const fan = [[-6.4, -0.4], [5.8, -0.4], [5.2, -13.4], [-9.6, -10.6]];   // the four corners of the roof
+    const span = (t) => [0, 1].map((e) => { const p = fan[e], q = fan[3 - e]; return at(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t); });
+    for (let k = 0; k <= 60; k++) { const [p, q] = span(k / 60); kit.bar('#aeb5b9', [...p, roof + 0.35], [...q, roof + 0.35], 0.06, null, 0.16); }
+    for (const t of [0, 0.33, 0.66, 1]) { const [p, q] = span(t); kit.bar('#8b9499', [...p, roof], [...q, roof], 0.3, null, 0.2); }
+    for (const e of [0, 0.5, 1]) { const mix = (t) => { const [p, q] = span(t); return [p[0] + (q[0] - p[0]) * e, p[1] + (q[1] - p[1]) * e, roof + 0.15]; }; kit.bar('#8b9499', mix(0), mix(1), 0.25, null, 0.18); }
+    for (const [u, v] of [[-5, -2.6], [4.6, -2.6], [-8.2, -9.6], [4.4, -12.2]]) { const p = at(u, v), g = land(...p); kit.add(CYL, '#e4e6e6', ...p, (g + roof) / 2, 0.24, roof - g, 0.24); }
+    const wall = [at(-5.6, -1.4), at(-8.4, -3), at(-12, -3.6)];
+    along(wall, 1.2, (x, y, b, l, k) => { const g = land(x, y); kit.box('#eceeed', x, y, g - 0.4, l + 0.1, 0.25, 1.15, b); bush(kit, x - Math.sin(b) * -0.7, y + Math.cos(b) * -0.7, g + 0.4, 0.5, k); });
+  }
+
+  // The Wave's north end: grey ribbed mesh round the corner, yellow walls with dark windows, a concrete plant house with mesh on top
+  {
+    const a = rad(-15.4), c = [940.2, 443.2], u = [Math.cos(a), Math.sin(a)], v = [-u[1], u[0]], at = (s, t) => [c[0] + u[0] * s + v[0] * t, c[1] + u[1] * s + v[1] * t], g = land(...at(1, 2)), top = g + 15.2;
+    kit.box('#6b757d', ...at(2.3, -7.5), g - 1, 0.5, 15.4, top - g + 1, a);
+    for (let h = g + 0.3; h < top; h += 0.45) kit.box('#505a62', ...at(2.62, -7.5), h, 0.16, 15.4, 0.14, a);
+    for (const t of [-15, -7.5, 0]) kit.box('#c4c8ca', ...at(2.75, t), g, 0.3, 0.3, top - g, a);
+    kit.box('#dfb978', ...at(-8, 1.6), g - 1, 20, 3, top - g, a); kit.box('#6b757d', ...at(2.1, 1.6), g - 1, 0.4, 3.1, top - g, a);
+    for (const h of [5.4, 9.2]) for (const s of [-1, -5, -9, -13]) { kit.box('#3a2f2a', ...at(s, 3.12), g + h, 3, 0.12, 1.7, a); for (const w of [-0.75, 0, 0.75]) kit.box('#7a5a44', ...at(s + w, 3.2), g + h, 0.08, 0.08, 1.7, a); }
+    const p = at(-12.5, 10.6); kit.box('#c3c5c2', ...p, g - 1, 21, 13, 10.4, a); kit.box('#8d979c', ...p, g + 9.4, 21, 13, 3.2, a);
+    for (let k = -5; k <= 5; k++) for (const e of [-6.55, 6.55]) kit.box('#c4c8ca', p[0] + u[0] * k * 2.05 + v[0] * e, p[1] + u[1] * k * 2.05 + v[1] * e, g + 9.4, 0.12, 0.1, 3.3, a);
+    kit.box('#454b4e', p[0] + u[0] * 10.5, p[1] + u[1] * 10.5, g, 0.15, 3.6, 3.4, a);
+    along([at(4.4, -9), at(4.4, 2.6)], 1.1, (x, y, b, l, k) => { bush(kit, x, y, land(x, y) + 0.4, 0.95, k); });
+    along([[947.5, 463], [947, 480]], 2.4, (x, y, b, l) => { const h = land(x, y); kit.box('#8d979c', x, y, h, l, 0.08, 2.9, b); kit.box('#c4c8ca', x, y, h, 0.12, 0.12, 3, b); });
   }
 }

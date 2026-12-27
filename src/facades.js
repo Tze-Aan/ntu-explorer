@@ -38,7 +38,7 @@ export const FACES = {
   // The long curved side towards Nanyang Link is blue glass above a white ground floor.
   'School of Physical and Mathematical Sciences': { tint: '#f1f2f0', part: (p, q) => (p[1] < -395 && q[1] < -395 && p[0] > 15 && p[0] < 100 ? 'glass' : p[0] > 70 && p[0] < 78 && q[0] < 45 && q[1] > -330 ? 'curtain' : p[0] < 34 && p[1] > -330 && q[0] < 0 ? 'slatglass' : p[0] > 104 && p[1] < -440 ? (long(p, q) ? 'wide' : 'plain') : null), foot: '#eceeed', lobby: { glass: [[19.1, -407.0], [22.7, -408.3], [25.4, -410.1], [27.4, -413.0], [28.3, -415.4]], stone: [[28.3, -415.4], [25.4, -418.2]], tall: 6.6 } },
 };
-FACES['Nanyang Business School at Wee Cho Yaw Plaza'] = { wall: 'gaia', part: (p, q) => (p[1] > -298 && q[1] > -298 && Math.abs(p[0] - q[0]) > 8 ? 'slits' : null) };
+FACES['Nanyang Business School at Wee Cho Yaw Plaza'] = { wall: 'gaia', part: (p, q) => (Math.abs(p[0] - q[0]) <= 8 ? null : p[1] > -298 && q[1] > -298 ? 'slits' : Math.max(p[1], q[1]) < -455 && q[0] - p[0] > 12 ? 'plain' : null) };
 // The first school blocks, N1 to N4 and S1 to S4: open corridors behind long white ledges on every floor of the long sides.
 const LEDGES = { tint: '#eff1f2', ledges: true, part: (p, q) => (long(p, q) ? 'corridor' : 'plain') };
 for (const name of ['School of Mechnical and Aerospace Engineering', 'College of Computing and Data Science', 'School of Civil and Environmental Engineering', 'Asian School of the Environment',
@@ -64,14 +64,19 @@ const AT = [
 ];
 const LILAC = { wall: 'wide', tint: '#c6b4b6', skirts: '#b4543c' };                                 // Nanyang View, lower end: pale lilac flats
 for (const [x, y] of [[629, 754], [638, 750], [652, 753], [661, 750], [652, 784], [660, 788], [666, 794]]) AT.push([x, y, LILAC]);
-const inside = (r, x, y) => { let odd = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) odd = !odd; return odd; };
+export const inside = (r, x, y) => { let odd = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) odd = !odd; return odd; };
 // Nanyang View: white flats with long dark windows and a tiled ledge over them.
 const VIEW = { wall: 'wide', tint: '#f3f3f1', skirts: '#b4543c' };
-const inView = (b) => b.style === 'hall' && !b.name && b.rings[0].every(([x, y]) => x > 680 && x < 830 && y > 730 && y < 865) && b.rings[0].reduce((s, p, i, r) => { const q = r[(i + 1) % r.length]; return s + (p[0] * q[1] - q[0] * p[1]) / 2; }, 0) ** 2 < 200 ** 2;
+export const inView = (b) => b.style === 'hall' && !b.name && b.rings[0].every(([x, y]) => x > (y > 793 ? 655 : 680) && x < 830 && y > 730 && y < 865) && b.rings[0].reduce((s, p, i, r) => { const q = r[(i + 1) % r.length]; return s + (p[0] * q[1] - q[0] * p[1]) / 2; }, 0) ** 2 < 200 ** 2;
+// The long sides of those flats are plain, with one bay window (src/details.js); the windows are on the short sides.
+export const longSide = (b) => {
+  let c = 0, s = 0; b.rings[0].forEach((p, i, r) => { const q = r[(i + 1) % r.length], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); if (l < 5) return; const a = 2 * Math.atan2(dy, dx); c += Math.cos(a) * l ** 3; s += Math.sin(a) * l ** 3; });
+  const t = Math.atan2(s, c) / 2; return (p, q) => Math.abs(Math.cos(Math.atan2(q[1] - p[1], q[0] - p[0]) - t)) > 0.8;
+};
 // Nanyang Heights: cream towers. Tall dark windows with orange between them on the ends of the wings, orange boxes under the small windows.
 const HEIGHTS = { wall: 'orangebox', tint: '#f4efe6', ends: [5.8, 9], part: (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > 5.8 && l < 9 ? 'plain' : null; } };
 const onHeights = (b) => b.style === 'tower' && b.rings[0].every(([x, y]) => x > 510 && x < 725 && y > 545 && y < 715);
-export const face = (b) => (onHeights(b) ? HEIGHTS : inView(b) ? VIEW : null) ?? AT.find(([x, y]) => inside(b.rings[0], x, y))?.[2] ?? FACES[b.name] ?? null;
+export const face = (b) => (onHeights(b) ? HEIGHTS : inView(b) ? { ...VIEW, part: ((long) => (p, q) => (long(p, q) ? 'plain' : null))(longSide(b)) } : null) ?? AT.find(([x, y]) => inside(b.rings[0], x, y))?.[2] ?? FACES[b.name] ?? null;
 
 // One storey of wall on a 256 x 256 picture, 4 m wide. pane draws glass, lines draws upright bars.
 export const PATTERNS = {

@@ -922,7 +922,7 @@ for t, line in zip(tracks, rail):
             q = t.interpolate(d + shift)
             if not keep_off.intersects(q): piers.append([round(q.x, 1), round(q.y, 1), round(land.at(q.x, q.y), 1), line[min(len(line) - 1, int((d + shift) / t.length * (len(line) - 1)))][2]]); break
 for x, y, *_ in piers: block_out(g.Point(x, y).buffer(1), -99, 99, .6)
-roofs = shapely.union_all([g.Point(-299, 64).buffer(5), g.LineString([(-296, 56), (-286, 50), (-265, 50)]).buffer(3.5), *[real.rect(x, y, l + 2, w + 2, math.degrees(a)) for x, y, l, w, a, *_ in shelters]])
+roofs = shapely.union_all([g.Point(-299, 64).buffer(5), real.P([(-204, -400), (-186, -400), (-186, -417), (-204, -417)]), g.LineString([(940, 448), (948, 451)]).buffer(4), g.LineString([(-296, 56), (-286, 50), (-265, 50)]).buffer(3.5), *[real.rect(x, y, l + 2, w + 2, math.degrees(a)) for x, y, l, w, a, *_ in shelters]])
 trees = [t for t in trees if not roofs.contains(g.Point(t[0], t[1]))]
 json.dump({'shelters': shelters, 'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, 'grid': [rle(r) for r in grid.tolist()], 'under': {str(j): rle(r) for j, r in enumerate(g2.tolist()) if any(r)},
            'links': [[j * nx + i, b * nx + a] for (j, i), out in links.items() for b, a in out], 'buildings': buildings,
