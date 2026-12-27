@@ -5,8 +5,8 @@ import { inside as within, inView, longSide } from './facades.js';
 
 const RAIL = '#8f989c', WHITE = '#eceeed';
 
-// Covered walks with a flat dark roof on thin posts: beside the health centre.
-export const flatWalk = (line) => Math.abs(line[0][0] - 143.6) < 1 && Math.abs(line[0][1] + 3.4) < 1;
+// Covered walks with a flat dark roof on thin posts: beside the health centre and along Nanyang Circle.
+export const flatWalk = (line) => Math.abs(line[0][0] - 143.6) < 1 && Math.abs(line[0][1] + 3.4) < 1 || Math.abs(line[0][0] - 554.4) < 1 && Math.abs(line[0][1] - 89.6) < 1;
 
 export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) {
   const land = (x, y) => campus.land(x, y), rad = (d) => (d * Math.PI) / 180;
@@ -19,6 +19,7 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
     const h = land(x, y); kit.box(color, x, y, h + 1.02, l, 0.07, 0.07, a); kit.box(color, x, y, h + 0.12, l, 0.05, 0.05, a);
     for (let u = -0.5; u < 0.49; u += 1 / 12) kit.box(color, x + Math.cos(a) * u * l, y + Math.sin(a) * u * l, h, 0.05, 0.05, 1.02, a);
   });
+  const railing2 = (at, from, to, v, h, a) => { const len = to - from; kit.box(RAIL, ...at((from + to) / 2, v), h + 1, len, 0.06, 0.06, a); for (let u = from; u < to; u += 0.25) kit.box(RAIL, ...at(u, v), h, 0.04, 0.04, 1, a); };
   // A square stair tower against a block: plain sides, a few small windows, a little roof edge.
   const tower = ({ at: [x, y], turn, wide, deep, low, top, color, base, rows = 2, cols = 2 }) => {
     const a = rad(turn), put = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v];
@@ -353,5 +354,43 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
     const h = Math.max(land(...at(0, 1)), land(...at(len, 1)));
     kit.box('#7d776e', ...at(len / 2, 0.06), h - 1, len, 0.12, 3.7, a); kit.box('#f4efe6', ...at(len / 2, 0.25), h + 2.7, len + 0.4, 0.5, 0.45, a);
     const c = Math.max(2, Math.round(len / 3.4)); for (let k = 0; k <= c; k++) kit.add(CYL, '#f4efe6', ...at(len * k / c, 0.25), h + 1, 0.24, 3.6, 0.24);
+  }
+
+  // School of Biological Sciences: a tall blank slab stands in front of the end of the laboratories, on legs, with a roof frame over it
+  {
+    const p = [-166.6, -109], q = [-163.9, -123.3], len = Math.hypot(q[0] - p[0], q[1] - p[1]), a = Math.atan2(q[1] - p[1], q[0] - p[0]), n = [-Math.sin(a), Math.cos(a)], top = 17.4;
+    const at = (u, v) => [p[0] + Math.cos(a) * u + n[0] * v, p[1] + Math.sin(a) * u + n[1] * v], foot = land(...at(5, 3.6));
+    kit.box('#b9bdc0', ...at(len - 3.8, 3.6), foot + 5, 7.4, 0.9, top - foot - 5, a); kit.box('#8d9499', ...at(len - 7.7, 3.6), foot + 5, 0.5, 1, top - foot - 5, a);
+    kit.box('#bfc3c6', ...at(len - 0.3, 1.9), foot + 5, 0.9, 4.2, top - foot - 5, a);
+    for (const u of [len - 6.6, len - 1]) kit.box('#c4c8ca', ...at(u, 3.6), land(...at(u, 3.6)) - 0.3, 1.2, 0.9, foot + 5.4 - land(...at(u, 3.6)), a);
+    for (const u of [0.4, len - 0.4]) kit.box('#c9cdcf', ...at(u, 2), top, 0.9, 5.2, 0.8, a);
+    kit.box('#c9cdcf', ...at(len / 2, 4.6), top, len, 0.9, 0.8, a);
+    kit.box('#c4c8ca', ...at(0.6, 4.4), land(...at(0.6, 4.4)) - 0.3, 1.1, 1.1, top - land(...at(0.6, 4.4)) + 0.3, a);
+  }
+
+  // Hall 13, Block 64: the blue stair block at the north corner, round balconies beside it, red-leaved plants
+  {
+    const b = campus.buildings.find((o) => o.name === 'Blk 64');
+    for (const [p, q] of [[[64.5, 712.8], [59, 717.5]], [[59, 717.5], [56.2, 714]]]) {
+      const len = Math.hypot(q[0] - p[0], q[1] - p[1]), a = Math.atan2(q[1] - p[1], q[0] - p[0]), x = (p[0] + q[0]) / 2 + Math.sin(a) * 0.12, y = (p[1] + q[1]) / 2 - Math.cos(a) * 0.12;
+      kit.box('#f4efe6', x, y, b.ground - 0.5, len + 0.3, 0.3, b.top - b.ground + 0.4, a); kit.box('#4a8fdc', x + Math.sin(a) * 0.02, y - Math.cos(a) * 0.02, b.ground + 2.9, len + 0.34, 0.3, b.top - b.ground - 6, a);
+    }
+    for (let h = b.top - 3.5; h > b.ground + 2; h -= 3.3) { kit.add(CYL, '#efe8da', 53.6, 715.4, h + 0.45, 1.45, 1.1, 1.45); kit.add(CYL, '#8f8a80', 53.6, 715.4, h + 1.01, 1.25, 0.04, 1.25); }
+    for (let k = 0; k < 7; k++) { const x = 53.4 + k * 0.95, y = 719 + (k % 2) * 0.6; kit.add(LEAF, k % 3 ? '#a3476a' : '#7f3552', x, y, land(x, y) + 0.45, 0.55, 0.6, 0.55, k); }
+  }
+
+  // Hall 11: the low front has an open walk behind white pillars, on a dark stone foot, with steps at the end
+  {
+    const p = [493.9, 988.1], q = [470.2, 978.9], len = Math.hypot(q[0] - p[0], q[1] - p[1]), a = Math.atan2(q[1] - p[1], q[0] - p[0]), n = [Math.sin(a), -Math.cos(a)];
+    const at = (u, v) => [p[0] + Math.cos(a) * u + n[0] * v, p[1] + Math.sin(a) * u + n[1] * v], b = campus.buildings.find((o) => o.style === 'redhall' && Math.abs(o.top - o.ground - 5.4) < 0.4 && within(o.rings[0], 480, 980));
+    if (b) {
+      const top = b.top, floor = top - 3.5;
+      kit.box('#e9e4da', ...at(len / 2, 0.1), floor, len, 0.2, 3.5, a); kit.box('#6d675f', ...at(len / 2, 0.22), floor + 0.05, len - 1, 0.1, 2.7, a);
+      kit.box('#4d4b4a', ...at(len / 2, 0.8), b.ground - 1, len, 1.6, floor - b.ground + 1, a); kit.box('#f4f0e8', ...at(len / 2, 0.8), top - 0.7, len + 0.3, 1.9, 0.8, a);
+      for (let k = 0; k <= 7; k++) { kit.box('#f4f0e8', ...at(0.4 + (len - 0.8) * k / 7, 1.3), floor, 0.6, 0.6, 2.9, a); kit.box('#4d4b4a', ...at(0.4 + (len - 0.8) * k / 7, 1.3), floor, 0.66, 0.66, 0.8, a); }
+      railing2(at, 0.4, len - 0.4, 1.4, floor, a);
+      for (const u of [1.6, 7.6, 13.6, 19.6]) kit.box('#3f5a52', ...at(u, 0.3), floor, 1, 0.08, 2.1, a);
+      const g = land(...at(len - 3, 2.6)); for (let k = 0; k < 8; k++) kit.box('#c9c4b8', ...at(len - 1 - k * 0.42, 2.3), g - 0.2, 0.42, 1.2, Math.max(0.2, (floor - g) * (1 - k / 8) + 0.2), a);
+    }
   }
 }
