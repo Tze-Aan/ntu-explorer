@@ -624,7 +624,8 @@ for wide, pts, *color in real.HALLS['walks']:
     print('tiled walk', round(l.length), 'm,', len(posts), 'posts, in a building:', round(l.intersection(built).length, 1))
 
 # ---- Trees -------------------------------------------------------------------
-free = area.difference(unary_union([real.HALL_CLEAR, *[g.LineString(w[1]).buffer(w[0] / 2 + 2.5) for w in walks], *[g.LineString([w[1:3], w[3:]]).buffer(1.5) for w in real.HALLS['walls']], real.LAYBY.buffer(1), built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), cycle.buffer(1.5), water.buffer(2), pitch, parking, plaza, bands, *[l.buffer(1.6) for _, l in beside], *[g.Point(p[:2]).buffer(2) for p in lamps], sporty.buffer(5), dirt, works, motorway.buffer(5), real.box(-323, 538, -263, 580), *real.LAWN, unary_union([t.buffer(6) for t in tracks] + [s.buffer(3) for s in stations if not s.intersects(real.PIT)])]))
+buslines = [g.LineString(r['line']).buffer(3.2) for r in json.load(open('data/buses.json'))]         # no trunks in the way of a bus
+free = area.difference(unary_union([real.HALL_CLEAR, *buslines, *[g.LineString(w[1]).buffer(w[0] / 2 + 2.5) for w in walks], *[g.LineString([w[1:3], w[3:]]).buffer(1.5) for w in real.HALLS['walls']], real.LAYBY.buffer(1), built.buffer(4), hive.buffer(6), road.buffer(2.2), path.buffer(1.8), cycle.buffer(1.5), water.buffer(2), pitch, parking, plaza, bands, *[l.buffer(1.6) for _, l in beside], *[g.Point(p[:2]).buffer(2) for p in lamps], sporty.buffer(5), dirt, works, motorway.buffer(5), real.box(-323, 538, -263, 580), *real.LAWN, unary_union([t.buffer(6) for t in tracks] + [s.buffer(3) for s in stations if not s.intersects(real.PIT)])]))
 fp, wp = prep(free), prep(wood.buffer(1)) if not wood.is_empty else None
 trees, cells, FOREST = [], {}, 7.6
 # Tall conifers on the lawn by the Administration Building
@@ -650,9 +651,9 @@ for v in holes:                              # tall trees between the wings of t
     L = max(math.dist(a, b) for a, b in zip(v.exterior.coords, v.exterior.coords[1:]))
     for t_ in np.arange(-L / 2 + 3, L / 2 - 2, 6): trees.append([round(v.centroid.x + t_ * u, 1), round(v.centroid.y + t_ * u, 1), round(random.uniform(1.3, 1.6), 2), 0])
 for s, p, _ in lands:
-    if p['class'] == 'tree' and area.contains(s): add_tree(s.x, s.y, 2)
+    if p['class'] == 'tree' and area.contains(s) and not any(l.contains(s) for l in buslines): add_tree(s.x, s.y, 2)
 # Street trees: Street View shows rain trees along nearly every campus road, a few steps from the kerb
-near_road = prep(area.difference(unary_union([rect(100, -310, 160, -262), real.HALL_CLEAR, built.buffer(4.5), hive.buffer(6), road.buffer(2.1), path.buffer(.9), cycle.buffer(.9), water.buffer(2), pitch, parking, plaza, bands, sporty.buffer(3), dirt, works, motorway.buffer(2.5), *[l.buffer(2.6) for _, l in beside], *[g.LineString(w[1]).buffer(w[0] / 2 + 2) for w in walks], *[g.Point(p[:2]).buffer(2.2) for p in lamps], *[t.buffer(6) for t in tracks]])))
+near_road = prep(area.difference(unary_union([*buslines, rect(100, -310, 160, -262), real.HALL_CLEAR, built.buffer(4.5), hive.buffer(6), road.buffer(2.1), path.buffer(.9), cycle.buffer(.9), water.buffer(2), pitch, parking, plaza, bands, sporty.buffer(3), dirt, works, motorway.buffer(2.5), *[l.buffer(2.6) for _, l in beside], *[g.LineString(w[1]).buffer(w[0] / 2 + 2) for w in walks], *[g.Point(p[:2]).buffer(2.2) for p in lamps], *[t.buffer(6) for t in tracks]])))
 kerbside = 0
 for q in polys(road.buffer(2.9)) + polys(motorway.buffer(4)):
     for r in [q.exterior, *q.interiors]:
