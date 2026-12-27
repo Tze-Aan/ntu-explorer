@@ -528,6 +528,7 @@ for f in found:
     if key in middles: colour = '#8a7a68'
     if name in ('Nanyang Executive Center, west wing', 'Nanyang Executive Center, front wing', 'Campus Club House, restaurant'): kind, colour = 'flat', '#9a5246'
     if q.contains(g.Point(572, 1052)): kind, colour = 'flat', '#cbbfb8'                      # the arcade wing of Hall 11
+    if q.contains(g.Point(961, 1188)) or q.contains(g.Point(937, 1172)): kind, colour = 'flat', '#d3d6d3'    # service houses at the north gate
     if name in ('Nanyang Executive Center, terrace', 'Nanyang Executive Center, round hall'): kind, colour = 'flat', '#d8cfc0'
     m = list(whole[key].minimum_rotated_rectangle.exterior.coords) if key in whole else None
     buildings.append({'name': name, 'style': style, 'colour': colour, 'around': m and [[round(v, 1) for v in p] for p in m[:4]], 'roof': pitched(q, top, deepest=3.4 if real.mansard(q) else 16, tidy=style == 'brownhall') if kind == 'tile' and not over and q.area > 60 else None, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over or key in second else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
@@ -634,6 +635,9 @@ trees, cells, FOREST = [], {}, 7.6
 # Tall conifers on the lawn by the Administration Building
 for x, y in ((-46, -92), (-44, -98), (-47, -103), (-42, -107), (-39, -94), (-45, -112)):
     if g.Point(x, y).distance(built) > 1.5: trees.append([x, y, 1.0, 3])
+# and the thick trees behind the workshop yard at 73 Nanyang Drive
+for x, y, k in ((224, 408, 3), (228, 402, 0), (229, 412, 1), (224, 416, 0), (233, 406, 3), (227, 394, 1), (232, 398, 0), (219, 417, 3), (236, 414, 0)):
+    if g.Point(x, y).distance(built) > 1.5: trees.append([x, y, 1.1, k])
 for q in polys(strips):                      # shade trees between the rows of parked cars
     r = list(q.minimum_rotated_rectangle.exterior.coords); a, b = max(zip(r, r[1:]), key=lambda e: math.dist(*e)); L = math.dist(a, b)
     mid = (sum(p[0] for p in r[:4]) / 4, sum(p[1] for p in r[:4]) / 4); way = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
@@ -922,7 +926,7 @@ edge = road.buffer(-.35); quiet = motorway.buffer(1).union(road_named('Nanyang C
 yellow = unary_union([edge.difference(edge.buffer(-.14)), edge.buffer(-.34).difference(edge.buffer(-.48))]).difference(quiet)
 # Thin rings round whole blocks are hard to fill, so the lines are cut into 60 m pieces.
 yellow = unary_union([g.Polygon()]) if yellow.is_empty else g.MultiPolygon([q for x in range(W, E, 60) for y in range(S, N, 60) for q in polys(yellow.intersection(g.box(x, y, x + 60, y + 60)))])
-BRICK = unary_union([g.box(-300, S, 420, 430), g.box(495, 270, 514, 345)])      # red brick paths on the main campus, grey ones round the halls
+BRICK = unary_union([g.box(-300, S, 420, 430), g.box(495, 270, 514, 345), g.box(560, 300, 668, 372), g.box(636, 610, 700, 735)])      # red brick paths on the main campus, grey ones round the halls
 dashes = []; red = real.RED_ROAD.union(real.BRICK_ROAD)          # no centre line on the brick roads
 for s in centre:
     s = s.intersection(area)
