@@ -466,4 +466,20 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
     for (const [u, w] of [[4, 2.6], [9, 3.2], [12, 2.2], [15, 3]]) { const [x, y] = at(u, w), h = land(x, y); kit.add(CYL, '#a39a88', x, y, h + 3.6, 0.19, 7.4, 0.19); for (let k = 0; k < 11; k++) { const t = k * 0.571 + u; kit.bar(k % 2 ? '#5f8f3a' : '#4c7a30', [x, y, h + 7.2], [x + Math.cos(t) * 2, y + Math.sin(t) * 2, h + 6.6 + (k % 3) * 0.7], 0.1, null, 0.8); } }
     for (let u = 1; u < len + 1; u += 0.9) { const [x, y] = at(u, 3.9); kit.add(LEAF, '#6b9a35', x, y, land(x, y) + 0.3, 0.6, 0.6, 0.5, u); const [s, t] = at(u, 1.6); kit.add(LEAF, Math.round(u * 3) % 5 ? '#4f8a35' : '#a8475a', s, t, land(s, t) + 0.6, 0.7, 1.2, 0.7, u); }
   }
+
+  // Graduate Hall 2: a ceiling of timber slats on grey posts over the drive, the open floor behind it
+  {
+    const x = 547.4, y = 1140.6, l = 12, w = 10.6, h = land(545, 1141) + 4.4;
+    kit.box('#8d9092', x, y, h + 0.35, l, w, 0.35, 0); for (let k = 0; k < 30; k++) kit.box(k % 2 ? '#c98f4e' : '#b67d40', x - l / 2 + 0.3 + k * (l - 0.6) / 29, y, h, 0.17, w - 0.2, 0.34, 0);
+    for (const [px, py] of [[545.2, 1137], [551.6, 1137], [545.2, 1144.6], [551.6, 1144.6]]) { const g = land(px, py); kit.box('#8f9496', px, py, g - 0.3, 0.32, 0.32, h - g + 0.4, 0); }
+    const wall = 1134.6, g = land(547, 1134) - 0.4; kit.box('#33363a', 547.4, wall + 0.1, g, 11.6, 0.3, h - g, 0);
+    for (const px of [541.6, 544.4, 549.8, 553.2]) kit.box('#74787a', px, wall + 0.25, g, 0.5, 0.5, h - g, 0); kit.box('#d9dcd9', 547.2, wall + 0.28, g + 1.4, 3.6, 0.1, 1.1, 0); for (const px of [546.2, 547.2, 548.2]) kit.box('#74787a', px, wall + 0.32, g + 1.4, 0.12, 0.1, 1.1, 0); kit.box('#e0ae33', 551.6, wall + 0.6, g + 0.4, 0.3, 0.3, 1.1, 0);
+  }
+
+  // Block 18: a low stone garden wall with a clipped hedge between the road and the lawn
+  {
+    const line = [[767.5, -99], [770.5, -88], [772.5, -76], [773.5, -63]];
+    along(line, 1.5, (x, y, a, l, k) => { const g = land(x, y); kit.box(k % 2 ? '#857b6b' : '#7a7164', x, y, g - 0.4, l + 0.05, 0.45, 1.05, a); kit.box('#a0967f', x, y, g + 0.65, l + 0.05, 0.5, 0.08, a); });
+    along(line, 1, (x, y, a, l, k) => { const X = x - Math.sin(a) * 0.9, Y = y + Math.cos(a) * 0.9; kit.add(LEAF, k % 2 ? '#7fae3a' : '#6d9c35', X, Y, land(X, Y) + 0.55, 0.75, 0.9, 0.6, k); });
+  }
 }
