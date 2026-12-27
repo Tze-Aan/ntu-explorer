@@ -10,7 +10,7 @@ export const FACES = {
   'School of Biological Sciences': { wall: 'ribbons', tint: '#e1e4e7' },
   'New Innovation Centre': { wall: 'plainband', tint: '#eeefed', ledges: { deep: 0.8, high: 1.5 }, lift: 4.4 },
   'School of Chemical and Biomedical Engineering (SCBE - CBE)': { wall: 'recessed', tint: '#dfe3e8', lift: 4.6, part: (p, q) => (Math.max(p[0], q[0]) < -274 && Math.max(p[1], q[1]) < -22 && !long(p, q) ? 'curtain' : null) },      // a round corner of dark glass
-  'Lee Kong Chian School of Medicine (Yunan Campus)': { podium: true },
+  'Lee Kong Chian School of Medicine (Yunan Campus)': { podium: true, wall: 'steelglass', tint: '#f4f6f7' },
   'The Wave Sport Hall': { wall: 'slats', tint: '#e9e4dc', decks: true },
   'South Spine, road end': { wall: 'lkc', tint: '#e3e3df' },
   'South Spine, road side': { wall: 'slab', tint: '#eeeeea', garage: true },
@@ -99,6 +99,9 @@ export const PATTERNS = {
   squares(g, pane) {                           // white wall, small square windows in deep blue
     g.fillStyle = 'rgba(60,70,80,.12)'; g.fillRect(0, 0, 256, 3);
     for (const x of [28, 156]) { pane(x, 88, 74, 76, '#3b78b4', '#1f4468'); g.fillStyle = '#e8ecef'; g.fillRect(x + 35, 88, 4, 76); g.fillRect(x, 124, 74, 4); }
+  },
+  steelglass(g, pane, lines) {                 // big pale panes that mirror the sky, thin dark joints
+    pane(0, 0, 256, 256, '#c3cdd2', '#8d9aa1'); lines([0, 128], 4, 0, 256, '#3f474c'); g.fillStyle = '#3f474c'; g.fillRect(0, 0, 256, 4); g.fillRect(0, 128, 256, 4); g.fillStyle = 'rgba(40,46,50,.22)'; g.fillRect(0, 132, 256, 60);
   },
   curtain(g, pane) {                           // dark blue glass, a thin silver rail every metre
     pane(0, 0, 256, 256, '#3d6f86', '#1d3c4c'); g.fillStyle = '#c4ccd0'; for (const y of [0, 64, 128, 192]) g.fillRect(0, y, 256, 5); g.fillStyle = 'rgba(200,210,214,.45)'; for (const x of [0, 128]) g.fillRect(x, 0, 3, 256);

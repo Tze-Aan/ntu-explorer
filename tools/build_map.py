@@ -896,6 +896,9 @@ for s, p, _ in load('segment'):
         for q in ([l] if l.geom_type == 'LineString' else getattr(l, 'geoms', [])):
             if q.geom_type == 'LineString' and q.length > 8: covered.append([[round(x, 1), round(y, 1)] for x, y in q.simplify(.4).coords])
 covered = [l for l in covered if g.LineString(l).distance(g.Point(82.6, -233.5)) > 1]      # a dark red porch stands there instead
+# along Nanyang Circle the walk stands beside the road, not over it
+BESIDE = {(551.8, 84.8): (554.4, 89.6), (561.6, 81.6): (564.2, 86.4), (581.9, 70.8): (584.6, 75.6), (599.3, 59.9): (602.2, 64.5), (608.2, 53.1): (611.6, 57.4), (618.7, 43.2): (622.8, 46.6), (623.5, 37.2): (627.4, 39.6)}
+covered = [[list(BESIDE.get(tuple(p), p)) for p in l] for l in covered]
 covered += [[list(p) for p in l] for l in real.COVERED]
 def shapes(s, tol=.25):
     s = s.simplify(tol)
@@ -922,7 +925,7 @@ for t, line in zip(tracks, rail):
             q = t.interpolate(d + shift)
             if not keep_off.intersects(q): piers.append([round(q.x, 1), round(q.y, 1), round(land.at(q.x, q.y), 1), line[min(len(line) - 1, int((d + shift) / t.length * (len(line) - 1)))][2]]); break
 for x, y, *_ in piers: block_out(g.Point(x, y).buffer(1), -99, 99, .6)
-roofs = shapely.union_all([g.Point(-299, 64).buffer(5), real.P([(-204, -400), (-186, -400), (-186, -417), (-204, -417)]), g.LineString([(940, 448), (948, 451)]).buffer(4), g.LineString([(-296, 56), (-286, 50), (-265, 50)]).buffer(3.5), *[real.rect(x, y, l + 2, w + 2, math.degrees(a)) for x, y, l, w, a, *_ in shelters]])
+roofs = shapely.union_all([g.Point(-299, 64).buffer(5), g.Point(-160, -115).buffer(9), g.Point(57, 722).buffer(7), real.P([(-204, -400), (-186, -400), (-186, -417), (-204, -417)]), g.LineString([(940, 448), (948, 451)]).buffer(4), g.LineString([(-296, 56), (-286, 50), (-265, 50)]).buffer(3.5), *[real.rect(x, y, l + 2, w + 2, math.degrees(a)) for x, y, l, w, a, *_ in shelters]])
 trees = [t for t in trees if not roofs.contains(g.Point(t[0], t[1]))]
 json.dump({'shelters': shelters, 'rail': rail, 'piers': piers, 'bounds': [W, S, E, N], 'cell': CELL, 'grid': [rle(r) for r in grid.tolist()], 'under': {str(j): rle(r) for j, r in enumerate(g2.tolist()) if any(r)},
            'links': [[j * nx + i, b * nx + a] for (j, i), out in links.items() for b, a in out], 'buildings': buildings,

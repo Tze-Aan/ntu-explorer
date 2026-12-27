@@ -6,7 +6,7 @@ import { PHONE } from './config.js';
 import { halls, hallLook } from './halls.js';
 import { face, PATTERNS, facadeParts } from './facades.js';
 import { landmarks, sportsGround } from './landmarks.js';
-import { details } from './details.js';
+import { details, flatWalk } from './details.js';
 import { dress, fadeNear, skyDome, seeThrough, nearest, tick, SUN, HAZE, toned } from './looks.js';
 
 export const FLOOR = 3.8;       // height of one storey
@@ -44,7 +44,7 @@ export async function buildWorld(scene, campus, pause = async () => {}) {
   const hip = (b, z, rise, color = '#8f5c4d') => { const g = bucket(); hipRoof(g, b, z, rise, 0.9); g.nor = []; scene.add(toMesh(g, lambert({ color, map: tiles, side: THREE.DoubleSide }, 'wall'), { cast: true })); };
   halls(campus, { scene, kit, lambert, canvasTexture, CYL, LEAF, hip });
   landmarks(campus, { box, scene, kit, toMesh, bucket, addFlat, lambert, canvasTexture, wallTexture, bush, CYL, BLOCK, LEAF, hip });
-  details(campus, { scene, kit, bush, canvasTexture, CYL });
+  details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF });
   linkway(campus, kit);
   coveredWalks(scene, campus, kit);
   carParks(campus, kit);
@@ -644,7 +644,7 @@ function buildings(scene, campus, kit) {
     const own = face(b), look = own ?? hallLook(b), pattern = look.wall ?? (style === 'tower' && !SLABS.test(b.name ?? '') ? 'flats' : WALL[style] ?? style), tall = b.top - b.ground > 7, end = look.ends && new THREE.Color(look.ends);
     const side = (p, q, len) => {                  // some sides of a hall are open corridors or blank painted walls
       const other = own?.part?.(p, q); if (other) return { to: walls[other] ??= bucket() };
-      if (HALL.has(style) && (tall || look.open !== undefined) && look.wall !== 'louvre' && (b.roof || look.gallery) && len > 7 && (faces(b, p, q, len) || (look.open !== undefined && Math.cos((look.open * Math.PI) / 180 - Math.atan2(q[1] - p[1], p[0] - q[0])) > 0.8 && len > 12))) { balconies(kit, b, p, q, len, look.gallery); return { to: walls.gallery ??= bucket() }; }
+      if (HALL.has(style) && !look.shut?.(p, q) && (tall || look.open !== undefined) && look.wall !== 'louvre' && (b.roof || look.gallery) && len > 7 && (faces(b, p, q, len) || (look.open !== undefined && Math.cos((look.open * Math.PI) / 180 - Math.atan2(q[1] - p[1], p[0] - q[0])) > 0.8 && len > 12))) { balconies(kit, b, p, q, len, look.gallery); return { to: walls.gallery ??= bucket() }; }
       return end && len > 5 && len < 14 ? { to: walls[look.wall ? 'slits' : pattern] ??= bucket(), tint: end } : null;
     };
     if (look.tint) tint.set(look.tint);
@@ -1142,6 +1142,7 @@ function linkway(campus, kit) {
 function coveredWalks(scene, campus) {
   const roof = bucket(), hoop = [], tint = new THREE.Color();
   for (const line of campus.covered) {
+    if (flatWalk(line)) continue;                   // src/details.js draws those
     const [hx, hy] = line[0]; tint.set(hx > 380 && hx < 500 && hy > 560 && hy < 1100 ? '#a5614b' : hy > 226 && hy < 233 && hx > -90 && hx < -80 ? '#8f9396' : '#ffffff');       // Halls 8 to 11 have red roofs
     const pts = [];
     for (let i = 1; i < line.length; i++) {

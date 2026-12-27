@@ -69,6 +69,7 @@ def _end(x, y, dx, dy, a, b, w):                                            # th
 _FRONT = P([(490, -156.8), (620, -174.2), (620, -200), (490, -200)])                 # Hall 4: a low front towards the road, the bedrooms stand behind it
 _SBS = P([(-178.2, -125.8), (-256, -143.6), (-256, -165), (-165, -150), (-165, -125.8)])      # Biological Sciences: three floors along the road, the laboratories stand behind
 STEPS = [((-210, -130), [(_SBS, 3)]), ((440, 590), [(_end(412.3, 576.9, 17.3, 29.5, -.5, 34.6, 5), 1)]),    # Hall 8: a low kitchen lane under its own tiled roof
+         ((495, 973), [(P([(464.2, 980.8), (516, 1001), (519.2, 993), (467.4, 972.8)]), 1.65)]),      # Hall 11: a low white front on a stone foot
          ((519, -156), [(_FRONT, 1)]), ((573, -169), [(_FRONT, 1)]),
          ((-20, 745), [(_end(-43, 724, 39, 42, 35.5, 41.3, 13), 3), (_end(-43, 724, 39, 42, 41.3, 47.5, 13), 2), (_end(-43, 724, 39, 42, 47.5, 70, 13), 1)]),
          ((471, 294), [(P([(440, 284), (440, 297.2), (500, 295), (500, 280)]), 1)])]           # the shops beside Canteen 2
@@ -224,7 +225,7 @@ COVERED = [[(-83.5, 229.4), (-88, 231.6), (-116.8, 232), (-117.6, 240)], [(453, 
 
 # Things that run beside a road, seen in Street View. Kind, road, from, to, how far from the middle of the road, and a point on the right side.
 #   site = green fence of a building site, hedge = low hedge, tall = high hedge, rail = crash barrier
-ROADSIDE = [('tall', 'Nanyang Avenue', (150, 12), (268, 105), 7.5, (190, 90)), ('tall', 'Nanyang Avenue', (30, -120), (105, -20), 7.5, (30, -40)),
+ROADSIDE = [('tall', 'Nanyang Avenue', (203, 45), (268, 105), 7.5, (190, 90)), ('tall', 'Nanyang Avenue', (30, -120), (105, -20), 7.5, (30, -40)),
             ('site', 'Nanyang Avenue', (488, 512), (508, 660), 8.5, (440, 590)), ('site', 'Nanyang Avenue', (512, 700), (600, 905), 8, (640, 760)),
             ('site', 'Nanyang Avenue', (548, 800), (690, 1025), 8, (560, 940)),
             ('site', 'Nanyang Drive', (45, 342), (215, 448), 10.5, (80, 440)), ('site', 'Nanyang Drive', (-262, -165), (-226, -385), 8, (-320, -260)),

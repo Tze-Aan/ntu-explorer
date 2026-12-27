@@ -223,9 +223,9 @@
 {
 "x": 179,
 "y": 27,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Small white building with a red roof at the bend is missing"
+"note": "Nanyang Avenue by the health centre: flat covered walk, red porch, railing and the N4 building with its name"
 },
 {
 "x": 374,
@@ -323,7 +323,7 @@
 "y": -112,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "Medical school: grey base, dark window band; the black porch is missing"
+"note": "Medical school: grey foot, pale glass, black porch and columns match; the glass bridge is higher in reality"
 },
 {
 "x": -306,
@@ -426,9 +426,9 @@
 {
 "x": 581,
 "y": 70,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 1: covered walk stands beside the road, not over it; stone wall on the left"
+"note": "Nanyang Circle: flat covered walk beside the road, Block 16 with its red roof behind"
 },
 {
 "x": 701,
@@ -629,9 +629,9 @@
 {
 "x": -157,
 "y": -130,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Biological Sciences: low wing and tall laboratories match; the open portal frame is missing"
+"note": "Biological Sciences: low wing, tall laboratories and the blank slab on legs match"
 },
 {
 "x": -25,
@@ -757,7 +757,7 @@
 "y": 985,
 "state": "part",
 "source": "Street View Feb 2018",
-"note": "Hall 11 back road: the low front with its open walkway and dark stone foot is missing"
+"note": "Hall 11 back road: the low white front on a dark foot matches; the red walls of Block 52 are missing at this end"
 },
 {
 "x": 545,
@@ -769,9 +769,9 @@
 {
 "x": 31,
 "y": 700,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 13, Block 64: size and roof match; round legs, brick yard and palms are missing"
+"note": "Hall 13, Block 64: plain walls on open columns, blue block across the road; palms differ"
 },
 {
 "x": 290,
@@ -883,7 +883,7 @@
 "y": 814,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows, curved block: violet base and white piers match; red porches and brick road are missing"
+"note": "Nanyang Meadows, curved block: violet band, white piers, open parking and brick road match; red porches are missing"
 },
 {
 "x": 866,
@@ -2193,6 +2193,13 @@
 "state": "ok",
 "source": "Street View",
 "note": "NIE Block 1, car park side: piers with blue feet, green beams, flower hedge"
+},
+{
+"x": 54,
+"y": 730,
+"state": "ok",
+"source": "Street View",
+"note": "Hall 13, Block 64: blue stair block, round balconies and red-leaved plants match"
 },
 {
 "x": -100,

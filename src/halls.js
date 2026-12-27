@@ -24,6 +24,7 @@ export function hallLook(b) {
   if (n === 'Blk 4') return { wall: 'oldhall', tint: '#f7f0e0', gallery: '#f7f0e0', open: 85 };     // and on the side of the drive
   if (/^Block 1[2-8]$/.test(n) || /^Blk ([1-9]|1[01])$/.test(n)) return { wall: 'oldhall', tint: '#f7f0e0', gallery: '#eed9c0' };
   if (/^Blk (5[7-9]|60)$/.test(n)) return { panels: '#bcd86c', gallery: '#efe8da', ends: '#d5e59a' };
+  if (n === 'Blk 64') return { wall: 'small', gallery: '#efe8da', shut: (p, q) => Math.max(p[0], q[0]) < 45 && Math.min(p[1], q[1]) > 693 };       // no blue here, and a plain wall at the road
   if (/^Blk 6[1-4]$/.test(n)) return { wall: 'small', panels: n === 'Blk 61' ? '#4a90dc' : '#7fb1e0', gallery: '#efe8da', ends: n === 'Blk 61' ? '#f4efe6' : null };
   if (/^Blk 6[56]A?$/.test(n)) return { wall: 'small', panels: '#edb158', gallery: '#efe8da' };
   if (/^Blk (6[7-9]|7[0-4])$/.test(n)) return { wall: 'small', panels: '#8a4263', gallery: '#efe8da' };
