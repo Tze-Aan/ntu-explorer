@@ -72,7 +72,8 @@ def _end(x, y, dx, dy, a, b, w):                                            # th
     return P([(x + dx * u + dy * v, y + dy * u - dx * v) for u, v in ((a, -1), (b, -1), (b, w), (a, w))])
 _FRONT = P([(490, -156.8), (620, -174.2), (620, -200), (490, -200)])                 # Hall 4: a low front towards the road, the bedrooms stand behind it
 _SBS = P([(-178.2, -125.8), (-256, -143.6), (-256, -165), (-165, -150), (-165, -125.8)])      # Biological Sciences: three floors along the road, the laboratories stand behind
-STEPS = [((-210, -130), [(_SBS, 3)]), ((440, 590), [(_end(412.3, 576.9, 17.3, 29.5, -.5, 34.6, 5), 1)]),    # Hall 8: a low kitchen lane under its own tiled roof
+STEPS = [((583, 1042), [(_end(560.2, 1046.2, 15.5, 20.4, -1, 27, 17), 1)]),      # Hall 11: a low flat-roofed wing with an arcade at the drive
+         ((-210, -130), [(_SBS, 3)]), ((440, 590), [(_end(412.3, 576.9, 17.3, 29.5, -.5, 34.6, 5), 1)]),    # Hall 8: a low kitchen lane under its own tiled roof
          ((495, 973), [(P([(464.2, 980.8), (516, 1001), (519.2, 993), (467.4, 972.8)]), 1.65)]),      # Hall 11: a low white front on a stone foot
          ((-103, 650), [(_end(-126, 632.5, 38, 42.1, -.5, 8.9, 13), 1), (_end(-126, 632.5, 38, 42.1, 8.9, 15.5, 13), 2)]),      # Hall 12: two low tiled houses at the end of Block 57
          ((-90, 617), [(_end(-127.1, 609.1, 21.2, 23.4, -.5, 12.8, 9.8), 1)]),                                          # and one at the end of Block 58

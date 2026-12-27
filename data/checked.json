@@ -650,9 +650,9 @@
 {
 "x": 350,
 "y": 167,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Terrace: two floors with a tiled roof match; bay windows and patterned walls are missing"
+"note": "Nanyang Terrace: tall blue windows, doors and patterned panels match"
 },
 {
 "x": 221,
@@ -1114,7 +1114,7 @@
 "y": 592,
 "state": "part",
 "source": "visitor 360 Apr 2021",
-"note": "Hall 3 yard: sandstone wall and glass roof match; steel frames in front of the rooms are missing"
+"note": "Hall 3 yard: sandstone wall and glass roofs match; the stairs in the wall and steel frames in front of the rooms are missing"
 },
 {
 "x": 453,
@@ -1728,9 +1728,9 @@
 {
 "x": -471,
 "y": 556,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "NIE Block 5, blank end wall: small windows and a spiral stair are missing"
+"note": "NIE Block 5, end wall: small openings, curved landing and stone wall with hedge match"
 },
 {
 "x": 412,
@@ -1854,9 +1854,9 @@
 {
 "x": 559,
 "y": 1052,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 11, Block 54 end wall matches; the steps and the tiled walk are missing"
+"note": "Hall 11 common block: low arcade with green frames and dark tiled piers matches"
 },
 {
 "x": 409,

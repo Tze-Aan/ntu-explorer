@@ -527,6 +527,7 @@ for f in found:
     kind, colour = real.roof(q, style)
     if key in middles: colour = '#8a7a68'
     if name in ('Nanyang Executive Center, west wing', 'Nanyang Executive Center, front wing', 'Campus Club House, restaurant'): kind, colour = 'flat', '#9a5246'
+    if q.contains(g.Point(572, 1052)): kind, colour = 'flat', '#cbbfb8'                      # the arcade wing of Hall 11
     if name in ('Nanyang Executive Center, terrace', 'Nanyang Executive Center, round hall'): kind, colour = 'flat', '#d8cfc0'
     m = list(whole[key].minimum_rotated_rectangle.exterior.coords) if key in whole else None
     buildings.append({'name': name, 'style': style, 'colour': colour, 'around': m and [[round(v, 1) for v in p] for p in m[:4]], 'roof': pitched(q, top, deepest=3.4 if real.mansard(q) else 16, tidy=style == 'brownhall') if kind == 'tile' and not over and q.area > 60 else None, 'low': round(low, 1), 'ground': round(float(np.mean(around)) if base is None else base, 1), 'top': round(top, 1), 'sign': None if over or key in second else SIGN.get(name), 'over': over, 'flat': any(-.2 < f[1] - top < 1 and f[0].intersection(q).area > 1 for f in floors),
@@ -922,13 +923,13 @@ yellow = unary_union([edge.difference(edge.buffer(-.14)), edge.buffer(-.34).diff
 # Thin rings round whole blocks are hard to fill, so the lines are cut into 60 m pieces.
 yellow = unary_union([g.Polygon()]) if yellow.is_empty else g.MultiPolygon([q for x in range(W, E, 60) for y in range(S, N, 60) for q in polys(yellow.intersection(g.box(x, y, x + 60, y + 60)))])
 BRICK = g.box(-300, S, 420, 430)      # red brick paths on the main campus, grey ones round the halls
-dashes = []
+dashes = []; red = real.RED_ROAD.union(real.BRICK_ROAD)          # no centre line on the brick roads
 for s in centre:
     s = s.intersection(area)
     for l in ([s] if s.geom_type == 'LineString' else getattr(s, 'geoms', [])):
         for t in np.arange(2, l.length - 3, 8):
             p, q = l.interpolate(t), l.interpolate(t + 3)
-            if not built.contains(p): dashes.append([round(v, 1) for v in (p.x, p.y, q.x, q.y)])
+            if not built.contains(p) and not red.contains(p) and not red.contains(q): dashes.append([round(v, 1) for v in (p.x, p.y, q.x, q.y)])
 # Piers stand clear of roads, paths and buildings where they can.
 piers, keep_off = [], prep(unary_union([road.buffer(1.4), path.buffer(1), cycle.buffer(1.2), unary_union([f[0] for f in found if f[3] != 'station']).buffer(2)]))
 for t, line in zip(tracks, rail):

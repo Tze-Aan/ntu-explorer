@@ -256,8 +256,9 @@ for (let i = 0; i < 90; i++) { const u = 3.3 - ((i * 0.83) % (3.4 - (i / 90) * 1
   // Hall 3: a glass roof on grey posts beside the island
   {
     const x = 57.5, y = 577.5, z = campus.land(x, y), a = 0.85;
-    kit.box('#a9d6cd', x, y, z + 4.1, 11, 8, 0.12, a, { transparent: true, opacity: 0.55 });
-    for (const u of [-5, 0, 5]) kit.box('#59626b', x + u * Math.cos(a), y + u * Math.sin(a), z + 3.9, 0.22, 8.4, 0.22, a);
+    kit.box('#7fc0b6', x, y, z + 4.1, 11, 8, 0.12, a, { transparent: true, opacity: 0.72 });
+    for (const v of [-2.4, 0, 2.4]) kit.box('#59626b', x - v * Math.sin(a), y + v * Math.cos(a), z + 4, 10.6, 0.1, 0.12, a);
+    for (const u of [-5, -2.5, 0, 2.5, 5]) kit.box('#59626b', x + u * Math.cos(a), y + u * Math.sin(a), z + 3.9, 0.22, 8.4, 0.22, a);
     for (const u of [-5, 5]) for (const v of [-3.6, 3.6]) kit.box('#59626b', x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a), z - 0.4, 0.35, 0.35, 4.4, a);
   }
 
