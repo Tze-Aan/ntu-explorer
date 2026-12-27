@@ -5,7 +5,10 @@ import { inside as within, inView, longSide } from './facades.js';
 
 const RAIL = '#8f989c', WHITE = '#eceeed';
 
-export function details(campus, { scene, kit, bush, canvasTexture, CYL }) {
+// Covered walks with a flat dark roof on thin posts: beside the health centre.
+export const flatWalk = (line) => Math.abs(line[0][0] - 143.6) < 1 && Math.abs(line[0][1] + 3.4) < 1;
+
+export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) {
   const land = (x, y) => campus.land(x, y), rad = (d) => (d * Math.PI) / 180;
   // Walks along a line and calls back every `step` metres: position, direction, length of the piece.
   const along = (pts, step, put) => pts.slice(1).forEach((q, i) => {
@@ -302,5 +305,53 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL }) {
     kit.box('#454b4e', p[0] + u[0] * 10.5, p[1] + u[1] * 10.5, g, 0.15, 3.6, 3.4, a);
     along([at(4.4, -9), at(4.4, 2.6)], 1.1, (x, y, b, l, k) => { bush(kit, x, y, land(x, y) + 0.4, 0.95, k); });
     along([[947.5, 463], [947, 480]], 2.4, (x, y, b, l) => { const h = land(x, y); kit.box('#8d979c', x, y, h, l, 0.08, 2.9, b); kit.box('#c4c8ca', x, y, h, 0.12, 0.12, 3, b); });
+  }
+
+  // Health centre: the flat walk along Nanyang Avenue, a red porch with a round sign, planting in front, and a green railing across the road
+  for (const line of campus.covered.filter(flatWalk)) along(line, 3, (x, y, a, l) => {
+    const h = land(x, y); if (campus.ceiling(x, y) < 99) return;
+    kit.box('#4b4a4c', x, y, h + 2.75, l + 0.1, 2.5, 0.16, a); kit.box('#d9dad7', x, y, h + 2.7, l, 2.3, 0.05, a);
+    for (const v of [-1.05, 1.05]) kit.box('#3b4144', x - Math.sin(a) * v, y + Math.cos(a) * v, land(x - Math.sin(a) * v, y + Math.cos(a) * v) - 0.1, 0.1, 0.1, 2.9, a);
+  });
+  along([[198, 30.6], [184, 22.4], [174, 15.6]], 1.2, (x, y, a, l, k) => { bush(kit, x, y, land(x, y) + 0.1, 0.6, k); bush(kit, x + 1.6, y - 2.6 + Math.sin(k), land(x + 1.6, y - 2.6) + 0.5, 0.95, k + 1); });
+  {
+    const p = [161.5, 9.6], a = rad(28), h = land(...p), at = (u, v) => [p[0] + Math.cos(a) * u - Math.sin(a) * v, p[1] + Math.sin(a) * u + Math.cos(a) * v];
+    for (const v of [-1, 1]) for (let k = 0; k < 4; k++) kit.box('#a83a34', ...at(0, v * (2.2 - k * 0.6)), h + 3.2 + k * 0.38, 6.4, 0.75, 0.42, a);
+    kit.box('#b5423a', ...at(0, 0), h + 4.7, 6.4, 0.5, 0.2, a);
+    for (const u of [-2.9, 2.9]) for (const v of [-2.1, 2.1]) kit.box('#4b4a4c', ...at(u, v), land(...at(u, v)) - 0.1, 0.16, 0.16, 3.4, a);
+    const map = canvasTexture(128, 128, (g) => { g.fillStyle = '#d6363a'; g.beginPath(); g.arc(64, 64, 62, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 8; g.beginPath(); g.arc(64, 64, 48, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.font = '700 58px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', 64, 68); });
+    const disc = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide })), q = at(3.3, 0);
+    disc.position.set(q[0], h + 4.3, -q[1]); disc.rotation.y = Math.PI / 2 + a; disc.userData.tree = true; scene.add(disc);
+  }
+  along([[137, 20.6], [146, 22.4], [160, 30.4], [200, 51.4]], 2.4, (x, y, a, l) => { const h = land(x, y); for (const z of [0.25, 0.65, 1.05]) kit.box('#2f5a46', x, y, h + z, l, 0.05, 0.05, a); kit.box('#2f5a46', x, y, h, 0.08, 0.08, 1.15, a); });
+  // College of Computing and Data Science: blue letters along the roof edge towards the road
+  {
+    const map = canvasTexture(1024, 64, (g) => { g.fillStyle = '#1f4f9c'; g.font = '700 46px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('College of Computing and Data Science', 512, 34, 1000); });
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(24, 1.5), new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.3 }));
+    sign.position.set(176, 12.45, -62.9); sign.userData.tree = true; scene.add(sign);
+  }
+
+  // School of Medicine: the black porch over the drive, dark glass doors behind columns, striped plants along the kerb
+  {
+    const p = [-282.6, -126], q = [-296, -88.2], len = Math.hypot(q[0] - p[0], q[1] - p[1]), a = Math.atan2(q[1] - p[1], q[0] - p[0]), n = [Math.sin(a), -Math.cos(a)];
+    const at = (u, v) => [p[0] + Math.cos(a) * u + n[0] * v, p[1] + Math.sin(a) * u + n[1] * v], roof = land(...at(len / 2, 1)) + 5.9;
+    kit.box('#2b2d2f', ...at(len / 2, 1.3), roof, len, 2.6, 0.7, a);
+    for (let u = 1; u < len; u += 0.8) kit.add(LEAF, u % 1.6 < 0.8 ? '#a9bb74' : '#8aa556', ...at(u, 3.1), land(...at(u, 3.1)) + 0.25, 0.55, 0.45, 0.4, u);
+    for (let u = 3; u < len; u += 5) kit.box('#f4f0dc', ...at(u, 1.5), roof - 0.04, 0.3, 0.3, 0.05, a);
+    kit.box('#20262a', ...at(26, 0.25), land(...at(26, 0.5)) - 0.3, 17, 0.3, 5.8, a);
+    for (let u = 18.5; u < 34; u += 1.6) kit.box('#5d676c', ...at(u, 0.42), land(...at(u, 0.5)), 0.08, 0.08, 5.4, a);
+    for (const [e, f] of [[[-295, -87.9], [-289.9, -86.7]], [[-289.9, -86.7], [-282.9, -82.9]]]) {      // the bridge from this side: a black edge under dark glass
+      const l = Math.hypot(f[0] - e[0], f[1] - e[1]), b = Math.atan2(f[1] - e[1], f[0] - e[0]), x = (e[0] + f[0]) / 2 + Math.sin(b) * 0.12, y = (e[1] + f[1]) / 2 - Math.cos(b) * 0.12;
+      kit.box('#2b2d2f', x, y, -2.45, l + 0.1, 0.24, 0.95, b); kit.box('#4e5c64', x, y, -1.5, l + 0.1, 0.2, 1.25, b); kit.box('#2b2d2f', x, y, -0.25, l + 0.1, 0.26, 0.35, b);
+    }
+    for (const u of [18, 23.5, 29, 34.5]) kit.add(CYL, '#b4b7b6', ...at(u, 1.6), (land(...at(u, 1.6)) + roof) / 2, 0.3, roof - land(...at(u, 1.6)), 0.3);
+  }
+
+  // Hall 13, Block 64: the open ground floor behind white columns, beside the brick yard
+  for (const [p, q] of [[[51.4, 715.8], [37.3, 700.4]], [[37.3, 700.4], [44.2, 693.9]]]) {
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]), a = Math.atan2(q[1] - p[1], q[0] - p[0]), n = [Math.sin(a), -Math.cos(a)], at = (u, v) => [p[0] + Math.cos(a) * u + n[0] * v, p[1] + Math.sin(a) * u + n[1] * v];
+    const h = Math.max(land(...at(0, 1)), land(...at(len, 1)));
+    kit.box('#7d776e', ...at(len / 2, 0.06), h - 1, len, 0.12, 3.7, a); kit.box('#f4efe6', ...at(len / 2, 0.25), h + 2.7, len + 0.4, 0.5, 0.45, a);
+    const c = Math.max(2, Math.round(len / 3.4)); for (let k = 0; k <= c; k++) kit.add(CYL, '#f4efe6', ...at(len * k / c, 0.25), h + 1, 0.24, 3.6, 0.24);
   }
 }

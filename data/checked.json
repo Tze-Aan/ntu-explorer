@@ -223,9 +223,9 @@
 {
 "x": 179,
 "y": 27,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Small white building with a red roof at the bend is missing"
+"note": "Nanyang Avenue by the health centre: flat covered walk, red porch, railing and the N4 building with its name"
 },
 {
 "x": 374,
@@ -323,7 +323,7 @@
 "y": -112,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "Medical school: grey base, dark window band; the black porch is missing"
+"note": "Medical school: grey foot, pale glass, black porch and columns match; the glass bridge is higher in reality"
 },
 {
 "x": -306,
@@ -769,9 +769,9 @@
 {
 "x": 31,
 "y": 700,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 13, Block 64: size and roof match; round legs, brick yard and palms are missing"
+"note": "Hall 13, Block 64: plain walls on open columns, blue block across the road; palms differ"
 },
 {
 "x": 290,

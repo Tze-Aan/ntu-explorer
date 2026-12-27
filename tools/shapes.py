@@ -224,7 +224,7 @@ COVERED = [[(-83.5, 229.4), (-88, 231.6), (-116.8, 232), (-117.6, 240)], [(453, 
 
 # Things that run beside a road, seen in Street View. Kind, road, from, to, how far from the middle of the road, and a point on the right side.
 #   site = green fence of a building site, hedge = low hedge, tall = high hedge, rail = crash barrier
-ROADSIDE = [('tall', 'Nanyang Avenue', (150, 12), (268, 105), 7.5, (190, 90)), ('tall', 'Nanyang Avenue', (30, -120), (105, -20), 7.5, (30, -40)),
+ROADSIDE = [('tall', 'Nanyang Avenue', (203, 45), (268, 105), 7.5, (190, 90)), ('tall', 'Nanyang Avenue', (30, -120), (105, -20), 7.5, (30, -40)),
             ('site', 'Nanyang Avenue', (488, 512), (508, 660), 8.5, (440, 590)), ('site', 'Nanyang Avenue', (512, 700), (600, 905), 8, (640, 760)),
             ('site', 'Nanyang Avenue', (548, 800), (690, 1025), 8, (560, 940)),
             ('site', 'Nanyang Drive', (45, 342), (215, 448), 10.5, (80, 440)), ('site', 'Nanyang Drive', (-262, -165), (-226, -385), 8, (-320, -260)),
