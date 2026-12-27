@@ -182,10 +182,10 @@ async function main() {
       // Look a little way ahead to walk smoothly. If a corner gets in the way, follow the line itself for a moment.
       if (down || route.left < nearest - 0.1 || route.left > nearest + 5) { nearest = route.left; caught = tries = 0; } else caught += dt;
       if (caught > 0.5) { careful = 1.2; caught = 0; tries++; }
-      if (tries > 6 && !swing.aloft) {          // no way through: hop over, or under a roof slip past to the start of the line
+      if (tries > 6 && !swing.aloft) {          // no way through: hop over, or under a roof slip a few steps further along the line
         nearest = Infinity; tries = 0;
         if (!swing.covered()) swing.takeOff(13);
-        else { const [x, y, z] = route.points[0]; Object.assign(player, { x, y, z, floor: z }); route.replan(player); }
+        else { const [x, y] = route.ahead(2.5), z = campus.height(x, y, player.floor); Object.assign(player, { x, y, z, floor: z }); route.replan(player); }
       }
       careful -= dt;
       const [x, y] = down ? [down.x, down.y] : route.ahead(careful > 0 ? 0.25 : 1.6);
