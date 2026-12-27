@@ -703,4 +703,129 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
   }
   for (let k = 0; k < 16; k++) { const x = 601.6 + k * 0.33, y = 865.6 + k * 0.6; kit.add(LEAF, k % 2 ? '#94b83e' : '#a6c74e', x, y, land(x, y) + 0.2, 0.5, 0.5, 0.45, k); }
   for (const [x, y] of [[603.4, 866.4], [606, 870.8]]) for (let i = 0; i < 7; i++) { const w = i * 0.9, g = land(x, y); kit.bar(i % 2 ? '#3f7d35' : '#558f3e', [x, y, g + 0.4], [x + Math.cos(w) * 0.9, y + Math.sin(w) * 0.9, g + 2.2 + (i % 3) * 0.35], 0.06, null, 0.42); }
+
+  // A slim palm: thin trunk, a crown of long hanging leaves
+  const palm = (x, y, h, k = 0) => {
+    const g = land(x, y); kit.add(CYL, '#a79f92', x, y, g + h / 2, 0.16, h, 0.16);
+    for (let i = 0; i < 11; i++) { const w = i * 0.571 + k, c = Math.cos(w), t = Math.sin(w), m = [x + c * 1.2, y + t * 1.2, g + h + 0.75 - (i % 2) * 0.35]; kit.bar(i % 2 ? '#4f8a3a' : '#5f9b43', [x, y, g + h - 0.1], m, 0.4, null, 0.05); kit.bar(i % 2 ? '#467f35' : '#568f3e', m, [x + c * 2.3, y + t * 2.3, g + h - 0.35 - (i % 2) * 0.5], 0.34, null, 0.05); }
+  };
+
+  // Medical school: the bridge over Nanyang Drive is a tall glass room with a planted ledge, then an open deck under the same high roof
+  {
+    const b = campus.buildings.find((o) => o.over && within(o.rings[0], -290, -75));
+    if (b) {
+      const base = b.top - 0.1, sill = 1.6, eave = 8, box = (c, s, u0, u1, v, z0, z1, d = 0.24) => kit.box(c, ...s.at((u0 + u1) / 2, v), z0, u1 - u0, d, z1 - z0, s.a), glassy = { transparent: true, opacity: 0.55 };
+      const wall = (p, q, ledge) => {
+        const s = side(p, q), n = Math.max(1, Math.round(s.len / 1.7)); box('#2a2d30', s, 0, s.len, 0.05, b.low, sill, 0.3); box('#7f97a3', s, 0, s.len, 0, sill, eave, 0.08, glassy); box('#24272a', s, 0, s.len, 0.1, eave, eave + 0.8, 0.5);
+        for (let k = 0; k <= n; k++) box('#22262a', s, s.len * k / n - 0.06, s.len * k / n + 0.06, 0.06, sill, eave); box('#22262a', s, 0, s.len, 0.06, 4.7, 4.85);
+        if (ledge) { box('#33373a', s, 0, s.len, 0.5, sill - 0.35, sill, 0.8); for (let u = 0.4; u < s.len; u += 0.6) kit.add(LEAF, u % 1.2 < 0.6 ? '#5f8f45' : '#7aa655', ...s.at(u, 0.55), sill + 0.15, 0.4, 0.5, 0.35, u); }
+      };
+      wall([-296, -88.2], [-289.9, -86.7], true); wall([-289.9, -86.7], [-282.9, -82.9], true); wall([-282.9, -82.9], [-282.2, -70.9]); wall([-284, -62.4], [-305.2, -62.2]);
+      const roof = new THREE.Shape([[-305.2, -62.2], [-296, -88.2], [-289.9, -86.7], [-282.9, -82.9], [-282.2, -71.2], [-252.6, -71.5], [-253.3, -62.7]].map(([x, y]) => new THREE.Vector2(x, y)));
+      const top = new THREE.Mesh(new THREE.ExtrudeGeometry(roof, { depth: 0.35, bevelEnabled: false }).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#8d9599' })); top.position.y = eave + 0.45; top.castShadow = true; scene.add(top);
+      for (const [p, q] of [[[-282.2, -71.2], [-252.6, -71.5]], [[-253.3, -62.7], [-284, -62.4]]]) {
+        const s = side(p, q); box('#2a2d30', s, 0, s.len, 0.05, b.low, 1.1, 0.3); box('#4a5054', s, 0, s.len, 0.05, 6.9, eave + 0.8, 0.3);
+        for (let u = 0.4; u < s.len; u += 0.7) kit.add(LEAF, '#6c9a4b', ...s.at(u, 0.25), 1.15, 0.35, 0.4, 0.3, u); for (const t of [0.22, 0.5, 0.8]) kit.add(CYL, '#e8e4d8', ...s.at(s.len * t, -1), (base + 6.9) / 2, 0.42, 6.9 - base, 0.42);
+      }
+      const s = side([-296, -88.2], [-282.9, -82.9]), name = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 0.75), new THREE.MeshBasicMaterial({ transparent: true, map: canvasTexture(1024, 80, (g) => { g.clearRect(0, 0, 1024, 80); g.fillStyle = '#e9ecee'; g.font = '600 52px Overpass, sans-serif'; g.textAlign = 'center'; g.fillText('EXPERIMENTAL MEDICINE BUILDING', 512, 58); }) }));
+      const [x, y] = s.at(s.len / 2, 1.35); name.position.set(x, -0.6, -y); name.rotation.y = s.a; scene.add(name);
+    }
+  }
+
+  // Humanities, end at the road: a plain white wall with one tall slot of windows, young red-leaved trees in front, blue ticket machines and cameras
+  {
+    const { len, a, at } = side([188.9, -211.6], [196.9, -219.7]), b = campus.buildings.find((o) => /Humanities/.test(o.name ?? ''));
+    if (b) {
+      const z = land(...at(len / 2, 1)); kit.box('#eef0f1', ...at(len / 2, 0.12), z - 3, len + 0.1, 0.24, b.top - z + 3, a);
+      for (let h = z + 3; h < b.top - 2; h += 3.6) { kit.box('#c5cbcf', ...at(len * 0.56, 0.2), h, 1.5, 0.12, 2.9, a); kit.box('#2b343a', ...at(len * 0.56 + 0.25, 0.24), h + 0.1, 0.9, 0.12, 2.4, a); kit.box('#dadedf', ...at(len / 2, 0.2), h + 3.2, len, 0.1, 0.06, a); }
+      for (let k = 0; k < 7; k++) { const [x, y] = at(-2.6 + k * 2.2, 3.4 + (k % 2) * 0.7), g = land(x, y), t = 2.6 + (k * 7 % 4) * 0.25; kit.add(CYL, '#6b5644', x, y, g + 0.7, 0.05, 1.4, 0.05); for (const [o, c, r] of [[0.45, '#4d7a33', 0.8], [0.68, '#5f7f35', 0.72], [0.9, '#a65a35', 0.42]]) kit.add(LEAF, c, x, y, g + t * o + 0.3, r, r * 0.9, r, k); }
+      for (const [u, v] of [[-3.2, 4.8], [2, 5.6]]) { const [x, y] = at(u, v), g = land(x, y); kit.box('#7e868a', x, y, g, 0.12, 0.12, 4.2, a); kit.box('#e8ebeb', x, y, g + 3.2, 0.3, 0.7, 0.24, a); kit.box('#e8ebeb', x, y, g + 2.4, 0.45, 0.3, 0.6, a); }
+      for (let k = 0; k < 4; k++) { const x = 176.6 + k * 1.9, y = -220 - k * 1.95, g = land(x, y); kit.box('#2f9fb8', x, y, g, 0.42, 0.62, 1.45, a); kit.box('#dfe5e6', x, y, g + 1.45, 0.46, 0.66, 0.1, a); }
+    }
+  }
+
+  // Humanities, the wing along the Hive road: two floors of dark pierced screens between white edges, a slatted roof edge, open floors on columns below
+  {
+    const { len, a, at } = side([200.5, -216.2], [224.7, -241]), b = campus.buildings.find((o) => /Humanities/.test(o.name ?? ''));
+    if (b) {
+      const T = b.top, wall = (c, u0, u1, v, z0, z1, d = 0.24) => kit.box(c, ...at((u0 + u1) / 2, v), z0, u1 - u0, d, z1 - z0, a), low = Math.min(land(...at(0, 1)), land(...at(len, 1))) - 1;
+      wall('#3a4247', 0, len, 0.12, low, T - 9.4); for (const h of [0.5, 5, 9.6]) wall('#eef0f1', 0, len, 0.5, T - h - 0.1, T - h + 0.5, 1); wall('#eef0f1', 0, len, 0.35, T - 13.4, T - 12.3, 0.7);
+      for (const h of [T - 4.4, T - 9]) { wall('#23282d', 0, len, 0.14, h, h + 3.9); const n = Math.round(len / 1.25); for (let k = 0; k < n; k++) for (let r = 0; r < 3; r++) wall((k + r) % 2 ? '#4a5259' : '#363d44', len * k / n + 0.06, len * (k + 1) / n - 0.06, 0.62, h + 0.35 + r * 0.95, h + 1.22 + r * 0.95, 0.1); }
+      for (let u = 0.4; u < len; u += 6.6) { wall('#eef0f1', u - 0.35, u + 0.35, 0.6, low, T, 0.7); wall('#dfe3e4', u - 0.08, u + 0.08, 1.4, T + 0.9, T + 1.05, 2.8); wall('#dfe3e4', u - 0.08, u + 0.08, 0.3, T, T + 1, 0.16); } for (let v = 0; v < 2.9; v += 0.35) wall('#e3e7e8', 0, len, v, T + 1.05, T + 1.13, 0.18);
+    }
+  }
+
+  // Physical and Mathematical Sciences, delivery entrance: a wide dark gate, a plain white foot with red fire boxes, a white panel yard, a slatted roof edge high above
+  {
+    const s = side([33.4, -325.8], [-21.7, -379.1]), { len, a, at } = s, b = campus.buildings.find((o) => /Physical and Math/.test(o.name ?? '') && within(o.rings[0], 24, -345));
+    if (b) {
+      const z = land(...at(11.5, 3)), box = (c, u0, u1, v, h, d, t) => kit.box(c, ...at((u0 + u1) / 2, v), z + h, u1 - u0, d, t, a);
+      box('#f1f3f3', 0, 9, 0.35, -1.5, 0.7, 4.9); box('#e6e9ea', 0, 17, 0.5, 3.4, 1, 0.4); box('#23282b', 9, 14.2, 0.12, -0.5, 0.24, 3.4); for (const u of [9, 14.2]) box('#dfe3e4', u - 0.2, u + 0.2, 0.3, -0.5, 0.6, 3.9); box('#c4cacd', 15.2, 16.6, 0.15, 0, 0.3, 2.4); box('#e0b83a', 9.4, 13.8, 0.55, 2.55, 0.1, 0.3);
+      for (const u of [2, 3.6, 6]) box('#b63a2e', u, u + 0.8, 0.74, 0.5, 0.1, 0.7);
+      for (const [p, q] of [[[18.5, 6.2], [44, 6.2]], [[18.5, 1], [18.5, 6.2]], [[44, 6.2], [44, 1]]]) { const f = at(...p), t = at(...q), n = Math.max(1, Math.round(Math.hypot(t[0] - f[0], t[1] - f[1]) / 1.3)), w = Math.atan2(t[1] - f[1], t[0] - f[0]), l = Math.hypot(t[0] - f[0], t[1] - f[1]) / n; for (let k = 0; k < n; k++) { const x = f[0] + (t[0] - f[0]) * (k + 0.5) / n, y = f[1] + (t[1] - f[1]) * (k + 0.5) / n, g = land(x, y); kit.box('#eceeee', x, y, g - 0.3, l - 0.04, 0.16, 2.6, w); kit.box('#c9ced0', x, y, g + 1, l, 0.18, 0.05, w); } }
+      for (let v = 0.2; v < 3.4; v += 0.4) box('#dfe3e4', 0.5, len - 0.5, v, b.top - z + 0.5, 0.2, 0.1); for (let u = 1; u < len; u += 5.4) box('#cfd5d7', u - 0.08, u + 0.08, 1.7, b.top - z + 0.35, 3.4, 0.16);
+    }
+  }
+
+  // Nanyang Meadows, Block 100: the porch at the brick drive, a pointed red tiled roof on white posts with dark tiled feet; palms and low planting along the drive
+  {
+    const b = campus.buildings.find((o) => /Block 100/.test(o.name ?? ''));
+    if (b) {
+      const x = 891, y = 616.6, z = Math.max(land(x, y), land(x - 3, y + 3)), roof = new THREE.BufferGeometry(), w = 4.3, d = 3.6, r = 2.3;
+      const T = [-w, 0, d], U = [w, 0, d], V = [w, 0, -d], W = [-w, 0, -d], X = [0, r, 0];
+      roof.setAttribute('position', new THREE.Float32BufferAttribute([T, U, X, U, V, X, V, W, X, W, T, X].flat(), 3)); roof.computeVertexNormals();
+      const m = new THREE.Mesh(roof, new THREE.MeshLambertMaterial({ color: '#b8433a', side: THREE.DoubleSide })); m.position.set(x, z + 3.35, -y); m.castShadow = true; scene.add(m);
+      kit.box('#f3f4f3', x, y, z + 2.75, 2 * w - 0.5, 2 * d - 0.5, 0.6); kit.box('#b9b5ab', x, y, z - 0.5, 2 * w, 2 * d, 0.55);
+      for (const u of [-3.4, 3.4]) for (const v of [-2.7, 2.7]) { kit.box('#f3f4f3', x + u, y + v, z, 0.6, 0.6, 2.8); kit.box('#4a5356', x + u, y + v, z, 0.68, 0.68, 0.95); }
+      kit.box('#f3f4f3', x - 1.8, y - 2.6, z, 2.6, 0.2, 1.3); kit.box('#1f7a4c', x + 3.4, y + 3.02, z + 1.8, 0.62, 0.06, 0.35); kit.box('#b63a2e', x + 1, y - 2.9, z + 1, 1.1, 0.08, 0.5);
+      for (const [i, c] of [['#e07a2e'], ['#e5c53a'], ['#c9ced0']].entries()) { const u = x + 4.9 + i * 0.75, g = land(u, y + 1.6); for (const v of [-0.5, 0.5]) kit.add(CYL, '#25282a', u, y + 1.6 + v, g + 0.33, 0.04, 0.62, 0.32); kit.box(c[0], u, y + 1.6, g + 0.55, 0.05, 0.9, 0.06); }
+    }
+    for (const [i, [x, y]] of [[893, 628.5], [886, 628], [878.5, 630], [874, 633.5], [905, 632], [880, 647], [888, 649.6], [896, 648.4]].entries()) palm(x, y, 6.2 + (i % 3) * 0.7, i);
+    for (let k = 0; k < 14; k++) { const x = 881 + k * 1.05, y = 628.6 + (k % 2) * 0.6 + Math.abs(k - 7) * 0.12; kit.add(LEAF, k % 3 ? '#7fa845' : '#c9a83e', x, y, land(x, y) + 0.4, 0.8, 0.9, 0.6, k); }
+  }
+
+  // NIE Block 3, end wall above the car park: deep bays between cream piers, white slatted panels and balconies, a ramp with steel railings
+  {
+    const { len, a, at } = side([-408.8, 220.5], [-385.4, 226.6]), b = campus.buildings.find((o) => /BLK 3/.test(o.name ?? ''));
+    if (b) {
+      const g = land(...at(len / 2, 1)), T = b.top - 0.1, wall = (c, u0, u1, v, z0, z1, d = 0.24) => kit.box(c, ...at((u0 + u1) / 2, v), z0, u1 - u0, d, z1 - z0, a);
+      wall('#5b5750', 0.2, len - 0.2, 0.05, g - 1, T, 0.1); wall('#efe8d8', 3.4, 8.2, 0.45, g - 4, T, 0.9); wall('#efe8d8', 0, 0.7, 0.45, g - 4, T, 0.9);
+      for (const u of [11, 14.6, 18.2, 21.8]) wall('#efe8d8', u, u + 1.5, 0.5, g - 4, T, 1); wall('#efe8d8', 0, len, 0.5, T - 1, T, 1);
+      for (const [n, [u0, u1]] of [[0.7, 3.4], [8.2, 11], [12.5, 14.6], [16.1, 18.2], [19.7, 21.8]].entries()) for (let f = 0; f < 7; f++) {
+        const h = g + 3.4 + f * 3.3; if (h > T - 2) break; wall('#e4dcc9', u0, u1, 0.5, h - 0.35, h, 1);
+        if (n < 2 || f % 3 !== 1) for (let k = 0; k < 6; k++) wall('#ddd6c6', u0 + 0.1, u1 - 0.1, 0.62, h + 1.35 + k * 0.27, h + 1.5 + k * 0.27, 0.1);
+        for (let k = 0; k < 4; k++) wall('#7f878a', u0, u1, 0.92, h + 0.25 + k * 0.27, h + 0.29 + k * 0.27, 0.05);
+      }
+      wall('#2f62a8', 6, 7, 0.95, g + 1.7, g + 2.1, 0.06); wall('#d9b13a', 4.8, 5.4, 0.95, g + 1.7, g + 2.1, 0.06);
+      const ramp = [at(10, 3), at(9.4, 9.4), at(16, 10.6)]; along(ramp, 2, (x, y, w, l) => kit.box('#b9a27c', x, y, land(x, y) - 0.3, l + 0.6, 1.8, 0.36, w));
+      for (const o of [-1, 1]) railing([at(10 + o, 3), at(9.4 + o * 0.95, 9.4 + (o < 0 ? 1.1 : -0.6)), at(16, 10.6 + (o < 0 ? 1 : -0.9))]);
+    }
+  }
+
+  // Learning Vision, the childcare centre: green shutters in a low white wall, cooling units and a white railing round the roof terrace with play things
+  {
+    const { len, a, at } = side([887.5, 826.2], [900.3, 791.1]), b = campus.buildings.find((o) => o.name === 'Learning Vision NTU' && within(o.rings[0], 899, 806));
+    if (b) {
+      const T = b.top, g = land(...at(len / 2, 1.5)), wall = (c, u0, u1, v, z0, z1, d = 0.24) => kit.box(c, ...at((u0 + u1) / 2, v), z0, u1 - u0, d, z1 - z0, a);
+      wall('#f2f4f0', 0, len, 0.12, g - 3, T); wall('#e4e8e4', 0, len, 0.6, T - 0.45, T, 1.2);
+      for (let u = 1.2; u + 2.7 < len; u += 3.5) { wall('#f8faf8', u - 0.08, u + 2.78, 0.2, g + 0.75, g + 2.35, 0.2); for (let k = 0; k < 6; k++) wall(k % 2 ? '#3f9a68' : '#358a5b', u + k * 0.45, u + k * 0.45 + 0.4, 0.28, g + 0.83, g + 2.27, 0.16); }
+      for (let u = 0.1; u < len; u += 0.28) wall('#f4f6f5', u - 0.03, u + 0.03, 1.1, T, T + 1.1, 0.05); wall('#f4f6f5', 0, len, 1.1, T + 1.08, T + 1.16, 0.08);
+      for (const u of [1.6, 3, 5.6, 7, 14.5, 16.4]) { wall('#e6e8e4', u, u + 0.95, 1.35, T - 0.35, T + 0.4, 0.4); kit.add(CYL, '#6d7478', ...at(u + 0.42, 1.52), T + 0.03, 0.26, 0.06, 0.26); }
+      kit.box('#e0713a', ...at(12, -3), T, 3.4, 1.2, 0.8, a); kit.box('#e9c43c', ...at(9, -3.4), T, 1.8, 1, 1, a); kit.box('#3f7fc0', ...at(15.2, -3), T, 1.2, 1.2, 1.6, a); kit.box('#2f8a52', ...at(15.2, -3), T + 1.6, 1.8, 1.8, 0.35, a);
+      const fence = [at(-1, 3.4), at(len, 3.4)]; along(fence, 2.6, (x, y, w, l) => { const z = land(x, y); kit.box('#4f5a56', x, y, z, 0.07, 0.07, 1.7); kit.box('#7d8783', x, y, z + 1.65, l, 0.04, 0.04, w); kit.box('#7d8783', x, y, z + 0.85, l, 0.03, 0.03, w); });
+    }
+  }
+
+  // Pioneer Hall, bank at the sports field: a row of round trees, hedges, a railing along the kerb, a fenced plant room and a tall floodlight
+  for (const [i, [x, y]] of [[841, 124], [845.5, 122.5], [849.5, 121], [853.5, 120.4], [857.5, 121], [862, 122.5], [867, 122.5], [872, 121]].entries()) { const g = land(x, y); kit.add(CYL, '#6b5a48', x, y, g + 1.1, 0.13, 2.4, 0.13); kit.add(LEAF, i % 2 ? '#3d6b30' : '#467838', x, y, g + 3.7, 2.1, 2, 2.1, i); }
+  for (let k = 0; k < 9; k++) { const x = 838.6 + (k % 3) * 1.5, y = 117.4 + Math.floor(k / 3) * 1.3 + (k % 3) * -0.4; kit.add(LEAF, k % 2 ? '#7fae3d' : '#8fbb4a', x, y, land(x, y) + 0.35, 0.9, 0.8, 0.8, k); }
+  railing([[843, 117.5], [848.5, 113], [855.5, 108.4], [863, 108.4]], '#5c6468');
+  {
+    const a = rad(4), [x, y] = [857.8, 112.7], z = Math.max(land(x - 5, y), land(x + 5, y)), at = (u, v) => [x + Math.cos(a) * u - Math.sin(a) * v, y + Math.sin(a) * u + Math.cos(a) * v];
+    kit.box('#b4b7b5', x, y, z - 1.5, 12, 4.6, 1.9, a); for (const v of [-2.2, 2.2]) for (let u = -5.7; u < 5.8; u += 0.38) kit.box('#7d8587', ...at(u, v), z + 0.4, 0.22, 0.08, 1.5, a); for (const u of [-5.9, 5.9]) for (let v = -2; v < 2.1; v += 0.38) kit.box('#7d8587', ...at(u, v), z + 0.4, 0.08, 0.22, 1.5, a);
+    const [px, py] = [861, 116.6], g = land(px, py); kit.box('#8b9397', px, py, g, 0.45, 0.45, 27); for (let r = 0; r < 5; r++) for (let k = 0; k < 4; k++) kit.box('#5d6468', px - 1.2 + k * 0.8, py - 0.3, g + 24.6 + r * 0.95, 0.6, 0.5, 0.6, a);
+  }
+
+  // Hall 10, back road: two tall palms on the lawn
+  palm(549.5, 992.6, 9, 1); palm(548.8, 1000.4, 9.5, 2);
 }

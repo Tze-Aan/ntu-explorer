@@ -25,16 +25,19 @@ DROP = [(-25, 640), (803, 303), (784, 308), (822, 298), (875, 283), (870, 323), 
 def dropped(q): return any(q.contains(g.Point(p)) or q.distance(g.Point(p)) < 1 for p in DROP)
 
 HALLS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'halls.json')))      # name boards, porches, palms and parking at the halls
-HALL_CLEAR = unary_union([g.Point(b[2], b[3]).buffer(5) for b in HALLS['boards']] + [g.Point(b[1], b[2]).buffer(9) for b in HALLS['porches']] + [g.Point(x, y).buffer(r) for x, y, r in HALLS['clear']] + [g.LineString([b[:2], b[2:4]]).buffer(4) for b in HALLS['bays']] + [box(792, 629, 808, 653)])
+HALL_CLEAR = unary_union([g.Point(b[2], b[3]).buffer(5) for b in HALLS['boards']] + [g.Point(b[1], b[2]).buffer(9) for b in HALLS['porches']] + [g.Point(x, y).buffer(r) for x, y, r in HALLS['clear']] + [g.LineString([b[:2], b[2:4]]).buffer(4) for b in HALLS['bays']] + [box(792, 629, 808, 653)]
+                         # no trees on the palm strip and porch at Block 100, the gate drive of the science school, the ramp at NIE Block 3, the medical school bridge
+                         + [g.Point(x, y).buffer(r) for x, y, r in ((886, 630, 9), (876, 632, 7), (903, 631, 7), (888, 648, 8), (891, 617, 8), (20, -330, 9), (-395, 212, 9), (-277, -69, 8), (-262, -69, 8), (-283, -84, 7), (848, 116, 8), (860, 114, 9), (872, 114, 8), (549, 996, 6))])
 RED_YARD = g.Point(54, 584).buffer(13)                                                    # the yard with the round island at Hall 3
 RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9).union(g.Point(56, 588).buffer(16))                                 # the brick road between Halls 3 and 16
 # Car parks and brick yards that the open map leaves out, after satellite views
 CAR_PARKS = [P([(-101.8, -317.2), (-86.4, -300.2), (-61.6, -322.6), (-77, -339.6)])]           # between S1 and S2
 CAR_AISLES = unary_union([g.LineString([(-95.4, -303.6), (-64.2, -331.8)]).buffer(2.9)])                     # the lane between the rows
 BRICK_YARD = unary_union([box(794.6, 631.5, 806.5, 651)])                                 # in front of the Nanyang Executive Centre
-BRICK_ROAD = unary_union([box(390, 548, 446, 628), box(800, 585, 818, 690), box(838, 640, 985, 870)])                      # and the drives of Nanyang Meadows
-LAYBY = g.Polygon([(52, -203.6), (75.4, -227), (72.6, -229.2), (49.4, -206)])                   # brick lay-by on the road side of South Spine
-PAVERS = unary_union([g.Point(b[1], b[2]).buffer(27) for b in HALLS['porches']])
+BRICK_ROAD = unary_union([box(390, 548, 446, 628), box(800, 585, 818, 690), box(838, 640, 985, 870), box(818, 612, 918, 662)])                      # and the drives of Nanyang Meadows
+LAYBY = unary_union([g.Polygon([(52, -203.6), (75.4, -227), (72.6, -229.2), (49.4, -206)]),        # brick lay-by on the road side of South Spine
+                     g.Polygon([(27, -331.4), (22.3, -335.9), (12.5, -331.5), (20.8, -321.5)])])        # and the drive to the delivery gate of the science school
+PAVERS = unary_union([g.Point(b[1], b[2]).buffer(27) for b in HALLS['porches']] + [box(-415, 190, -300, 216)])       # and the car park road at NIE Block 3
 UMBRELLAS = [(87.5, -351.5), (90.6, -357.4), (96, -360.8)]                      # white umbrella roofs outside the South Spine canteen
 TALL = [[(54.6, -212.8), (74.5, -232.7)], [(79.5, -237.7), (88.5, -246.7)]]                    # tall hedges against a wall
 # ---- Yards inside buildings, open to the sky ----
@@ -72,7 +75,8 @@ def _end(x, y, dx, dy, a, b, w):                                            # th
     return P([(x + dx * u + dy * v, y + dy * u - dx * v) for u, v in ((a, -1), (b, -1), (b, w), (a, w))])
 _FRONT = P([(490, -156.8), (620, -174.2), (620, -200), (490, -200)])                 # Hall 4: a low front towards the road, the bedrooms stand behind it
 _SBS = P([(-178.2, -125.8), (-256, -143.6), (-256, -165), (-165, -150), (-165, -125.8)])      # Biological Sciences: three floors along the road, the laboratories stand behind
-STEPS = [((583, 1042), [(_end(560.2, 1046.2, 15.5, 20.4, -1, 27, 17), 1)]),      # Hall 11: a low flat-roofed wing with an arcade at the drive
+STEPS = [((899, 810), [(P([(884.5, 829.5), (899, 789), (912, 794), (898.5, 833)]), 1)]),      # Learning Vision: one floor with a roof terrace, two floors at the north end
+         ((583, 1042), [(_end(560.2, 1046.2, 15.5, 20.4, -1, 27, 17), 1)]),      # Hall 11: a low flat-roofed wing with an arcade at the drive
          ((-210, -130), [(_SBS, 3)]), ((440, 590), [(_end(412.3, 576.9, 17.3, 29.5, -.5, 34.6, 5), 1)]),    # Hall 8: a low kitchen lane under its own tiled roof
          ((495, 973), [(P([(464.2, 980.8), (516, 1001), (519.2, 993), (467.4, 972.8)]), 1.65)]),      # Hall 11: a low white front on a stone foot
          ((-103, 650), [(_end(-126, 632.5, 38, 42.1, -.5, 8.9, 13), 1), (_end(-126, 632.5, 38, 42.1, 8.9, 15.5, 13), 2)]),      # Hall 12: two low tiled houses at the end of Block 57
