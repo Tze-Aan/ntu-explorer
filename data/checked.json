@@ -1056,9 +1056,9 @@
 {
 "x": 122,
 "y": -453,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Physical and Mathematical Sciences, white east end: openings in the wall are missing"
+"note": "Physical and Mathematical Sciences, white east end: slot of windows and the units at its foot match"
 },
 {
 "x": 290,
@@ -1072,7 +1072,7 @@
 "y": 352,
 "state": "part",
 "source": "Street View May 2022",
-"note": "SIMTech Valley Block: red panels match; the round tower with dark louvres is missing"
+"note": "SIMTech Valley Block: red panels match; the grass bank with steps beside it is flatter in the game"
 },
 {
 "x": -531,
@@ -1252,9 +1252,9 @@
 {
 "x": 435,
 "y": 111,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Tan Lark Sye Walk: three floors with long dark windows match; blue-grey sections are missing"
+"note": "Tan Lark Sye Walk: blue-grey and white bays, long windows and pierced screens match"
 },
 {
 "x": 871,
@@ -1406,9 +1406,9 @@
 {
 "x": 597,
 "y": 862,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Staff tower 21: height matches; porch, stairs and balconies are missing"
+"note": "Staff tower 21: height, balconies, porch and planting match"
 },
 {
 "x": 367,
