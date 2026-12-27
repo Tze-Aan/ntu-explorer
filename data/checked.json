@@ -650,9 +650,9 @@
 {
 "x": 350,
 "y": 167,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Terrace: two floors with a tiled roof match; bay windows and patterned walls are missing"
+"note": "Nanyang Terrace: tall blue windows, doors and patterned panels match"
 },
 {
 "x": 221,
@@ -1056,9 +1056,9 @@
 {
 "x": 122,
 "y": -453,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Physical and Mathematical Sciences, white east end: openings in the wall are missing"
+"note": "Physical and Mathematical Sciences, white east end: slot of windows and the units at its foot match"
 },
 {
 "x": 290,
@@ -1072,7 +1072,7 @@
 "y": 352,
 "state": "part",
 "source": "Street View May 2022",
-"note": "SIMTech Valley Block: red panels match; the round tower with dark louvres is missing"
+"note": "SIMTech Valley Block: red panels match; the grass bank with steps beside it is flatter in the game"
 },
 {
 "x": -531,
@@ -1114,7 +1114,7 @@
 "y": 592,
 "state": "part",
 "source": "visitor 360 Apr 2021",
-"note": "Hall 3 yard: sandstone wall and glass roof match; steel frames in front of the rooms are missing"
+"note": "Hall 3 yard: sandstone wall and glass roofs match; the stairs in the wall and steel frames in front of the rooms are missing"
 },
 {
 "x": 453,
@@ -1252,9 +1252,9 @@
 {
 "x": 435,
 "y": 111,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Tan Lark Sye Walk: three floors with long dark windows match; blue-grey sections are missing"
+"note": "Tan Lark Sye Walk: blue-grey and white bays, long windows and pierced screens match"
 },
 {
 "x": 871,
@@ -1406,9 +1406,9 @@
 {
 "x": 597,
 "y": 862,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Staff tower 21: height matches; porch, stairs and balconies are missing"
+"note": "Staff tower 21: height, balconies, porch and planting match"
 },
 {
 "x": 367,
@@ -1728,9 +1728,9 @@
 {
 "x": -471,
 "y": 556,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "NIE Block 5, blank end wall: small windows and a spiral stair are missing"
+"note": "NIE Block 5, end wall: small openings, curved landing and stone wall with hedge match"
 },
 {
 "x": 412,
@@ -1854,9 +1854,9 @@
 {
 "x": 559,
 "y": 1052,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 11, Block 54 end wall matches; the steps and the tiled walk are missing"
+"note": "Hall 11 common block: low arcade with green frames and dark tiled piers matches"
 },
 {
 "x": 409,

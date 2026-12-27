@@ -654,7 +654,7 @@ function buildings(scene, campus, kit) {
     if (/^(Blk [56]\d[A-Z]?|Block 1[57])$/.test(b.name ?? '') && b.ground - b.low > 3) addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.12)), b.low, b.top - Math.floor((b.top - b.ground) / 3.3 + 0.1) * 3.3 + 0.2, tint);   // no windows in the foot on the low side of a slope
     if (style === 'pinkhall') strips(kit, rings[0], { ground: b.ground - 1, top: b.ground + 3.6 }, 4.6, 0.55, '#f3f3f1', 0.7);
     if (look.bands) for (let h = b.top - 0.7; h > b.ground + 2; h -= 3.3) addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.12)), h - 0.25, h + 0.65, new THREE.Color(look.bands));
-    if (style === 'redhall' && b.top - b.ground > 4) {
+    if (style === 'redhall' && b.top - b.ground > 4.6) {
       const none = { to: bucket() }, mid = b.top - 8.2;         // red below, white above, on a dark stone foot, with a timber ledge under the top windows
       addWalls(walls.redbase ??= bucket(), rings.map((r) => grow(r, 0.12)), b.low, mid, new THREE.Color('#ffffff'), { from: top, storey: 3.3, other: (p, q, len) => (len > 7 && faces(b, p, q, len) ? none : b.name === 'Block 54' && len > 7 && len < 14 ? { to: walls.plain ??= bucket(), tint: new THREE.Color('#c4604c') } : null) });
       addWalls(walls.plain ??= bucket(), rings.map((r) => grow(r, 0.2)), b.low, (x, y) => Math.min(b.top - 4, land(x, y) + 1.2), new THREE.Color('#55524f'));
