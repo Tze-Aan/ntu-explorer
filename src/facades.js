@@ -57,6 +57,7 @@ const AT = [
   [91, 554, { wall: 'hall', tint: '#f3f1ea', apron: { path: [[60.2, 566.2], [63.4, 569.8], [79.8, 588.3], [84.6, 588.4], [92.2, 597]], tall: 4.8 } }],   // Hall 3: a sandstone wall at the foot of the common block
   [447, 127, { wall: 'wide', tint: '#dfe5e8' }],                                                    // Tan Lark Sye Walk: white and blue-grey, long dark windows
   [327, 28, { wall: 'wide', tint: '#93a1af' }], [345, 72, { wall: 'wide', tint: '#93a1af' }],         // grey flats on Tan Lark Sye Walk
+  [185, -202, { wall: 'hall', tint: '#eceeef', part: () => 'plain' }],                              // the plain white block between S3 and the Humanities
   [181, -106, LEDGES],                                                                             // Block S3.1
   [344, -34, { wall: 'wide', tint: '#f1efe9' }],                                                   // terrace houses on Tan Lark Sye Walk
   [885, 752, { wall: 'hall', tint: '#f4f3f2', cars: '#8b83b4' }],                 // Nanyang Meadows: violet lower walls above open parking

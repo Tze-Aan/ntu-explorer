@@ -922,7 +922,7 @@ edge = road.buffer(-.35); quiet = motorway.buffer(1).union(road_named('Nanyang C
 yellow = unary_union([edge.difference(edge.buffer(-.14)), edge.buffer(-.34).difference(edge.buffer(-.48))]).difference(quiet)
 # Thin rings round whole blocks are hard to fill, so the lines are cut into 60 m pieces.
 yellow = unary_union([g.Polygon()]) if yellow.is_empty else g.MultiPolygon([q for x in range(W, E, 60) for y in range(S, N, 60) for q in polys(yellow.intersection(g.box(x, y, x + 60, y + 60)))])
-BRICK = g.box(-300, S, 420, 430)      # red brick paths on the main campus, grey ones round the halls
+BRICK = unary_union([g.box(-300, S, 420, 430), g.box(495, 270, 514, 345)])      # red brick paths on the main campus, grey ones round the halls
 dashes = []; red = real.RED_ROAD.union(real.BRICK_ROAD)          # no centre line on the brick roads
 for s in centre:
     s = s.intersection(area)

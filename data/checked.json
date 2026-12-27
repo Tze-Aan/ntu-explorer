@@ -321,9 +321,9 @@
 {
 "x": -280,
 "y": -112,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Medical school: grey foot, pale glass, black porch and columns match; the glass bridge is higher in reality"
+"note": "Medical school: glass bridge over the road with its planted ledge and name, black porch and columns match"
 },
 {
 "x": -306,
@@ -811,9 +811,9 @@
 {
 "x": 897,
 "y": 624,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "Nanyang Meadows, Block 100: white towers match; the entrance is missing"
+"note": "Nanyang Meadows, Block 100: tiled porch, brick drive and palms match"
 },
 {
 "x": 549,
@@ -1028,9 +1028,9 @@
 {
 "x": 178,
 "y": -215,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Road between S3 and the Humanities building: open corridors, white end wall and dark screens match; barriers and red-leaved trees are missing"
+"note": "Road between S3 and the Humanities building: white end wall with its slot of windows, dark screens, slatted roof edge and red-leaved trees match"
 },
 {
 "x": 87,
@@ -1128,7 +1128,7 @@
 "y": 977,
 "state": "part",
 "source": "Street View Feb 2018",
-"note": "Hall 10 sign: matches; steps and palms beside it are missing"
+"note": "Hall 10 sign: matches; steps beside it are missing"
 },
 {
 "x": 811,
@@ -1161,9 +1161,9 @@
 {
 "x": 837,
 "y": 109,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Behind Pioneer Hall: curved blocks and white upright rods match; the paved court with round planters is a road in the game"
+"note": "Behind Pioneer Hall: tree row, railing, plant room and floodlight match"
 },
 {
 "x": -173,
@@ -1504,9 +1504,9 @@
 {
 "x": 12,
 "y": -324,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Physical and Mathematical Sciences, north wall: rows of white slats match; delivery ramp is missing"
+"note": "Physical and Mathematical Sciences, north wall: white slats, delivery gate, panel yard and roof edge match"
 },
 {
 "x": 811,
@@ -1539,9 +1539,9 @@
 {
 "x": -396,
 "y": 200,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "NIE Block 3 car park: trees and parking match; louvred walls and ramp are missing"
+"note": "NIE Block 3 car park: deep bays with slatted panels and the ramp match"
 },
 {
 "x": -41,
@@ -2050,9 +2050,9 @@
 {
 "x": -264,
 "y": -149,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Medical school from Nanyang Drive: the glass upper bridge over the road is missing"
+"note": "Medical school from Nanyang Drive: the glass bridge over the road matches"
 },
 {
 "x": 427,
@@ -2207,6 +2207,13 @@
 "state": "ok",
 "source": "Street View",
 "note": "Hall 13, Block 64: blue stair block, round balconies and red-leaved plants match"
+},
+{
+"x": 885,
+"y": 814,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Learning Vision childcare centre: one floor with green shutters, roof terrace with a white railing"
 },
 {
 "x": -100,
