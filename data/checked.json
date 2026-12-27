@@ -468,9 +468,9 @@
 {
 "x": 377,
 "y": 1074,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Saraca Hall: pink ground floors with a long canopy and name"
+"note": "Saraca Hall: pink ground floors, long canopy and hanging trees match"
 },
 {
 "x": 514,
@@ -673,14 +673,14 @@
 "y": 997,
 "state": "part",
 "source": "visitor 360 Nov 2019",
-"note": "Tamarind Hall: tall block matches; green panels and the raised link are missing"
+"note": "Tamarind Hall: tall block, green panels and raised part match; side road is asphalt instead of brick"
 },
 {
 "x": 462,
 "y": 791,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "Hall 9, Block 47: stone wall and low tiled house match; outside stairs, red columns and green window frames are missing"
+"note": "Hall 9 common block: gallery on red pillars, stairs and roofed bridge over the drive match"
 },
 {
 "x": 419,
@@ -986,9 +986,9 @@
 {
 "x": 611,
 "y": 154,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Hall 6 from Lien Ying Chow Drive: round balconies at the end of the block are missing"
+"note": "Hall 6 from Lien Ying Chow Drive: end wall and round balconies match; the wall painting follows a newer photo"
 },
 {
 "x": 709,
@@ -1098,9 +1098,9 @@
 {
 "x": 54,
 "y": 730,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 14, Block 66: size and orange panels match; windows should be smaller"
+"note": "Hall 14, Block 66: orange fields, stair openings, small windows and palms match"
 },
 {
 "x": 138,
@@ -1119,9 +1119,9 @@
 {
 "x": 453,
 "y": 681,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "Hall 9 above the brick road: red over a dark stone foot matches; balconies are missing"
+"note": "Hall 9, Block 44: stair tower with small windows over red and dark stone matches"
 },
 {
 "x": 526,
@@ -1317,7 +1317,7 @@
 "y": 817,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Hall 14, Block 68: small windows match; the stairs beside it are missing"
+"note": "Low hall between Halls 14 and 15: height, awning and palms match; the pointed roof over the door is missing"
 },
 {
 "x": -299,
@@ -1385,9 +1385,9 @@
 {
 "x": 9,
 "y": 676,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Road between the blocks of Hall 13: height, windows and roof match; blue panels are not on this stretch, open ground floor is missing"
+"note": "Hall 13: open passage over the road with blue parapets matches; its dark letters could not be read"
 },
 {
 "x": 625,
@@ -1434,9 +1434,9 @@
 {
 "x": 462,
 "y": 791,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "Hall 9, Block 47: stone wall and low tiled house match; outside stairs, red columns and green window frames are missing"
+"note": "Hall 9 common block: gallery on red pillars, stairs and roofed bridge over the drive match"
 },
 {
 "x": 245,
@@ -1702,14 +1702,14 @@
 "y": 730,
 "state": "part",
 "source": "Street View",
-"note": "Hall 14, Block 66: walls match; the higher end and the open stairs are missing"
+"note": "Hall 14, Block 66: long side matches; the higher block behind it is missing"
 },
 {
 "x": 632,
 "y": 772,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Nanyang View: pale lilac flats; the slanted roofs and bay windows are missing"
+"note": "Nanyang View: lilac end wall with two bay windows matches"
 },
 {
 "x": 513,
@@ -1737,7 +1737,7 @@
 "y": 997,
 "state": "part",
 "source": "visitor 2019",
-"note": "Tamarind Hall: colours at the foot are missing"
+"note": "Tamarind Hall: drive below the block, white columns and green panels match; the plain white wall beside them is simplified"
 },
 {
 "x": 500,
@@ -1798,9 +1798,9 @@
 {
 "x": 401,
 "y": 562,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 8 yard: open corridors with red pillars are missing"
+"note": "Hall 8 yard: open corridors on red pillars and the brick drive match"
 },
 {
 "x": 652,
@@ -2064,9 +2064,9 @@
 {
 "x": 424,
 "y": 604,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 8 common block: one floor under a red roof matches; stone foot and clerestory are missing"
+"note": "Hall 8 common block: one floor under a red roof on a dark stone foot"
 },
 {
 "x": 708,
@@ -2176,9 +2176,9 @@
 {
 "x": 1,
 "y": 443,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 16, Block 16E: white end wall and green strip match; slide and stairs on the slope are missing"
+"note": "Hall 16, Block 16E: end wall with stair landings, green strip and the blue slide match"
 },
 {
 "x": 122,
