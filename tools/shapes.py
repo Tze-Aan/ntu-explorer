@@ -27,8 +27,9 @@ def dropped(q): return any(q.contains(g.Point(p)) or q.distance(g.Point(p)) < 1 
 HALLS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'halls.json')))      # name boards, porches, palms and parking at the halls
 HALL_CLEAR = unary_union([g.Point(b[2], b[3]).buffer(5) for b in HALLS['boards']] + [g.Point(b[1], b[2]).buffer(9) for b in HALLS['porches']] + [g.Point(x, y).buffer(r) for x, y, r in HALLS['clear']] + [g.LineString([b[:2], b[2:4]]).buffer(4) for b in HALLS['bays']] + [box(792, 629, 808, 653)]
                          # no trees on the palm strip and porch at Block 100, the gate drive of the science school, the ramp at NIE Block 3, the medical school bridge
-                         + [g.Point(x, y).buffer(r) for x, y, r in ((886, 630, 9), (876, 632, 7), (903, 631, 7), (888, 648, 8), (891, 617, 8), (20, -330, 9), (-395, 212, 9), (-277, -69, 8), (-262, -69, 8), (-283, -84, 7), (848, 116, 8), (860, 114, 9), (872, 114, 8), (549, 996, 6), (680, 990, 6), (842, 925, 7), (219, 404, 7), (642, 356, 5), (690, 648, 5), (744, 327, 5), (239, 951, 8), (156, 4, 11))]
+                         + [g.Point(x, y).buffer(r) for x, y, r in ((886, 630, 9), (876, 632, 7), (903, 631, 7), (888, 648, 8), (891, 617, 8), (20, -330, 9), (-395, 212, 9), (-277, -69, 8), (-262, -69, 8), (-283, -84, 7), (848, 116, 8), (860, 114, 9), (872, 114, 8), (549, 996, 6), (680, 990, 6), (842, 925, 7), (219, 404, 7), (642, 356, 5), (690, 648, 5), (744, 327, 5), (239, 951, 8), (156, 4, 11), (546, -179, 6), (557, -179, 6), (577, -23, 5))]
                          + [g.LineString([(744, 391), (761, 451)]).buffer(4)])
+HALL_CLEAR = HALL_CLEAR.union(g.LineString([(622.8, 46.6), (628.4, 39.6), (635.4, 24.1), (642.2, 8.6), (659.2, -43.9)]).buffer(3.5))
 RED_YARD = g.Point(54, 584).buffer(13)                                                    # the yard with the round island at Hall 3
 RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9).union(g.Point(56, 588).buffer(16))                                 # the brick road between Halls 3 and 16
 # Car parks and brick yards that the open map leaves out, after satellite views
@@ -37,6 +38,8 @@ CAR_AISLES = unary_union([g.LineString([(-95.4, -303.6), (-64.2, -331.8)]).buffe
 BRICK_YARD = unary_union([box(794.6, 631.5, 806.5, 651)])                                 # in front of the Nanyang Executive Centre
 BRICK_YARD = BRICK_YARD.union(g.LineString([(878.2, 716.1), (886.5, 731.2), (890.1, 741.8), (892.7, 758.4), (892.3, 769.2), (888.9, 785.3), (886, 793.3), (875.6, 810.7), (868.1, 819.1), (860.2, 826)]).buffer(6, cap_style=2))      # and up to the foot of the curved block at Nanyang Meadows
 BRICK_YARD = BRICK_YARD.union(g.Polygon([(145, 1), (146, 4), (166, 14.5), (168, 9), (164, 1), (151, -4)]))      # the drive at the health centre
+# the covered walk on the outer side of Nanyang Circle has a red brick floor
+BRICK_YARD = BRICK_YARD.union(g.LineString([(611.6, 57.4), (622.8, 46.6), (628.4, 39.6), (635.4, 24.1), (642.2, 8.6), (659.2, -43.9)]).buffer(1.35, cap_style=2))
 BRICK_ROAD = unary_union([box(390, 548, 446, 628), box(800, 585, 818, 690), box(838, 640, 985, 870), box(818, 612, 918, 662)])                      # and the drives of Nanyang Meadows
 LAYBY = unary_union([g.Polygon([(52, -203.6), (75.4, -227), (72.6, -229.2), (49.4, -206)]),        # brick lay-by on the road side of South Spine
                      g.Polygon([(27, -331.4), (22.3, -335.9), (12.5, -331.5), (20.8, -321.5)])])        # and the drive to the delivery gate of the science school
@@ -65,6 +68,7 @@ SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2,
         ((961, 1188), 1, 'slab'), ((937, 1172), 1, 'slab'), ((916, 1154), 1, 'slab'), ((900, 1131), 1, 'slab'), ((897, 1078), 2, 'hall'),   # low white sheds at the north gate
         ((237, 224), 1, 'hall'), ((240, 251), 1, 'hall'), ((242, 275), 1, 'hall'),          # white houses under orange tiles east of N3.1
         ((488, 808), 1, 'redhall'),         # the low house on the brick road of Hall 9
+        ((590, -15), 2, 'hall'), ((598, -30), 2, 'hall'),       # houses on Nanyang Circle
         ((601, 615), 10, 'tower')]                          # Students Walk: one long floor under a red roof; Nanyang Avenue's north end                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
 HIGH = [((181, -106), -9.6), ((623, 94), -14.6), ((738, -29), -22.2), ((518, 1064), -27.7), ((682, -126), -16.2), ((471, 770), -12.4), ((124, 821), -21.8)]                                                              # Block S3.1: three storeys above the car park; Blocks 16, 18 and 54
 def high(q): return next((h for p, h in HIGH if q.distance(g.Point(p)) < 1), None)
