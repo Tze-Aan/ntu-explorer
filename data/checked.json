@@ -258,9 +258,9 @@
 {
 "x": 515,
 "y": 287,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 2 end block is cream with a red roof"
+"note": "Hall 2 end block: cream with a red roof, car spaces and plants beside the walk match"
 },
 {
 "x": 283,
@@ -531,9 +531,9 @@
 {
 "x": 656,
 "y": 365,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Green below Hall 6: red path, covered walk and palms match; the end wall was still white here, the painted walls follow newer NTU photos"
+"note": "Nanyang Green below Hall 6: red path, covered walk, sport hall end and palms match; the painted walls follow newer NTU photos"
 },
 {
 "x": 440,
@@ -671,9 +671,9 @@
 {
 "x": 412,
 "y": 997,
-"state": "part",
+"state": "ok",
 "source": "visitor 360 Nov 2019",
-"note": "Tamarind Hall: tall block, green panels and raised part match; side road is asphalt instead of brick"
+"note": "Tamarind Hall: tall block, green panels, raised part and brick side road match"
 },
 {
 "x": 462,
@@ -713,9 +713,9 @@
 {
 "x": 772,
 "y": 109,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang View 17D: ribbed walls match; ground floor is simplified"
+"note": "Nanyang View 17D: ribbed walls, pillars, letter boxes and door match"
 },
 {
 "x": 889,
@@ -755,9 +755,9 @@
 {
 "x": 462,
 "y": 985,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "Hall 11 back road: the low white front on a dark foot matches; the red walls of Block 52 are missing at this end"
+"note": "Hall 11 back road: arcade on a dark stone foot, grey brick, parking, red walls of Block 52 match"
 },
 {
 "x": 545,
@@ -853,9 +853,9 @@
 {
 "x": 511,
 "y": 127,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Students Walk: one long floor with a red roof; the glass doors are missing"
+"note": "Students Walk 3, food hall: one long floor, steep red roof, awning, timber doors and name match; the back is not visible from the road"
 },
 {
 "x": -174,
@@ -981,7 +981,7 @@
 "y": 701,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows, Block 102: white towers match; violet window strips are missing"
+"note": "Nanyang Meadows, Block 102: white towers and palms match; the windows are grids in the photo"
 },
 {
 "x": 611,
@@ -1000,16 +1000,16 @@
 {
 "x": 688,
 "y": 691,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang View 93: white flats match; palms and planting are missing"
+"note": "Nanyang View 93: white flats, palms and shrubs match"
 },
 {
 "x": 675,
 "y": 474,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "12 Nanyang Hill, front: three floors match; yellow window frames are missing"
+"note": "12 Nanyang Hill, front: yellow sun shades, name board and shrubs match"
 },
 {
 "x": -195,
@@ -1021,9 +1021,9 @@
 {
 "x": 275,
 "y": 295,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Covered walk along Nanyang Avenue: matches; the planted wall behind it is missing"
+"note": "Covered walk along Nanyang Avenue: dark net fence and plants behind it match"
 },
 {
 "x": 178,
@@ -1392,9 +1392,9 @@
 {
 "x": 625,
 "y": 583,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang View by the staff towers: road and covered walk match; hedge and thick trees are missing"
+"note": "Nanyang View by the staff towers: brown walk with railing, hedge and thin trees match"
 },
 {
 "x": 639,
@@ -1924,16 +1924,16 @@
 {
 "x": 788,
 "y": 97,
-"state": "part",
+"state": "ok",
 "source": "visitor 2021",
-"note": "Crescent Hall entrance: the name over the door and the red wall are missing"
+"note": "Crescent Hall entrance: name over the door, red wall, planter and planted island with the slatted box match"
 },
 {
 "x": 848,
 "y": 936,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Nanyang Crescent at North Hill: matches; the red hedge is missing"
+"note": "Nanyang Crescent at North Hill: brick drive and red hedge match"
 },
 {
 "x": -306,

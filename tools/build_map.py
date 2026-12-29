@@ -387,7 +387,7 @@ water = unary_union([pool, real.CHC_POOL, swim] + [s for s, p, _ in load('water'
 trail = unary_union([p for p in polys(water) if p.bounds[1] > 600 and p.area > 400 and p.length ** 2 / p.area > 90])       # drawn as water in the open map, an earth trail in photos
 water = water.difference(trail).union(real.POND)
 pitch = pick(use, 'pitch').difference(unary_union([built, real.track_out, *[q for _, q in real.PADS]]).buffer(3)).union(real.field)
-parking = pick(inf, 'parking').union(unary_union(real.CAR_PARKS)).difference(built).difference(road)
+parking = pick(inf, 'parking').union(unary_union(real.CAR_PARKS)).difference(built).difference(road).difference(real.NO_PARKING)
 bands = unary_union(real.BANDS).difference(built).difference(road).difference(water)
 pads = [(c, q.difference(built).difference(road)) for c, q in real.PADS]
 sporty = unary_union([q for _, q in real.PADS] + [real.track_out])
@@ -606,7 +606,9 @@ for q, z, x0, step in [(carpark_n.difference(unary_union(voids)), 0, None, None)
 for x0, y0, x1, y1, a in real.HALLS['bays']:       # open parking spaces at the halls
     for d in np.arange(0, math.dist((x0, y0), (x1, y1)) + .1, 2.6):
         t = d / math.dist((x0, y0), (x1, y1)); x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-        bays.append([round(x, 1), round(y, 1), round(land.at(x, y), 2), round(math.radians(a), 2), int(random.random() < .6), 1])
+        c, w = math.cos(math.radians(a)), math.sin(math.radians(a))
+        rise = max(land.at(x + c * u - w * v, y + w * u + c * v) for u in (-1.4, 1.4) for v in (-.8, .8)) - land.at(x, y)      # on a slope a car stands a little higher, so no wheel sinks in
+        bays.append([round(x, 1), round(y, 1), round(land.at(x, y) + rise * .7, 2), round(math.radians(a), 2), int(random.random() < .6), 1])
 
 marked, strips = spaces(parking, unary_union([road, real.CAR_PARKS[0].boundary]), unary_union([built.buffer(.6), path, cycle, real.CAR_AISLES]))
 strips = unary_union(strips) if strips else g.Polygon()
@@ -637,7 +639,7 @@ for x, y in ((-46, -92), (-44, -98), (-47, -103), (-42, -107), (-39, -94), (-45,
     if g.Point(x, y).distance(built) > 1.5: trees.append([x, y, 1.0, 3])
 # and the thick trees behind the workshop yard at 73 Nanyang Drive
 # and the clump at the corner of Hall 15, the wide trees by the car park at the Sport Hall
-for x, y, k in ((144, 903, 0), (148.5, 906, 0), (153.5, 909.5, 0), (158.5, 913, 0), (147, 899.5, 0), (152, 903, 0), (157, 907, 0), (149, 896, 0), (757, 338, 1), (762, 352, 1), (739, 345, 1), (224, 408, 3), (228, 402, 0), (229, 412, 1), (224, 416, 0), (233, 406, 3), (227, 394, 1), (232, 398, 0), (219, 417, 3), (236, 414, 0)):
+for x, y, k in ((525.6, 292.7, 0), (526, 280.2, 0), (144, 903, 0), (148.5, 906, 0), (153.5, 909.5, 0), (158.5, 913, 0), (147, 899.5, 0), (152, 903, 0), (157, 907, 0), (149, 896, 0), (757, 338, 1), (762, 352, 1), (739, 345, 1), (224, 408, 3), (228, 402, 0), (229, 412, 1), (224, 416, 0), (233, 406, 3), (227, 394, 1), (232, 398, 0), (219, 417, 3), (236, 414, 0)):
     if g.Point(x, y).distance(built) > 1.5 and min(g.Point(x, y).distance(s) for s in (road, path, parking)) > 0.8: trees.append([x, y, 1.1, k])
 for q in polys(strips):                      # shade trees between the rows of parked cars
     r = list(q.minimum_rotated_rectangle.exterior.coords); a, b = max(zip(r, r[1:]), key=lambda e: math.dist(*e)); L = math.dist(a, b)
@@ -798,6 +800,12 @@ for q, a, za, b, zb, *_ in stairs:                # you get on and off a stair a
             e = np.subtract(p1, p0); l = math.hypot(*e)
             if l > .3 and abs(e @ d) / l > .8: block_out(g.LineString([p0, p1]), min(za, zb), max(za, zb) + 1, .75)
 # Tree trunks: routes over grass go round them.
+# Two trunks so close that nobody fits between them make a trap for a walker: keep the first one (drawn by hand comes first)
+kept, near = [], {}
+for t in trees:
+    c = (int(t[0] // 3), int(t[1] // 3))
+    if all(math.dist(t[:2], o[:2]) > .35 * (t[2] + o[2]) + 1 for a in (-1, 0, 1) for b in (-1, 0, 1) for o in near.get((c[0] + a, c[1] + b), [])): kept.append(t); near.setdefault(c, []).append(t)
+print(len(trees) - len(kept), 'trees too close to another one left out'); trees = kept
 T = np.array([[t[0], t[1], .35 * t[2] + .55] for t in trees]); ci, cj = ((T[:, 0] - W) // CELL).astype(int), ((T[:, 1] - S) // CELL).astype(int)
 for di in (-1, 0, 1):
     for dj in (-1, 0, 1):
@@ -927,7 +935,7 @@ edge = road.buffer(-.35); quiet = motorway.buffer(1).union(road_named('Nanyang C
 yellow = unary_union([edge.difference(edge.buffer(-.14)), edge.buffer(-.34).difference(edge.buffer(-.48))]).difference(quiet)
 # Thin rings round whole blocks are hard to fill, so the lines are cut into 60 m pieces.
 yellow = unary_union([g.Polygon()]) if yellow.is_empty else g.MultiPolygon([q for x in range(W, E, 60) for y in range(S, N, 60) for q in polys(yellow.intersection(g.box(x, y, x + 60, y + 60)))])
-BRICK = unary_union([g.box(-300, S, 420, 430), g.box(495, 270, 514, 345), g.box(560, 300, 668, 372), g.box(636, 610, 700, 735)])      # red brick paths on the main campus, grey ones round the halls
+BRICK = unary_union([g.box(-300, S, 420, 430), g.box(495, 270, 514, 345), g.box(560, 300, 668, 372), g.box(636, 610, 700, 735), real.BROWN_WALK])      # red brick paths on the main campus, grey ones round the halls
 dashes = []; red = real.RED_ROAD.union(real.BRICK_ROAD)          # no centre line on the brick roads
 for s in centre:
     s = s.intersection(area)
