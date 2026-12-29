@@ -331,7 +331,7 @@ async function ground(scene, campus, pause) {
   drape(campus.bays.filter((b) => b[5]).flatMap(([x, y, , a]) => {         // the lines of the open car parks follow the ground
     const c = Math.cos(a), s = Math.sin(a), at = (u, v) => [x + u * c - v * s, y + u * s + v * c];
     return [-1.25, 1.25].map((v) => [[at(-2.5, v - 0.06), at(2.5, v - 0.06), at(2.5, v + 0.06), at(-2.5, v + 0.06)]]);
-  }), '#eceff0', 10);
+  }), '#eceff0', 12);
 }
 
 function brickTexture(a, b, line) {
