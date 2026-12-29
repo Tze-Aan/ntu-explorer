@@ -37,6 +37,7 @@ CAR_PARKS = [P([(-101.8, -317.2), (-86.4, -300.2), (-61.6, -322.6), (-77, -339.6
 CAR_AISLES = unary_union([g.LineString([(-95.4, -303.6), (-64.2, -331.8)]).buffer(2.9)])                     # the lane between the rows
 HALL_CLEAR = unary_union([HALL_CLEAR] + [g.Point(x, y).buffer(r) for x, y, r in ((795, 103, 7), (781, 108, 9), (478, 985, 7), (490, 990, 7), (503, 994, 6))])
 HALL_CLEAR = HALL_CLEAR.union(box(514, 268, 527, 305)).union(g.LineString([(513, 142), (526, 94)]).buffer(6))
+HALL_CLEAR = HALL_CLEAR.union(unary_union([g.Point(x, y).buffer(r) for x, y, r in ((143, 358, 5), (148, 366, 5), (131, 360, 4), (136, 367, 4), (140, 375, 4), (203, 398, 9), (194, 405, 7), (161, 820, 5), (167, 826, 4), (842, 594, 5), (932, 1156, 6))]).union(g.LineString([(294, 335), (343, 374)]).buffer(1.6)))
 NO_PARKING = box(769, 99.5, 803, 118.5)      # the planted island in front of Crescent Hall
 BRICK_YARD = unary_union([box(794.6, 631.5, 806.5, 651)])                                 # in front of the Nanyang Executive Centre
 BRICK_YARD = BRICK_YARD.union(g.LineString([(878.2, 716.1), (886.5, 731.2), (890.1, 741.8), (892.7, 758.4), (892.3, 769.2), (888.9, 785.3), (886, 793.3), (875.6, 810.7), (868.1, 819.1), (860.2, 826)]).buffer(6, cap_style=2))      # and up to the foot of the curved block at Nanyang Meadows
@@ -50,6 +51,8 @@ LAYBY = unary_union([g.Polygon([(52, -203.6), (75.4, -227), (72.6, -229.2), (49.
                      g.Polygon([(27, -331.4), (22.3, -335.9), (12.5, -331.5), (20.8, -321.5)])])        # and the drive to the delivery gate of the science school
 PAVERS = unary_union([g.Point(b[1], b[2]).buffer(27) for b in HALLS['porches']] + [box(-415, 190, -300, 216), g.Polygon([(815, 975), (831, 975), (852.5, 938), (862, 921), (862, 905), (845, 915), (836, 945), (824, 965)])])       # and the car park road at NIE Block 3, the drive at North Hill
 PAVERS = PAVERS.union(box(395, 962, 545, 1010))      # the grey brick drives of Hall 11 and Tamarind Hall
+LAYBY = LAYBY.union(g.LineString([(142, 356.8), (150.2, 371)]).buffer(2.7, cap_style=2)).union(g.LineString([(130.8, 360.2), (139.6, 375.6)]).buffer(2.7, cap_style=2))      # the car park of the SIMTech Valley Block
+LAYBY = LAYBY.union(g.Polygon([(161, 816.6), (158.6, 820), (168.4, 828), (172.6, 824.6)])).union(g.Polygon([(943, 1154.6), (930.5, 1151.6), (928, 1156), (931, 1161), (949, 1169)]))      # Hall 15 by number 69; the yard at the north gate
 LAYBY = LAYBY.union(box(518.4, 281.2, 524.6, 291.8)).union(box(518.4, 293.8, 524.6, 303.2)).union(box(518, 270.4, 524.2, 279.2))      # parking beside Students Walk, below Hall 2
 BRICK_YARD = BRICK_YARD.union(g.Polygon([(524, 111.9), (525.1, 107.8), (515, 105), (514, 109.3)])).union(g.Polygon([(517.2, 128.4), (519.7, 128.3), (520.4, 125.8), (512, 124.5), (511.6, 127.6)]))      # tiled ways in to the food hall
 LAYBY = LAYBY.union(g.Polygon([(460, 972), (469, 978), (494, 988.5), (497, 986), (512, 992), (512, 1002), (460, 980.5)]))      # the yard with parking in front of the arcade of Hall 11
@@ -210,6 +213,8 @@ COURTS += [(-311, 475.6, 23.8, 11, 90, 'tennis', '#a04f45', '#2d3a6a'), (-280.5,
            (858, 880, 24, 13, 60, 'basket', '#3f6aa8', '#4f7a58'), (876.5, 66, 14, 8, 72, 'basket', '#7a8a84', '#7a8a84'),
            (664, -285, 27, 15, 97, 'basket', '#66776e', '#9b5a52'), (683, -287, 27, 15, 97, 'basket', '#66776e', '#9b5a52')]
 # The coloured ground that the courts stand on
+GRASS_STRIPES = [('#a3aa86', g.LineString([(825.6, 602.7), (841, 588.6)]).parallel_offset(d, 'left').buffer(.42, cap_style=2)) for d in (.9, 2.1, 3.3)]      # grass paving beside the brick road at Nanyang Meadows
+GRASS_STRIPES.append(('#b1aea4', g.Polygon([(182.8, 402.4), (210.7, 387), (214.5, 392), (203.5, 402.5), (198, 407), (193, 411.5)])))      # and the concrete yard in front of the workshop
 PADS = [('#9a5148', P([(706, -243), (717, -222), (744, -206), (772, -222), (770, -252), (712, -250)])), ('#356b48', P([(711, -241), (720, -224), (744, -210), (767, -224), (766, -248), (714, -246)])),
         ('#7d8b74', P([(860, 344.6), (912.4, 330), (894.7, 262.8), (842, 278)])), ('#6f7f74', P([(771, 325), (831, 314), (827, 286), (773, 295)])),
         ('#2d3a6a', box(-319, 501, -267, 537)), ('#2d3a6a', box(-319, 450, -303, 494.7)), ('#2d3a6a', box(-287, 483.7, -266.5, 494.7)), ('#303b70', box(-351, 530, -330, 573)),
