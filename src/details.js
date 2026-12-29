@@ -310,9 +310,10 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
 
   // Health centre: the flat walk along Nanyang Avenue, planting in front, and a green railing across the road
   for (const line of campus.covered.filter(flatWalk)) along(line, 3, (x, y, a, l) => {
-    const h = land(x, y); if (campus.ceiling(x, y) < 99 || Math.hypot(x - 156.6, y - 1.6) < 7.6) return;
+    if (campus.ceiling(x, y) < 99 || Math.hypot(x - 156.6, y - 1.6) < 7.6) return;
+    const h = Math.max(...[-3, 0].map((v) => land(x - Math.sin(a) * v, y + Math.cos(a) * v)));      // level with the road beside it
     kit.box('#4b4a4c', x, y, h + 2.75, l + 0.1, 2.5, 0.16, a); kit.box('#d9dad7', x, y, h + 2.7, l, 2.3, 0.05, a);
-    for (const v of [-1.05, 1.05]) kit.box('#3b4144', x - Math.sin(a) * v, y + Math.cos(a) * v, land(x - Math.sin(a) * v, y + Math.cos(a) * v) - 0.1, 0.1, 0.1, 2.9, a);
+    for (const v of [-1.05, 1.05]) { const [px, py] = [x - Math.sin(a) * v, y + Math.cos(a) * v], foot = land(px, py) - 0.1; kit.box('#3b4144', px, py, foot, 0.1, 0.1, h + 2.75 - foot, a); }
   });
   along([[198, 30.6], [184, 22.4], [174, 15.6]], 1.2, (x, y, a, l, k) => { bush(kit, x, y, land(x, y) + 0.1, 0.6, k); bush(kit, x + 1.6, y - 2.6 + Math.sin(k), land(x + 1.6, y - 2.6) + 0.5, 0.95, k + 1); });
   // the porch: a dark half-round roof on brown posts over the drive, with the name in yellow letters round its edge
@@ -941,4 +942,30 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
   { const [x, y] = [154.3, 18.4], g = land(x, y), a = rad(-19); for (const u of [-0.95, 0.95]) kit.box('#8a9094', x + Math.cos(a) * u, y + Math.sin(a) * u, g, 0.09, 0.09, 1.75, a); kit.box('#1f5fa8', x, y, g + 0.85, 2, 0.08, 0.8, a); for (const h of [1.08, 1.32]) kit.box('#f2d24a', x - 0.15, y - 0.05, g + h, 1.1, 0.08, 0.12, a); }
   along([[170, 12.3], [181, 18.6]], 0.8, (x, y, a, l, k) => { const g = land(x, y); kit.add(LEAF, k % 2 ? '#5f8f3f' : '#76a54a', x, y, g + 0.2, 0.5, 0.45, 0.45, k); kit.box(k % 3 ? '#e08a2e' : '#e5c53a', x, y, g + 0.6, 0.35, 0.3, 0.1, k); });
   palm(174, 9.4, 4.2, 1); palm(178.4, 12.4, 5, 2); palm(184, 15.4, 4.4, 3);
+
+  // Nanyang Circle: a steel railing on the outer side of the covered walk; a low front room under red tiles and a green gate at the house by the bend
+  along([[624.6, 47.4], [629.8, 40.2], [636.8, 24.7], [643.6, 9], [659, -38.5]], 2.4, (x, y, a, l) => {
+    const h = land(x, y); kit.box('#6d7478', x, y, h - 0.2, 0.08, 0.08, 1.35, a); for (const z of [0.3, 0.55, 0.8, 1.1]) kit.box('#8b9296', x, y, h + z, l + 0.04, 0.05, 0.05, a);
+  });
+  {
+    const a = rad(76), at = (u, v) => [577.6 + Math.cos(a) * u - Math.sin(a) * v, -23.2 + Math.sin(a) * u + Math.cos(a) * v], g = Math.max(land(...at(-4, 1.6)), land(...at(4, 1.6))), low = Math.min(land(...at(-4, -1.6)), land(...at(4, -1.6)), g) - 0.5;
+    kit.box('#f1f0ec', ...at(0, 0), low, 8, 3.2, g + 2.7 - low, a);
+    for (let k = 0; k < 4; k++) kit.box('#94483c', ...at(0, 0.35 - k * 0.42), g + 2.65 + k * 0.22, 8.7, 4.2 - k * 0.84, 0.24, a);
+    kit.box('#4a4038', ...at(-2.9, 1.66), g, 0.95, 0.1, 2.1, a);
+    along([[575.2, -29.4], [571.9, -40.5]], 1.6, (x, y, b, l) => { const h = land(x, y); kit.box('#2f6b52', x, y, h - 0.1, 0.09, 0.09, 1.3, b); for (const z of [0.2, 1.1]) kit.box('#2f6b52', x, y, h + z, l, 0.06, 0.07, b); for (let u = -0.6; u < 0.7; u += 0.24) kit.box('#2f6b52', x + Math.cos(b) * u, y + Math.sin(b) * u, h + 0.2, 0.04, 0.04, 0.9, b); });
+  }
+
+  // Hall 4 from the lower road: a concrete portico over the way in, low decks with railings, round white balconies in the gap, red pipes along the wall
+  {
+    const { a, at } = side([536, -177], [556, -179.4]), g = land(...at(10, 1)), box = (c, u, v, z, w, d, t) => kit.box(c, ...at(u, v), g + z, w, d, t, a);
+    box('#c9cac7', 10.4, -2.6, 2.55, 15.2, 5, 1.35); for (const u of [3.4, 7.6, 13, 17.6]) box('#dcdddb', u, -0.5, -0.6, 0.5, 0.5, 3.2);
+    const right = side([545.4, -173.2], [594.6, -179.8]), deck = -26.9;
+    kit.box('#eeefed', ...right.at(right.len / 2, 0.05), g - 1, right.len, 0.1, deck - g + 1, right.a); kit.box('#2a2e31', ...right.at(4.4, 0.12), g, 8.2, 0.1, 2.6, right.a);
+    for (let u = 11.5; u < right.len - 1; u += 3) { kit.box('#2f3b3d', ...right.at(u, 0.12), g + 1.2, 2.2, 0.1, 1.3, right.a); kit.box('#dfe1df', ...right.at(u, 0.16), g + 1.2, 0.08, 0.1, 1.3, right.a); }
+    const left = side([502, -173.1], [536, -177]);
+    for (const [s, top] of [[right, deck], [left, -28.7]]) for (let u = 0.9; u < s.len; u += 1.8) { kit.box('#9aa3a6', ...s.at(u, -0.25), top, 0.06, 0.06, 1.05, s.a); for (const z of [0.5, 1]) kit.box('#9aa3a6', ...s.at(u, -0.25), top + z, 1.8, 0.05, 0.05, s.a); }
+    for (const z of [0.5, 0.85]) kit.box('#b23a2e', ...left.at(left.len / 2 + 6, 0.25), -28.7 - z, left.len - 12, 0.16, 0.16, left.a);
+    for (const z of [-26.4, -23.2, -20]) { kit.add(CYL, '#f3f4f2', 543.4, -160.2, z + 0.5, 2.1, 1.3, 2.1); kit.add(CYL, '#3a4043', 543.4, -160.2, z + 1.9, 1.7, 1.5, 1.7); }
+    kit.box('#e6e8e8', 543.4, -157.6, -31, 4.6, 3.4, 14.2, a);
+  }
 }

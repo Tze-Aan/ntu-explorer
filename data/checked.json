@@ -694,7 +694,7 @@
 "y": -185,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Hall 4 side: blue panels match; the low front wing is missing"
+"note": "Hall 4 from the lower road: portico, low decks, red pipes and round balconies drawn; the way in is grass instead of asphalt, and the upper terraces are simplified"
 },
 {
 "x": 675,
@@ -923,9 +923,9 @@
 {
 "x": 569,
 "y": -35,
-"state": "part",
+"state": "ok",
 "source": "Street View Oct 2019",
-"note": "Nanyang Circle houses: white house with a tiled roof; the low front room is missing"
+"note": "Nanyang Circle houses: two storeys, low front room under red tiles, green gate"
 },
 {
 "x": 449,
@@ -1399,9 +1399,9 @@
 {
 "x": 639,
 "y": 2,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Circle: covered walk is there; red brick path and railing are missing"
+"note": "Nanyang Circle: covered walk beside the road with a red brick floor and a steel railing"
 },
 {
 "x": 597,

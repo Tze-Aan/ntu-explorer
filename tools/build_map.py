@@ -915,7 +915,7 @@ for s, p, _ in load('segment'):
             if q.geom_type == 'LineString' and q.length > 8: covered.append([[round(x, 1), round(y, 1)] for x, y in q.simplify(.4).coords])
 covered = [l for l in covered if g.LineString(l).distance(g.Point(82.6, -233.5)) > 1]      # a dark red porch stands there instead
 # along Nanyang Circle the walk stands beside the road, not over it
-BESIDE = {(551.8, 84.8): (554.4, 89.6), (561.6, 81.6): (564.2, 86.4), (581.9, 70.8): (584.6, 75.6), (599.3, 59.9): (602.2, 64.5), (608.2, 53.1): (611.6, 57.4), (618.7, 43.2): (622.8, 46.6), (623.5, 37.2): (627.4, 39.6)}
+BESIDE = {(551.8, 84.8): (554.4, 89.6), (561.6, 81.6): (564.2, 86.4), (581.9, 70.8): (584.6, 75.6), (599.3, 59.9): (602.2, 64.5), (608.2, 53.1): (611.6, 57.4), (618.7, 43.2): (622.8, 46.6), (623.5, 37.2): (628.4, 39.6), (631.5, 24.1): (635.4, 24.1), (638.3, 8.6): (642.2, 8.6)}
 covered = [[list(BESIDE.get(tuple(p), p)) for p in l] for l in covered]
 covered += [[list(p) for p in l] for l in real.COVERED]
 def shapes(s, tol=.25):
