@@ -36,6 +36,7 @@ RED_ROAD = g.LineString([(-3, 505), (108, 621)]).buffer(9).union(g.Point(56, 588
 CAR_PARKS = [P([(-101.8, -317.2), (-86.4, -300.2), (-61.6, -322.6), (-77, -339.6)])]           # between S1 and S2
 CAR_AISLES = unary_union([g.LineString([(-95.4, -303.6), (-64.2, -331.8)]).buffer(2.9)])                     # the lane between the rows
 HALL_CLEAR = unary_union([HALL_CLEAR] + [g.Point(x, y).buffer(r) for x, y, r in ((795, 103, 7), (781, 108, 9), (478, 985, 7), (490, 990, 7), (503, 994, 6))])
+HALL_CLEAR = HALL_CLEAR.union(box(514, 268, 527, 305)).union(g.LineString([(513, 142), (526, 94)]).buffer(6))
 NO_PARKING = box(769, 99.5, 803, 118.5)      # the planted island in front of Crescent Hall
 BRICK_YARD = unary_union([box(794.6, 631.5, 806.5, 651)])                                 # in front of the Nanyang Executive Centre
 BRICK_YARD = BRICK_YARD.union(g.LineString([(878.2, 716.1), (886.5, 731.2), (890.1, 741.8), (892.7, 758.4), (892.3, 769.2), (888.9, 785.3), (886, 793.3), (875.6, 810.7), (868.1, 819.1), (860.2, 826)]).buffer(6, cap_style=2))      # and up to the foot of the curved block at Nanyang Meadows
@@ -49,6 +50,8 @@ LAYBY = unary_union([g.Polygon([(52, -203.6), (75.4, -227), (72.6, -229.2), (49.
                      g.Polygon([(27, -331.4), (22.3, -335.9), (12.5, -331.5), (20.8, -321.5)])])        # and the drive to the delivery gate of the science school
 PAVERS = unary_union([g.Point(b[1], b[2]).buffer(27) for b in HALLS['porches']] + [box(-415, 190, -300, 216), g.Polygon([(815, 975), (831, 975), (852.5, 938), (862, 921), (862, 905), (845, 915), (836, 945), (824, 965)])])       # and the car park road at NIE Block 3, the drive at North Hill
 PAVERS = PAVERS.union(box(395, 962, 545, 1010))      # the grey brick drives of Hall 11 and Tamarind Hall
+LAYBY = LAYBY.union(box(518.4, 281.2, 524.6, 291.8)).union(box(518.4, 293.8, 524.6, 303.2)).union(box(518, 270.4, 524.2, 279.2))      # parking beside Students Walk, below Hall 2
+BRICK_YARD = BRICK_YARD.union(g.Polygon([(524, 111.9), (525.1, 107.8), (515, 105), (514, 109.3)])).union(g.Polygon([(517.2, 128.4), (519.7, 128.3), (520.4, 125.8), (512, 124.5), (511.6, 127.6)]))      # tiled ways in to the food hall
 LAYBY = LAYBY.union(g.Polygon([(460, 972), (469, 978), (494, 988.5), (497, 986), (512, 992), (512, 1002), (460, 980.5)]))      # the yard with parking in front of the arcade of Hall 11
 BROWN_WALK = g.LineString([(664.3, 630), (642.3, 599.9), (605, 578.7)]).buffer(2.4, cap_style=2)      # Nanyang View: a brown floor under the covered walk
 UMBRELLAS = [(87.5, -351.5), (90.6, -357.4), (96, -360.8)]                      # white umbrella roofs outside the South Spine canteen
@@ -77,7 +80,7 @@ SEEN = [((583, 1042), 3, 'redhall'), ((495, 973), 3, 'redhall'), ((471, 770), 2,
         ((488, 808), 1, 'redhall'),         # the low house on the brick road of Hall 9
         ((590, -15), 2, 'hall'), ((598, -30), 2, 'hall'),       # houses on Nanyang Circle
         ((601, 615), 10, 'tower')]                          # Students Walk: one long floor under a red roof; Nanyang Avenue's north end                          # the round building of Hall 4, Hall 16's low building with a grey fan roof
-HIGH = [((181, -106), -9.6), ((623, 94), -14.6), ((738, -29), -22.2), ((518, 1064), -27.7), ((682, -126), -16.2), ((471, 770), -12.4), ((124, 821), -21.8), ((568, -118), -13.4), ((520, -110), -13.4)]                                                              # Block S3.1: three storeys above the car park; Blocks 16, 18 and 54
+HIGH = [((181, -106), -9.6), ((623, 94), -14.6), ((738, -29), -22.2), ((518, 1064), -27.7), ((682, -126), -16.2), ((471, 770), -12.4), ((124, 821), -21.8), ((568, -118), -13.4), ((520, -110), -13.4), ((533, 114), -14.7)]                                                              # Block S3.1: three storeys above the car park; Blocks 16, 18 and 54
 def high(q): return next((h for p, h in HIGH if q.distance(g.Point(p)) < 1), None)
 def seen(q, fl, style):
     for p, f, s in SEEN:

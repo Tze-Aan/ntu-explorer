@@ -639,7 +639,7 @@ for x, y in ((-46, -92), (-44, -98), (-47, -103), (-42, -107), (-39, -94), (-45,
     if g.Point(x, y).distance(built) > 1.5: trees.append([x, y, 1.0, 3])
 # and the thick trees behind the workshop yard at 73 Nanyang Drive
 # and the clump at the corner of Hall 15, the wide trees by the car park at the Sport Hall
-for x, y, k in ((144, 903, 0), (148.5, 906, 0), (153.5, 909.5, 0), (158.5, 913, 0), (147, 899.5, 0), (152, 903, 0), (157, 907, 0), (149, 896, 0), (757, 338, 1), (762, 352, 1), (739, 345, 1), (224, 408, 3), (228, 402, 0), (229, 412, 1), (224, 416, 0), (233, 406, 3), (227, 394, 1), (232, 398, 0), (219, 417, 3), (236, 414, 0)):
+for x, y, k in ((525.6, 292.7, 0), (526, 280.2, 0), (144, 903, 0), (148.5, 906, 0), (153.5, 909.5, 0), (158.5, 913, 0), (147, 899.5, 0), (152, 903, 0), (157, 907, 0), (149, 896, 0), (757, 338, 1), (762, 352, 1), (739, 345, 1), (224, 408, 3), (228, 402, 0), (229, 412, 1), (224, 416, 0), (233, 406, 3), (227, 394, 1), (232, 398, 0), (219, 417, 3), (236, 414, 0)):
     if g.Point(x, y).distance(built) > 1.5 and min(g.Point(x, y).distance(s) for s in (road, path, parking)) > 0.8: trees.append([x, y, 1.1, k])
 for q in polys(strips):                      # shade trees between the rows of parked cars
     r = list(q.minimum_rotated_rectangle.exterior.coords); a, b = max(zip(r, r[1:]), key=lambda e: math.dist(*e)); L = math.dist(a, b)
@@ -800,6 +800,12 @@ for q, a, za, b, zb, *_ in stairs:                # you get on and off a stair a
             e = np.subtract(p1, p0); l = math.hypot(*e)
             if l > .3 and abs(e @ d) / l > .8: block_out(g.LineString([p0, p1]), min(za, zb), max(za, zb) + 1, .75)
 # Tree trunks: routes over grass go round them.
+# Two trunks so close that nobody fits between them make a trap for a walker: keep the first one (drawn by hand comes first)
+kept, near = [], {}
+for t in trees:
+    c = (int(t[0] // 3), int(t[1] // 3))
+    if all(math.dist(t[:2], o[:2]) > .35 * (t[2] + o[2]) + 1 for a in (-1, 0, 1) for b in (-1, 0, 1) for o in near.get((c[0] + a, c[1] + b), [])): kept.append(t); near.setdefault(c, []).append(t)
+print(len(trees) - len(kept), 'trees too close to another one left out'); trees = kept
 T = np.array([[t[0], t[1], .35 * t[2] + .55] for t in trees]); ci, cj = ((T[:, 0] - W) // CELL).astype(int), ((T[:, 1] - S) // CELL).astype(int)
 for di in (-1, 0, 1):
     for dj in (-1, 0, 1):

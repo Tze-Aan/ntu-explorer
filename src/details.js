@@ -1056,4 +1056,75 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
     const h = land(x, y), n = [Math.sin(a), -Math.cos(a)]; kit.box('#2b322c', x, y, h - 0.2, l + 0.05, 0.08, 2.3, a); if (k % 2) kit.box('#4d5a50', x, y, h - 0.1, 0.09, 0.14, 2.4, a);
     for (const [v, z, r] of [[0.7, 1.8, 0.95], [1.6, 2.4, 1.1]]) bush(kit, x + n[0] * v, y + n[1] * v, h + z, r, k + Math.ceil(v));
   });
+
+  // Food hall at 3 Students Walk (Canteen 1): one long floor under a steep red roof, with a red tiled awning all round, dark timber doors and the name in gold
+  {
+    const RED = '#b0523f', cols = [[], []], tiles = canvasTexture(64, 64, (c) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, 64, 64); c.fillStyle = 'rgba(70,15,10,.28)'; for (let y = 0; y < 64; y += 16) c.fillRect(0, y, 64, 3); c.fillStyle = 'rgba(70,15,10,.12)'; for (let x = 0; x < 64; x += 16) c.fillRect(x, 0, 2, 64); }, true);
+    const quad = (k, a, b, c, d) => { const w = Math.hypot(b[0] - a[0], b[1] - a[1]) / 3, h = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) / 3; for (const [p, u, v] of [[a, 0, 0], [b, w, 0], [c, w, h], [a, 0, 0], [c, w, h], [d, 0, h]]) cols[k].push([p[0], p[2], -p[1], u, v]); };
+    // a pitched roof with white gable ends: the ridge runs along u from u0 to u1, halfway between v0 and v1
+    const gable = (at, u0, u1, v0, v1, eave, ridge) => {
+      const m = (v0 + v1) / 2, P = (u, v, z) => [...at(u, v), z], o = 0.5, drop = (ridge - eave) / Math.abs(v1 - m) * o, s = Math.sign(v1 - v0);
+      quad(0, P(u0 - 0.3, v0 - s * o, eave - drop), P(u1 + 0.3, v0 - s * o, eave - drop), P(u1 + 0.3, m, ridge), P(u0 - 0.3, m, ridge)); quad(0, P(u0 - 0.3, v1 + s * o, eave - drop), P(u1 + 0.3, v1 + s * o, eave - drop), P(u1 + 0.3, m, ridge), P(u0 - 0.3, m, ridge));
+      for (const u of [u0, u1]) quad(1, P(u, v0, eave - 0.1), P(u, v1, eave - 0.1), P(u, m, ridge - 0.08), P(u, m, ridge - 0.08));
+    };
+    const eave = -14.6, front = side([519.6, 128.7], [528.2, 96.3]), gab = side([514.7, 138.3], [517.4, 128.1]), north = side([538.5, 144.5], [514.7, 138.3]), south = side([525.9, 95.7], [529.2, 83]), low = side([529.2, 83], [551.8, 88.9]);
+    gable(front.at, 0, front.len, 0, -19, eave, -11); gable(north.at, 0, north.len, 0, -10.6, eave, -11.6); gable(low.at, 0, low.len + 7, 0, -13, eave, -12.2);
+    cols.forEach((list, k) => {
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(list.flatMap((p) => p.slice(0, 3)), 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(list.flatMap((p) => p.slice(3)), 2)); geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: k ? '#e9e4da' : RED, map: k ? null : tiles, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; scene.add(m);
+    });
+    for (const [s, from] of [[front, 0], [gab, 0], [north, 0], [south, 0], [low, 0]]) {
+      const g = land(...s.at(s.len / 2, 1.5)); kit.box('#ece7dc', ...s.at(s.len / 2, 0.05), g - 1.2, s.len + 0.1, 0.12, eave - g + 1.2, s.a);
+      if (s === south || s === low) continue;
+      for (let u = 0; u < s.len; u += 3.35) { const l = Math.min(3.35, s.len - u); kit.bar(RED, [...s.at(u + l / 2, 0), g + 3.35], [...s.at(u + l / 2, 1.9), g + 2.75], l + 0.02, null, 0.1); }
+      kit.box('#8f3f30', ...s.at(s.len / 2, 1.88), g + 2.6, s.len, 0.08, 0.2, s.a);
+    }
+    {
+      const { len, a, at } = front, g = land(...at(len / 2, 1.5)), n = 11, w = len / n, box = (c, u, v, z, l, d, t) => kit.box(c, ...at(u, v), g + z, l, d, t, a);
+      for (let k = 0; k < n; k++) { box(k === 6 ? '#20282b' : '#4c2a24', (k + 0.5) * w, 0.14, 0, w - 0.3, 0.1, 2.7); for (let i = 1; i < 6; i++) box(k === 6 ? '#c9ccca' : '#3a1f1b', (k + i / 6) * w, 0.21, 0, 0.07, 0.06, 2.7); }
+      for (let k = 0; k <= n; k++) box('#f1eee6', k * w, 1.55, -0.3, 0.32, 0.32, 3.1); box('#6b4a33', 6.5 * w, 0.5, 3.35, 6.4, 0.16, 0.75);
+      const map = canvasTexture(700, 80, (c) => { c.clearRect(0, 0, 700, 80); c.fillStyle = '#e9d9a0'; c.font = '700 72px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('FOOD PARADISE', 350, 43); });
+      const name = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.64), new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.3 })), q = at(6.5 * w, 0.62); name.position.set(q[0], g + 3.75, -q[1]); name.rotation.y = a; scene.add(name);
+      for (const u of [6 * w, 7 * w]) { const [x, y] = at(u, 2.3), h = land(x, y); kit.add(CYL, '#b3382c', x, y, h + 0.25, 0.3, 0.5, 0.3); bush(kit, x, y, h + 0.9, 0.5, 3); }
+      const hedge = (u0, u1, v) => along([at(u0, v), at(u1, v)], 0.95, (x, y, b, l, k) => bush(kit, x, y, land(x, y) + 0.25, 0.65, k));
+      hedge(4, 6 * w - 1.6, 3.6); hedge(7 * w + 1.4, len - 3, 3.2); hedge(7 * w + 1.6, len - 4, 2.4);
+      for (const [u, v] of [[13.4, 2.4], [24.2, 2.4], [26, 2.7]]) for (let i = 0; i < 3; i++) { const [x, y] = at(u + i * 0.35, v + (i % 2) * 0.3); palm(x, y, 4.8 + i * 0.7, i + u); kit.add(CYL, '#b0482f', x, y, land(x, y) + 4.4 + i * 0.7, 0.13, 0.9, 0.13); }
+    }
+    for (const [s, list] of [[gab, [[2.6, 3.6], [7.4, 4]]], [north, [[2.8, 4.6], [8.6, 4.6], [14.6, 4.6], [20.6, 4.6]]]]) { const g = land(...s.at(s.len / 2, 1.5)); for (const [u, l] of list) { kit.box('#2c3a30', ...s.at(u, 0.14), g + 1.05, l, 0.08, 1.35, s.a); for (let i = 1; i < l / 0.6; i++) kit.box('#8c9a80', ...s.at(u - l / 2 + i * 0.6, 0.2), g + 1.05, 0.05, 0.05, 1.35, s.a); } }
+    { const g = land(...gab.at(8, 1)); kit.box('#e4e6e4', ...gab.at(4.9, 0.6), g + 0.1, 0.9, 0.4, 0.7, gab.a); const h = land(...north.at(6, 1.2)); for (let u = 2; u < 14; u += 1.5) kit.box('#dfe1de', ...north.at(u, 0.6), h + 0.05, 1, 0.4, 0.75, north.a); }
+    { // the black name board on the north side, and the blue sign on the lawn
+      const { a, at } = north, g = land(...at(20, 1.5)), board = canvasTexture(512, 128, (c) => { c.fillStyle = '#17181c'; c.fillRect(0, 0, 512, 128); c.fillStyle = '#e8c06a'; c.font = '600 58px Georgia, serif'; c.textAlign = 'center'; c.fillText('CANTEEN One', 256, 78); });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.15), new THREE.MeshLambertMaterial({ map: board })), q = at(20, 1.7); m.position.set(q[0], g + 3.9, -q[1]); m.rotation.y = a; scene.add(m); kit.box('#17181c', ...at(20, 1.6), g + 3.3, 6.5, 0.12, 1.2, a);
+      const [x, y] = [517.4, 148.2], z = land(x, y), r = rad(130), blue = canvasTexture(256, 64, (c) => { c.fillStyle = '#1f6fb5'; c.fillRect(0, 0, 256, 64); c.fillStyle = '#ffffff'; c.font = '600 34px Arial, sans-serif'; c.textAlign = 'center'; c.fillText('Canteen 1', 128, 44); });
+      kit.box('#1f6fb5', x, y, z + 1.2, 2, 0.06, 0.5, r); for (const u of [-0.95, 0.95]) kit.box('#4a5055', x + Math.cos(r) * u, y + Math.sin(r) * u, z - 0.1, 0.09, 0.09, 1.85, r);
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 0.48), new THREE.MeshLambertMaterial({ map: blue })); b.position.set(x + Math.sin(r) * 0.05, z + 1.45, -(y - Math.cos(r) * 0.05)); b.rotation.y = r; scene.add(b); const c = b.clone(); c.position.set(x - Math.sin(r) * 0.05, z + 1.45, -(y + Math.cos(r) * 0.05)); c.rotation.y = r + Math.PI; scene.add(c);
+    }
+    { const { a, at } = south, g = land(...at(6, 1.5)); kit.box('#3b2a26', ...at(6.5, 0.14), g, 11, 0.1, 2.6, a); for (let u = 1.5; u < 12; u += 2.2) kit.box('#cfc9bd', ...at(u, 0.2), g, 0.12, 0.08, 2.6, a); kit.bar('#7b3a2e', [...at(6.5, 0), g + 3.1], [...at(6.5, 1.5), g + 2.75], 12, null, 0.12); }
+  }
+
+  // Students Walk: low plants on the bank beside the covered walk
+  for (const v of [2.6, 3.7, 4.8]) along([[508.4, 283], [510.1, 305.6], [510.3, 318]], 1.15, (x, y, a, l, k) => { const p = [x - Math.sin(a) * v, y + Math.cos(a) * v]; bush(kit, ...p, land(...p) + 0.1, 0.7, k); });
+
+  // Nanyang House: yellow sun shades above and below the bands of glass, the name board and shrubs at the turning
+  for (const [p, q] of [[[603.7, 450.6], [637.5, 468.3]], [[641.4, 470.3], [661.9, 481.1]]]) {
+    const { len, a, at } = side(p, q), b = campus.buildings.find((o) => o.name === 'Nanyang House' && within(o.rings[0], ...at(len / 2, -2)));
+    if (b) for (let z = b.top - 3.4; z > b.ground + 2; z -= 3.7) { for (const h of [0, 1.9]) kit.box('#d9b23c', ...at(len / 2, 0.35), z + h, len, 0.5, 0.16, a); for (let u = 1.6; u < len - 3; u += 3.2) { kit.box('#d9b23c', ...at(u, 0.3), z, 0.14, 0.3, 1.9, a); kit.bar('#c9a233', [...at(u + 1.6, 0.1), z + 2], [...at(u + 1.6, 1), z + 1.35], 2.6, null, 0.06); } }
+  }
+  {
+    const [x, y] = [666.3, 481.9], g = land(x, y), a = rad(65), map = canvasTexture(256, 80, (c) => { c.fillStyle = '#24365e'; c.fillRect(0, 0, 256, 80); c.fillStyle = '#ffffff'; c.font = '600 28px Arial, sans-serif'; c.textAlign = 'center'; c.fillText('Nanyang House', 128, 34); c.font = '20px Arial, sans-serif'; c.fillText('12 Nanyang Hill', 128, 62); });
+    kit.box('#24365e', x, y, g + 1.1, 2, 0.06, 0.65, a); for (const u of [-0.9, 0.9]) kit.box('#c08a4a', x + Math.cos(a) * u, y + Math.sin(a) * u, g - 0.1, 0.1, 0.1, 1.9, a);
+    for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 0.62), new THREE.MeshLambertMaterial({ map })); m.position.set(x + Math.sin(a) * 0.05 * s, g + 1.42, -(y - Math.cos(a) * 0.05 * s)); m.rotation.y = a + (s < 0 ? Math.PI : 0); scene.add(m); }
+    for (let k = 0; k < 8; k++) { const px = 664 + (k % 4) * 0.9, py = 484 + Math.floor(k / 4) * 1.2; bush(kit, px, py, land(px, py) + 0.4, 0.9, k); }
+  }
+
+  // Nanyang View by numbers 77 to 97: palms behind the covered walk, palms and flowering shrubs along the footpath
+  for (let k = 0; k < 7; k++) { palm(678.6 + (k % 2) * 0.5, 690 + k * 5.6, 3.4 + (k % 3) * 0.6, k); if (k % 2) palm(696.6, 692 + k * 6, 4.2 + (k % 3) * 0.5, k + 3); }
+  along([[678.9, 688], [678.9, 727]], 1.05, (x, y, a, l, k) => bush(kit, x, y, land(x, y) + 0.2, 0.6, k)); along([[694.6, 690], [694.6, 728]], 1.05, (x, y, a, l, k) => { bush(kit, x, y, land(x, y) + 0.25, 0.75, k); if (k % 4 === 1) { bush(kit, x + 1.3, y, land(x + 1.3, y) + 1, 1.1, k + 1); kit.add(LEAF, '#c4527a', x + 1.2, y + 0.3, land(x + 1.3, y) + 1.6, 0.45, 0.35, 0.45, k); } });
+
+  // Nanyang Meadows, Block 102: broad-leaved palms and a dark lamp on the lawn at the foot of the tower
+  for (const [k, [x, y]] of [[915.5, 694.4], [912.6, 695.6], [909.8, 697]].entries()) palm(x, y, 2.4 + (k % 2) * 0.4, k);
+  kit.box('#2b2f33', 917.4, 693.4, land(917.4, 693.4) - 0.1, 0.12, 0.12, 3.6); kit.box('#2b2f33', 917.4, 693.4, land(917.4, 693.4) + 3.45, 0.4, 0.4, 0.12);
+
+  // North Hill: a dark red hedge between the brick drive and Nanyang Crescent
+  along([[849.3, 944.4], [844, 952], [830, 972], [825.1, 979]], 0.95, (x, y, a, l, k) => { const h = land(x, y); kit.add(LEAF, k % 3 ? '#6e2f33' : '#8a3f3a', x, y, h + 0.4, 0.62, 0.55, 0.62, k); if (k % 3 === 0) kit.add(LEAF, '#4f7a34', x, y, h + 0.25, 0.7, 0.4, 0.7, k); });
 }
