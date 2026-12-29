@@ -71,7 +71,8 @@ const AT = [
   [726, 1172, { wall: 'corrugated', tint: '#8fa592' }],                                            // sheds behind a green metal fence
 ];
 const LILAC = { wall: 'wide', tint: '#c6b4b6', skirts: '#b4543c' };                                 // Nanyang View, lower end: pale lilac flats
-for (const [x, y] of [[629, 754], [638, 750], [652, 753], [661, 750], [652, 784], [660, 788], [666, 794]]) AT.push([x, y, LILAC]);
+AT.push([652, 753, { wall: 'wide', tint: '#eef0f0', skirts: '#565b61' }], [661, 750, { wall: 'wide', tint: '#eef0f0', skirts: '#565b61' }]);      // the block by the junction is white with dark grey bands
+for (const [x, y] of [[629, 754], [638, 750], [652, 784], [660, 788], [666, 794]]) AT.push([x, y, LILAC]);
 export const inside = (r, x, y) => { let odd = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > y !== r[j][1] > y && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) odd = !odd; return odd; };
 // Nanyang View: white flats with long dark windows and a tiled ledge over them.
 const VIEW = { wall: 'wide', tint: '#f3f3f1', skirts: '#b4543c' };

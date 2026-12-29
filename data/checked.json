@@ -699,9 +699,9 @@
 {
 "x": 675,
 "y": 759,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Heights: height and shape match; grey bands and stairs are missing"
+"note": "Nanyang Heights by the junction: white block with dark grey bands, tiled awning, flower pots and paved parking"
 },
 {
 "x": 720,
@@ -1091,9 +1091,9 @@
 {
 "x": -122,
 "y": 583,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Hall 16 behind its hedge: hedge and climbers are missing"
+"note": "Hall 16 behind its hedge: hedge, shrubs and palm"
 },
 {
 "x": 54,
@@ -1259,9 +1259,9 @@
 {
 "x": 871,
 "y": 829,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows, curved block: windows, tiled awning and brick paving drawn; the open parking under it is a dark wall in the game"
+"note": "Nanyang Meadows, curved block: windows, tiled awning, brick paving and parking under it"
 },
 {
 "x": 687,
@@ -1450,7 +1450,7 @@
 "y": 591,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows towers: height matches; grass paving and purple floors are missing"
+"note": "Nanyang Meadows towers: brick road and lawn match; grass paving, violet ledges and dark balconies are missing"
 },
 {
 "x": 498,
@@ -1532,9 +1532,9 @@
 {
 "x": 896,
 "y": 741,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows staff housing: purple floor on white columns matches; parked cars under it are missing"
+"note": "Nanyang Meadows staff housing: violet floor over open parking, beam with a violet pipe"
 },
 {
 "x": -396,
@@ -1833,9 +1833,9 @@
 {
 "x": -218,
 "y": 588,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Nanyang Crescent at NIE: the little open house at the corner is missing"
+"note": "Nanyang Crescent at NIE: lawn, exercise bars and the brown slatted Green House behind the car park"
 },
 {
 "x": 537,
@@ -1994,9 +1994,9 @@
 {
 "x": 587,
 "y": -93,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Nanyang Circle above Hall 4: the building should stand lower than the road"
+"note": "Nanyang Circle above Hall 4: two low back blocks below the road, hedge on the slope"
 },
 {
 "x": 204,
@@ -2169,9 +2169,9 @@
 {
 "x": -306,
 "y": -27,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "CBE building on Nanyang Drive: dark round glass corner matches; the brick drive under it is missing"
+"note": "CBE building on Nanyang Drive: brick drive under the block, hedges and the round glass corner"
 },
 {
 "x": 1,

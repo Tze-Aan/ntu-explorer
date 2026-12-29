@@ -927,6 +927,8 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
       const q = ring[(i + 1) % ring.length]; if (Math.min(p[0], q[0]) < 868 || q[1] < p[1] || Math.min(p[1], q[1]) < 715) return;
       const { len, a, at } = side(p, q), g = Math.max(land(...at(0.5, 1)), land(...at(len - 0.5, 1))); if (len < 7) return;
       const frame = (u, z, w, t, v) => { kit.box('#1f5a4a', ...at(u, v), z, w, 0.14, t, a); for (let k = 0; k < Math.round(w / 0.95); k++) kit.box('#35474a', ...at(u - w / 2 + (k + 0.5) * w / Math.round(w / 0.95), v + 0.05), z + 0.1, w / Math.round(w / 0.95) - 0.1, 0.12, t - 0.2, a); };
+      kit.box('#eceae6', ...at(len / 2, 0.2), g + 2.55, len, 0.3, 0.45, a); kit.box('#7d76b4', ...at(len / 2, 0.42), g + 2.72, len, 0.14, 0.14, a);      // the beam over the open parking, with a violet pipe
+      for (const [t, c] of [[0.3, '#23282d'], [0.7, i % 2 ? '#b9bdc0' : '#5a2a2a']]) { kit.box(c, ...at(len * t, 0.14), g + 0.35, 1.8, 0.1, 0.6, a); kit.box('#46525a', ...at(len * t, 0.14), g + 0.95, 1.45, 0.1, 0.45, a); for (const u of [-0.7, 0.7]) { kit.box('#101214', ...at(len * t + u, 0.16), g, 0.3, 0.1, 0.4, a); kit.box('#d9d4c4', ...at(len * t + u * 0.95, 0.2), g + 0.62, 0.28, 0.06, 0.14, a); } }
       frame(len * 0.42, g + 3.9, Math.min(4.4, len * 0.45), 1.3, 0.12); frame(len * 0.86, g + 3.9, 0.7, 1.3, 0.12);
       if (b.top - g > 11) { const w = Math.min(4, len * 0.42); kit.box('#f6f5f3', ...at(len * 0.45, 0.45), g + 6.2, w, 0.9, b.top - g - 7, a); for (let h = g + 7.3; h < b.top - 1.6; h += 3.3) frame(len * 0.45, h, w - 0.7, 1.3, 0.92); }
     });
@@ -967,5 +969,35 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
     for (const z of [0.5, 0.85]) kit.box('#b23a2e', ...left.at(left.len / 2 + 6, 0.25), -28.7 - z, left.len - 12, 0.16, 0.16, left.a);
     for (const z of [-26.4, -23.2, -20]) { kit.add(CYL, '#f3f4f2', 543.4, -160.2, z + 0.5, 2.1, 1.3, 2.1); kit.add(CYL, '#3a4043', 543.4, -160.2, z + 1.9, 1.7, 1.5, 1.7); }
     kit.box('#e6e8e8', 543.4, -157.6, -31, 4.6, 3.4, 14.2, a);
+  }
+
+  // Hall 4 seen from Nanyang Circle: a low blue-green roof on the back block, a clipped hedge on the slope below the road
+  kit.box('#84b0ae', 566.5, -121.5, -13.5, 36, 9, 1.5, rad(-6.2)); for (let u = -16; u <= 16; u += 4) kit.box('#5f8a89', 566.5 + Math.cos(rad(-6.2)) * u, -121.5 + Math.sin(rad(-6.2)) * u, -13.4, 0.16, 9.1, 1.52, rad(-6.2));
+  along([[573, -101.6], [590, -99.6], [605, -94.6]], 1.1, (x, y, a, l, k) => { bush(kit, x, y, land(x, y) + 0.25, 0.8, k); bush(kit, x + 0.6, y - 1.5, land(x, y - 1.5) + 0.2, 0.75, k + 3); });
+
+  // Nanyang Heights by the junction: flower pots along the foot of the block and a small tiled awning
+  {
+    const { a, at } = side([667.7, 751.2], [661.9, 757]); for (let k = 0; k < 9; k++) { const [x, y] = at(0.6 + k * 0.85, 0.8), h = land(x, y); kit.add(CYL, k % 3 ? '#9a5a40' : '#d8d5cc', x, y, h + 0.2, 0.2, 0.4, 0.2); kit.add(LEAF, k % 2 ? '#4f7d3a' : '#76993f', x, y, h + 0.4 + (k * 7 % 4) * 0.12, 0.34, 0.3 + (k * 5 % 3) * 0.12, 0.34, k); }
+    kit.box('#a8503c', ...at(2.8, 0.5), land(...at(2.8, 0.5)) + 7.6, 4.6, 1, 0.22, a);
+  }
+
+  // NIE's Green House: brown slats all round on a concrete foot; exercise bars on the lawn beside it
+  {
+    const b = campus.buildings.find((o) => o.name === 'Green House');
+    if (b) for (const [p, q] of [[[-169.6, 549.7], [-198.2, 549.7]], [[-198.2, 549.7], [-198.2, 521.7]]]) {
+      const { len, a, at } = side(p, q), g = land(...at(len / 2, 1)); kit.box('#5b4c40', ...at(len / 2, 0.05), g + 1.6, len, 0.12, b.top - g - 1.9, a);
+      for (let u = 0.4; u < len; u += 0.8) kit.box(Math.round(u * 5) % 3 ? '#8a7460' : '#a08a72', ...at(u, 0.16), g + 1.6, 0.34, 0.16, b.top - g - 1.9, a);
+    }
+    for (const [x, y, k] of [[-206, 579, 0], [-203.5, 577, 1], [-208, 575.5, 2]]) { const h = land(x, y), a = k * 0.9; for (const u of [-0.9, 0.9]) kit.box(k === 1 ? '#e0b23a' : '#c9ccca', x + Math.cos(a) * u, y + Math.sin(a) * u, h - 0.1, 0.12, 0.12, 1.9, a); kit.box('#5a6166', x, y, h + 1.6, 1.8, 0.08, 0.08, a); }
+  }
+
+  // Hall 16 on Nanyang Walk: a thick hedge with shrubs between the footpath and the blocks
+  along([[-125.4, 595.6], [-116.5, 591.4], [-101, 584]], 1.2, (x, y, a, l, k) => { bush(kit, x, y, land(x, y) + 0.4, 1.05, k); if (k % 2) bush(kit, x + 0.8, y + 1.4, land(x + 0.8, y + 1.4) + 0.9, 1.25, k + 2); });
+  palm(-120.5, 594.6, 4.6, 2);
+
+  // Nanyang Drive at the chemical engineering block: the drive goes in under the building between hedges
+  {
+    const g = land(-294, -19); kit.box('#22282c', -292.95, -18.8, g - 0.2, 0.14, 6, 3); kit.box('#c9ced1', -293, -18.8, g + 2.8, 0.2, 6.6, 0.4);
+    for (const line of [[[-297.6, -27.6], [-293.6, -24.2]], [[-299, -16], [-294, -14.6]]]) along(line, 0.9, (x, y, a, l, k) => bush(kit, x, y, land(x, y) + 0.35, 0.95, k));
   }
 }
