@@ -573,9 +573,9 @@
 {
 "x": 220,
 "y": 128,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Materials Science from Faculty Avenue: white ribbed panels, white tents over the walk"
+"note": "Materials Science from Faculty Avenue: road level, low front, white sails over the walk and planters match"
 },
 {
 "x": 152,
@@ -638,7 +638,7 @@
 "y": -361,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Nanyang Link by S2: S2's open car park floor and white ledges are simplified"
+"note": "Nanyang Link by S2: columns, open floor and palms match; the photo shows one strip of windows fewer"
 },
 {
 "x": 12,
@@ -657,9 +657,9 @@
 {
 "x": 221,
 "y": 178,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Faculty Avenue: covered walk matches; white wall and big tree differ"
+"note": "Faculty Avenue: covered walk, planters and railing match"
 },
 {
 "x": 409,
@@ -804,9 +804,9 @@
 {
 "x": 150,
 "y": -115,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Car park behind S4: long white ledges match; open floors are closed in the game"
+"note": "Car park behind S4: open floors, sunshades, railing and hedge match"
 },
 {
 "x": 897,
@@ -890,7 +890,7 @@
 "y": 695,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows, south end of the curved block"
+"note": "Nanyang Meadows, south end of the curved block: stair shaft and red porch match; the open parking floor is only painted"
 },
 {
 "x": 209,
@@ -904,7 +904,7 @@
 "y": 592,
 "state": "part",
 "source": "Street View Feb 2018",
-"note": "Nanyang Heights towers: height and place match; palms and playground are missing"
+"note": "Nanyang Heights: towers, palms, hedge and brick strip match; the playground is not compared"
 },
 {
 "x": 354,
@@ -979,9 +979,9 @@
 {
 "x": 923,
 "y": 701,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows, Block 102: white towers and palms match; the windows are grids in the photo"
+"note": "Nanyang Meadows, Block 102: white towers, window grids and palms match"
 },
 {
 "x": 611,
@@ -1126,9 +1126,9 @@
 {
 "x": 526,
 "y": 977,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "Hall 10 sign: matches; steps beside it are missing"
+"note": "Hall 10 sign, entrance steps and pebbles match"
 },
 {
 "x": 811,
@@ -1140,9 +1140,9 @@
 {
 "x": 745,
 "y": 323,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Car park by the Sport Hall: the block behind is white with a tiled roof"
+"note": "Car park by the Sport Hall: white block with tiled roof and blue containers match"
 },
 {
 "x": 513,
@@ -1630,9 +1630,9 @@
 {
 "x": -61,
 "y": -320,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Between S2.1 and S2: walls match; doors, pipes and small windows are missing"
+"note": "Between S2.1 and S2: walls, doors, pipes and small windows match"
 },
 {
 "x": -65,
@@ -1665,9 +1665,9 @@
 {
 "x": 657,
 "y": 95,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Block 16, Nanyang Terrace: three floors; the bicycle roof is missing"
+"note": "Block 16, Nanyang Terrace: three floors, bicycle shelter, red yard and hedge match"
 },
 {
 "x": 751,
@@ -1905,7 +1905,7 @@
 "y": -453,
 "state": "part",
 "source": "Street View",
-"note": "End wall of the science school: the service wing is missing"
+"note": "Back of SPMS: white wall matches; the wing beside it was wrapped for works in the photo, so its present look is unknown"
 },
 {
 "x": -137,
@@ -2185,7 +2185,7 @@
 "y": -453,
 "state": "part",
 "source": "Street View",
-"note": "Back of SPMS: white wall with rows of windows matches; machines and cut-out corner are missing"
+"note": "Back of SPMS: white wall matches; the wing beside it was wrapped for works in the photo, so its present look is unknown"
 },
 {
 "x": -19,

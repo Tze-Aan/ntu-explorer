@@ -266,7 +266,8 @@ export class Swing {
     const x = p.x, y = p.y;
     if (this.travel(dt, want) && this.mode === 'roof' && Math.hypot(p.x - x, p.y - y) < speed * dt * 0.5) {      // hop over low things such as solar panels
       const up = this.skyline.top(p.x + Math.sin(want.angle), p.y + Math.cos(want.angle)) - p.z;
-      if (up > 0.5 && up < 2.4) this.takeOff(8.5);
+      const ledge = up <= 0.5 && [1.2, 1.8].every((h) => !this.solid.hit(x, y, p.z + h, x + Math.sin(want.angle) * 1.6, y + Math.cos(want.angle) * 1.6, p.z + h));   // or over a ledge at the edge
+      if (ledge || (up > 0.5 && up < 2.4)) this.takeOff(8.5);
     }
   }
 
