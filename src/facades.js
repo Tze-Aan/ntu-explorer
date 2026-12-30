@@ -68,6 +68,7 @@ const AT = [
   [343, 73, { wall: 'hall', tint: '#8ea9b6' }],                                                    // Tan Lark Sye Walk: blue-grey flats
   [134, 826, { wall: 'hall', tint: '#f4efe2', part: (p, q) => (p[0] > 144 && q[0] > 144 && Math.max(p[1], q[1]) > 850 || Math.max(p[1], q[1]) < 827 && Math.min(p[0], q[0]) > 106 ? 'plain' : null) }],                                                  // the low hall between Halls 14 and 15
   [-319, -64.6, { wall: 'curtain', tint: '#8f9aa0' }],                                              // the dark glass front of the medical school under its bridge
+  [714, 298, { wall: 'corrugated', tint: '#4f86c0' }], [731, 304, { wall: 'corrugated', tint: '#4f86c0' }],      // blue containers beside the parking at Hall 6
   [726, 1172, { wall: 'corrugated', tint: '#8fa592' }],                                            // sheds behind a green metal fence
 ];
 const LILAC = { wall: 'wide', tint: '#c6b4b6', skirts: '#b4543c' };                                 // Nanyang View, lower end: pale lilac flats

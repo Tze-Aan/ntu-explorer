@@ -274,6 +274,14 @@ found[i] = (found[i][0], 'Hall 4, round block', 3, 'drumlow', None, -14.5)
 # 12 Nanyang Hill: plain cream walls and a flat roof
 i = next(i for i, f in enumerate(found) if f[0].contains(g.Point(622, 442)))
 found[i] = (found[i][0], '12 Nanyang Hill', 3, 'slab', None, None)
+# N3 and N4 end in lower wings towards Faculty Avenue
+for name, east, top in (('School of Materials Science and Engineering', rect(181, 80, 215, 160), 8.6), ('School of Mechnical and Aerospace Engineering', rect(166, 150, 215, 230), 6.5)):
+    for i, f in enumerate(list(found)):
+        if f[1] != name or f[0].intersection(east).area < 20: continue
+        rest = polys(f[0].difference(east)); low = polys(f[0].intersection(east))
+        if rest: found[i] = (max(rest, key=lambda p: p.area),) + f[1:]
+        for k, part in enumerate(low if rest else low[1:]): found.append((part, name + ', east wing', 3, 'slab', None, top))
+        if not rest: found[i] = (low[0], name + ', east wing', 3, 'slab', None, top)
 # In front of Gaia stands an open timber porch, not a building
 found = [f for f in found if not (f[1] is None and f[0].intersects(rect(255, -386, 278, -362)))]
 block(drum_low, 'drum', None, L2, 'Lee Wee Nam Library')
@@ -457,7 +465,8 @@ KNOWN = [(-10, -72, 0, 25), (14, -66, .2, 15), (12, 40, 0, 25), (0, 0, 0, 30), (
          (-25, -165, -.5, 18), (20, -150, -6, 22), (60, -205, -12, 22), (110, -255, -17, 22), (150, -285, -20.4, 25), (168, -251, B5, 40), (172, -330, -18.6, 25),
          (50, -250, B2 - 1, 25), (130, -150, -20.5, 40), (215, -262, -21.7, 25), (40, -215, B2 - 1, 20), (10, -330, -14, 25), (80, -360, -16, 25), (4, -186, B3, 10),
          (150, -20, 1, 30), (100, 0, .5, 25), (-20, 25, 0, 40), (-92, 140, -2, 9),
-         (544, 80, -18.4, 11), (573, 72, -15, 8)]      # the road behind the food hall lies level with its floor
+         (544, 80, -18.4, 11), (573, 72, -15, 8),
+         (217, 98, 6.8, 12), (217, 116, 8.2, 13), (217, 134, 8.2, 13), (218, 152, 8.2, 13), (218, 173, 8.4, 13), (222, 188, 8, 12), (240, 180, 6.4, 18), (240, 150, 6.2, 18), (240, 120, 5.8, 18), (262, 140, 5.6, 18), (205, 173, 9, 6)]     # Faculty Avenue lies level with the roofs of N3 and N4 behind it      # the road behind the food hall lies level with its floor
 buildings = []
 def pitched(q, z, slope=.42, eave=.8, deepest=16, tidy=False):
     """A tiled roof for any outline: one flat face for every wall, rising to a ridge in the middle.
@@ -926,6 +935,8 @@ covered = [l for l in covered if g.LineString(l).distance(g.Point(82.6, -233.5))
 # along Nanyang Circle the walk stands beside the road, not over it
 BESIDE = {(551.8, 84.8): (554.4, 89.6), (561.6, 81.6): (564.2, 86.4), (581.9, 70.8): (584.6, 75.6), (599.3, 59.9): (602.2, 64.5), (608.2, 53.1): (611.6, 57.4), (618.7, 43.2): (622.8, 46.6), (623.5, 37.2): (628.4, 39.6), (631.5, 24.1): (635.4, 24.1), (638.3, 8.6): (642.2, 8.6)}
 covered = [[list(BESIDE.get(tuple(p), p)) for p in l] for l in covered]
+for l in [l for l in covered if g.LineString(l).intersects(rect(212, 112, 215, 150))]:          # sails instead of the flat roof in front of N4, drawn in src/details.js
+    covered.remove(l); covered += [[[round(x, 1), round(y, 1)] for x, y in q.coords] for q in g.LineString(l).difference(rect(200, 111.6, 230, 150.6)).geoms]
 covered += [[list(p) for p in l] for l in real.COVERED]
 def shapes(s, tol=.25):
     s = s.simplify(tol)
