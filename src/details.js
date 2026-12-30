@@ -1399,4 +1399,148 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
 
   // Parking at Hall 6: an orange box on the ground is left out; the containers get doors and pale roofs
   for (const [p, q] of [[[723, 300.5], [719.5, 290]], [[707, 305.5], [723, 301]]]) { const { len, a, at } = side(p, q), b = campus.buildings.find((o) => within(o.rings[0], 714, 298)), v = b && within(b.rings[0], ...at(len / 2, 1)) ? -1 : 1; if (b) for (let u = 1.6; u < len; u += 3) { kit.box('#d5d9da', ...at(u, 0.12 * v), b.ground - 0.6, 0.12, 0.2, b.top - b.ground + 0.5, a); kit.box('#2f5f94', ...at(u + 1.4, 0.1 * v), b.ground - 0.5, 1, 0.12, 2.6, a); } }
+
+  // One face of a building, with everything measured from it: `u` along the wall, `v` outwards, heights as they are.
+  const front = (find, p, q) => {
+    const b = campus.buildings.find((o) => (typeof find === 'string' ? o.name === find : within(o.rings[0], ...find))); if (!b) return null;
+    const { len, a, at } = side(p, q), o = within(b.rings[0], ...at(len / 2, 0.8)) ? -1 : 1, out = (u, v) => at(u, v * o);
+    return { b, len, a, at: out, foot: (u) => land(...out(u, 1.2)), wall: (c, u0, u1, z0, z1, v = 0, d = 0.2) => kit.box(c, ...out((u0 + u1) / 2, v), z0, u1 - u0, d, z1 - z0, a) };
+  };
+  // A low hipped roof of red tiles over four corners
+  const hip = (c, z, high, over, color) => {
+    const mx = (c[0][0] + c[1][0] + c[2][0] + c[3][0]) / 4, my = (c[0][1] + c[1][1] + c[2][1] + c[3][1]) / 4, e = c.map(([x, y]) => { const l = Math.hypot(x - mx, y - my); return [x + (x - mx) / l * over, y + (y - my) / l * over]; });
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], long = Math.hypot(e[0][0] - e[1][0], e[0][1] - e[1][1]) > Math.hypot(e[1][0] - e[2][0], e[1][1] - e[2][1]), [i, j] = long ? [mid(e[1], e[2]), mid(e[3], e[0])] : [mid(e[0], e[1]), mid(e[2], e[3])];
+    const r1 = [mx + (i[0] - mx) * 0.4, my + (i[1] - my) * 0.4], r2 = [mx + (j[0] - mx) * 0.4, my + (j[1] - my) * 0.4], P = (p, h) => [p[0], h, -p[1]], T = [], tri = (...t) => T.push(...t.flat());
+    const near = (p) => (Math.hypot(p[0] - r1[0], p[1] - r1[1]) < Math.hypot(p[0] - r2[0], p[1] - r2[1]) ? r1 : r2);
+    for (let k = 0; k < 4; k++) { const p = e[k], q = e[(k + 1) % 4], s = near(p), t = near(q); tri(P(p, z), P(q, z), P(t, z + high)); if (s !== t) tri(P(p, z), P(t, z + high), P(s, z + high)); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(T, 3)); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide })); m.castShadow = true; scene.add(m);
+    for (let k = 0; k < 4; k++) { const p = e[k], q = e[(k + 1) % 4]; kit.bar('#e6ddcf', [p[0], p[1], z - 0.05], [q[0], q[1], z - 0.05], 0.12, null, 0.22); }
+  };
+
+  // Car Park N2.1: two open decks behind long grey parapets, creepers hanging over them, white posts, a low wall at the foot
+  {
+    const b = campus.buildings.find((o) => o.name === 'Car Park N2.1');
+    b?.rings[0].forEach((p, i, r) => {
+      const f = front('Car Park N2.1', p, r[(i + 1) % r.length]), n = Math.max(1, Math.round(f.len / 6.5)); if (f.len < 3) return;
+      const T = b.top, z = Math.max(b.low, Math.min(f.foot(0.5), f.foot(f.len / 2), f.foot(f.len - 0.5)) - 0.4), g = f.foot(f.len / 2);
+      f.wall('#2a2f31', 0, f.len, z, T, 0.05); f.wall('#cfd1cd', -0.2, f.len + 0.2, T - 0.9, T + 0.4, 0.45, 0.9); f.wall('#cfd1cd', -0.2, f.len + 0.2, T - 4.2, T - 2.9, 0.45, 0.9); f.wall('#dcdedb', 0, f.len, z, Math.min(g + 0.9, T - 4.6), 0.3, 0.25);
+      for (let k = 0; k <= n; k++) f.wall('#d6d8d5', f.len * k / n - 0.25, f.len * k / n + 0.25, z, T - 0.9, 0.2, 0.5);
+      for (let u = 0.3, k = i; u < f.len; u += 0.62, k++) for (const h of [T + 0.4, T - 2.9]) { const s = 0.3 + ((k * 7 + (h > T ? 0 : 3)) % 6) * 0.13; kit.add(LEAF, ['#6f9a45', '#8bb356', '#5f8a3c'][k % 3], ...f.at(u, 0.88), h - s * 0.8, 0.5, s, 0.32, k); if (k % 2) kit.add(LEAF, '#7ba64c', ...f.at(u, 0.5), h + 0.12, 0.65, 0.28, 0.5, k); }
+    });
+    for (const [x, y, h] of [[-202.6, 151, 9.5], [-202.4, 156.4, 11], [-202.6, 161.5, 10.5], [-202.4, 167.5, 9]]) {      // thin trees on the verge
+      const g = land(x, y); kit.add(CYL, '#9a8a76', x, y, g + h / 2, 0.13, h, 0.13);
+      for (let k = 0; k < 14; k++) { const w = k * 2.4 + x, t = 0.4 + k * 0.047, l = 1.5 - k * 0.07, q = [x + Math.cos(w) * l, y + Math.sin(w) * l, g + h * t + 0.7]; kit.bar('#9a8a76', [x, y, g + h * t], q, 0.05); kit.add(LEAF, k % 2 ? '#6f9a45' : '#86ae55', ...q, 0.95 - k * 0.03, 0.4, 0.95 - k * 0.03, k); }
+    }
+  }
+
+  // Block N2 at its west corner: a white plant room with a dark door and louvres, coolers on the wall, broad steps up to the parking under the block
+  {
+    const f = front('Asian School of the Environment', [-226, 135.5], [-110, 135.5]);
+    if (f) {
+      const X = (x) => (f.at(1, 0)[0] > f.at(0, 0)[0] ? x + 226 : f.len - (x + 226)), w = (c, x0, x1, ...r) => f.wall(c, Math.min(X(x0), X(x1)), Math.max(X(x0), X(x1)), ...r), g = f.foot(X(-191)), low = f.foot(X(-186.5));
+      w('#e9ebea', -197.5, -188.6, g - 0.4, g + 5.2, 0.5, 0.5); w('#2c3133', -194.6, -191.4, g, g + 2.7, 0.8, 0.12); w('#e3e6e6', -193, -191.9, g, g + 2.3, 0.9, 0.08);
+      for (let z = 0; z < 7; z++) w(z % 2 ? '#c9cecf' : '#8f979a', -194.8, -191.2, g + 3 + z * 0.28, g + 3.26 + z * 0.28, 0.82, 0.14);
+      for (const z of [2.3, 3.2]) { w('#eef0ef', -190.4, -189.5, g + z, g + z + 0.7, 1, 0.45); kit.add(CYL, '#5d6467', ...f.at(X(-189.95), 1.24), g + z + 0.35, 0.24, 0.05, 0.24); }
+      for (let k = 0; k < 6; k++) w('#b9b9b3', -188.4, -184.6, low - 0.3, low + 0.17 * (6 - k), 0.35 + k * 0.32, 0.34);
+    }
+  }
+
+  // Crescent Hall and Nanyang View, the ends towards the crescent: a tall concrete foot under the white slats
+  for (const [name, p, q, up] of [['Blk 18A', [912.5, 134.7], [898.2, 134.9], 0], ['Blk 18C', [869.5, 7.5], [876.7, 19.4], 9]]) {
+    const f = front(name, p, q); if (!f) continue;
+    const { b, len, wall } = f, white = '#eceeec', g = f.foot(len / 2), T = b.top;
+    wall('#d5d7d4', -1.2, len + 1.2, T - 0.1, T + 0.35, 0.5, 3.6); wall('#7f8890', 0.2, len - 0.2, T - 3.3, T - 0.1, 0.1); wall('#4a4d4c', 0.1, len - 0.1, T - 6.5, T - 3.6, 0.1); wall('#c9cbc7', -0.2, len + 0.2, T - 6.75, T - 6.45, 0.7, 1.5);
+    const low = up ? g + up : Math.max(g + 6.5, T - 16.6);
+    for (let z = T - 9.9; z > low - 1.5; z -= 3.3) { const z0 = Math.max(z, low); wall('#4d5457', 0.3, len - 0.3, z0, z + 3.1, 0.18); wall(white, 0, len, z + 2.7, z + 3.1, 1, 0.3); wall(white, 0, len, z0 - 0.1, z0 + 0.25, 1, 0.3); for (let u = 0.8; u < len - 0.4; u += 0.78) wall(white, u - 0.2, u + 0.2, z0, z + 3.1, 1.05, 0.22); }
+    if (up) { wall('#b9bab5', 0, len, g - 1, low, 0.6, 1.2); for (let z = g + 3; z < low; z += 3) wall('#a5a6a1', 0, len, z, z + 0.05, 1.21, 0.04); }
+    else { wall('#b9bab5', 0, len, g + 4, low, 0.6, 1.2); wall('#d9a92f', len * 0.25, len * 0.98, g + 3.7, g + 4, 1.22, 0.06); }
+    for (let k = 0; k < 5; k++) bush(kit, ...f.at(1.4 + k * (len - 2.8) / 4, 0.9), T - 5.9, 0.6, k);
+  }
+
+  // Block N1, the corner at the ramp: a white plant room with two pairs of louvred doors
+  {
+    const x0 = 1.9, x1 = 5.4, y = 58.6, g = land(4, 56.5); kit.box('#eceeed', (x0 + x1) / 2, y, g - 0.4, x1 - x0, 2.6, 3.2, 0); kit.box('#d3d6d4', (x0 + x1) / 2, y, g + 2.8, x1 - x0 + 0.2, 2.8, 0.14, 0);
+    for (const x of [2.65, 4.05]) { kit.box('#c2c7c8', x, y - 1.33, g + 0.05, 1.25, 0.06, 1.9, 0); for (let z = 0.15; z < 1.9; z += 0.16) kit.box('#dfe3e3', x, y - 1.38, g + z, 1.15, 0.05, 0.07, 0); kit.box('#8f9698', x, y - 1.4, g + 0.05, 0.05, 0.04, 1.9, 0); }
+    kit.box('#4a4f52', 5, y - 1.33, g + 0.3, 0.45, 0.06, 0.45, 0); kit.add(CYL, '#c4322c', 5, y - 1.33, g + 2.1, 0.12, 0.06, 0.12);
+    for (let k = 0; k < 9; k++) kit.add(LEAF, k % 2 ? '#3f7a35' : '#558f42', 3.2 + Math.cos(k * 2.3) * 0.8, y + 2.6 + Math.sin(k * 2.3) * 0.7, g + 1.6 + k * 0.45, 1.1, 0.8, 1, k);
+  }
+
+  // Nanyang Executive Centre: the low wing has a hipped red roof, the round hall a ring of blue-green glass leaning outwards
+  {
+    const w = campus.buildings.find((o) => o.name === 'Nanyang Executive Center, west wing'), r = campus.buildings.find((o) => o.name === 'Nanyang Executive Center, round hall');
+    if (w) hip([[685.9, 628.9], [693.5, 639.6], [705.4, 636.2], [698.8, 624.6]], w.top + 1.05, 3.4, 0.9, '#a65546');
+    if (r) {
+      const geo = new THREE.CylinderGeometry(17.6, 15.6, 1.9, 40, 1, true, Math.PI * 0.72, Math.PI * 1.02), m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: '#9cc9c6', transparent: true, opacity: 0.6, side: THREE.DoubleSide })); m.position.set(725.2, r.top + 1.6, -644); scene.add(m);
+      for (let k = 0; k <= 20; k++) { const t = Math.PI * (0.72 + 1.02 * k / 20), p = (R) => [725.2 + Math.sin(t) * R, 644 - Math.cos(t) * R]; kit.bar('#e9eceb', [...p(15.6), r.top + 0.65], [...p(17.6), r.top + 2.55], 0.1); }
+    }
+  }
+
+  // Nanyang Meadows, number 96: wide dark windows in the violet wall, orange corners on the posts, white lockers, drain grates along the bricks
+  {
+    const f = front([880, 796], [886, 793.3], [875.6, 810.7]);
+    if (f) {
+      const g = f.foot(f.len / 2), at = (u) => u;
+      for (const [u0, u1] of [[at(3.2), at(6.6)], [at(12), at(16)]]) { const z = f.b.ground + 4.1; f.wall('#6d5f9c', u0 - 0.15, u1 + 0.15, z - 0.15, z + 1.75, 0.22, 0.2); f.wall('#20292b', u0, u1, z, z + 1.6, 0.28, 0.2); for (let u = u0; u <= u1 + 0.01; u += (u1 - u0) / 4) f.wall('#2f6b57', u - 0.05, u + 0.05, z, z + 1.6, 0.36, 0.1); }
+      for (let u = 0.8; u < f.len; u += 3.4) f.wall('#4c4d4b', u, u + 1.3, g + 0.01, g + 0.06, 1.5, 0.45);
+      for (let u = 12.1; u < 14; u += 0.62) f.wall('#eef0ee', u, u + 0.56, g, g + 1.9, 0.3, 0.3);
+      const map = canvasTexture(128, 96, (c) => { c.fillStyle = '#d99a2b'; c.fillRect(0, 0, 128, 96); c.fillStyle = '#fff'; c.font = '700 74px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('96', 64, 52); });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.1), new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide })), q = f.at(10.8, 1.2); m.position.set(q[0], g + 3.4, -q[1]); m.rotation.y = Math.atan2(885 - q[0], -(814 - q[1])); scene.add(m);
+    }
+  }
+
+  // NIE Block 5, along its drive: an open concrete frame stands in front of the tall wall, tied to it on every floor
+  {
+    const f = front('BLK 5 (Physical Education)', [-483.8, 517.4], [-458.6, 422.8]);
+    if (f) {
+      const c = '#e9e2d2', T = f.b.top, n = 15, s = (f.len - 1) / n;
+      for (let k = 0; k <= n; k++) { const u = 0.5 + k * s, g = f.foot(u); f.wall(c, u - 0.3, u + 0.3, g - 0.4, T - 0.5, 2.6, 0.6); for (let z = T - 1.2; z > g + 6; z -= 4.6) f.wall(c, u - 0.2, u + 0.2, z, z + 0.6, 1.3, 2.4); }
+      for (let z = T - 1.2; z > f.foot(f.len / 2) + 6; z -= 4.6) f.wall(c, 0.2, f.len - 0.2, z, z + 0.6, 2.6, 0.45);
+      const [x, y] = [-500.4, 520.6], h = land(x, y); kit.box('#f1f3f3', x, y, h, 1.3, 0.16, 2.3, rad(-40)); kit.box('#2f6fb8', x, y, h + 1.75, 1.32, 0.18, 0.4, rad(-40)); kit.box('#e07b39', x, y, h + 0.9, 1.32, 0.18, 0.25, rad(-40));      // parking sign
+    }
+  }
+
+  // Hall 6 at Nanyang Green: a low white wall with a dark green face, roller shutters on the tiled house behind it, fan palms
+  {
+    const wall = [[627, 272.4], [626.6, 263.6]], { len, a, at } = side(...wall), v = at(1, 1)[0] < at(1, -1)[0] ? 1 : -1, g = Math.min(land(626.6, 264), land(626.8, 268), land(627, 272));
+    kit.box('#f0f1ee', ...at(len / 2, 0), g - 0.4, len, 0.3, 1.9, a); kit.box('#1d3b31', ...at(len / 2, 0.17 * v), g + 0.12, len - 0.6, 0.04, 1.2, a);
+    const f = front([645, 255], [632, 272], [622, 244]);
+    if (f) { const z = f.foot(f.len / 2); f.wall('#eceae2', 0.1, f.len - 0.1, z - 1, f.b.top - 0.2, 0.12); for (let u = 1.2; u + 3.6 < f.len; u += 4.1) { f.wall('#c9c3b4', u, u + 3.6, z, z + 2.2, 0.24, 0.12); for (let h = 0.2; h < 2.2; h += 0.24) f.wall('#b3ad9e', u, u + 3.6, z + h, z + h + 0.04, 0.31, 0.03); } }
+    for (const [x, y, k] of [[628.8, 269.2, 0], [627.4, 261.6, 1], [625.4, 256.4, 2]]) {
+      const h = land(x, y), H = 6.4 + (k % 2); kit.add(CYL, '#8d7a62', x, y, h + H / 2, 0.17, H, 0.17);
+      for (let i = 0; i < 15; i++) { const w = -1.35 + i * 0.193, t = 0.3 + k * 0.5, u = Math.sin(w) * 2.4, z = Math.cos(w) * 2.6; kit.bar(i % 2 ? '#5f8f42' : '#739f4d', [x, y, h + H - 0.1], [x + Math.cos(t) * u, y + Math.sin(t) * u, h + H + z], 0.32, null, 0.05); }
+    }
+  }
+
+  // Hall 15: the blocks at the parking are plain cream with small brown windows; open corridors on three floors join them, a covered bridge below
+  {
+    const brown = (f, us, v = 0.04) => { for (let z = f.b.top - 2.5; z > f.foot(f.len / 2) + 2.6; z -= 3.3) for (const u of us) if (u < f.len - 0.8) { f.wall('#7b5a45', u - 0.75, u + 0.75, z, z + 1.35, v + 0.1, 0.1); f.wall('#33383b', u - 0.65, u + 0.65, z + 0.1, z + 1.25, v + 0.14, 0.1); f.wall('#7b5a45', u - 0.04, u + 0.04, z, z + 1.35, v + 0.18, 0.08); } };
+    for (const [p, q, us] of [[[155.9, 839.4], [163.5, 829.7], [2.4, 9.6]], [[163.5, 829.7], [171.6, 835.8], [2.2]], [[172.6, 828.9], [180.6, 818.4], [3.4, 7.2, 10.8]]]) {
+      const f = front('Blk 69', p, q); if (!f) continue; f.wall('#f1ebdf', 0, f.len, f.b.low, f.b.top - 0.1, -0.01, 0.2); brown(f, us);
+    }
+    const c = front('Blk 69', [166.9, 857.5], [185, 854.8]);
+    if (c) { c.wall('#a49c8d', 0, c.len, c.b.low, c.b.top - 0.1, 0.02); for (let z = c.b.top - 3.3; z > c.b.low; z -= 3.3) { c.wall('#3d3f3f', 0, c.len, z + 2, z + 3.1, 0.06); c.wall('#f1ebdf', 0, c.len, z - 0.2, z + 1.05, 1, 0.16); } }
+    const b = campus.buildings.find((o) => o.name === 'Blk 69'), p = [171.6, 835.8], q = [176.1, 835.8], a = 0, x = (p[0] + q[0]) / 2, g = land(173.8, 834);
+    if (b) for (let z = b.top - 3.3; z > g + 3; z -= 3.3) { kit.box('#e7dfce', x, 836.6, z - 0.2, 4.6, 1.8, 0.2, a); kit.box('#f1ebdf', x, 835.8, z - 0.2, 4.6, 0.16, 1.25, a); }
+  }
+
+  // Hall 14, Block 66: a second, higher roof steps up behind the first
+  {
+    const f = front('Blk 66', [61.5, 745], [84.6, 713.4]);
+    if (f) { const T = f.b.top; kit.box('#cf8a63', ...f.at(20, -4.6), T + 0.4, 27, 5.6, 4.2, f.a); hip([f.at(6.5, -1.8), f.at(33.5, -1.8), f.at(33.5, -7.4), f.at(6.5, -7.4)], T + 4.6, 1.5, 1, '#9a5240'); }
+  }
+
+  // Hall 11, Block 53 along the drive: deep green frames with a ledge over every dark window, a red lower floor, a clipped border
+  {
+    const f = front('Block 53', [568.6, 975.5], [569.2, 1006.1]);
+    if (f) {
+      const g = f.foot(f.len / 2), T = f.b.top, n = 8, s = f.len / n, red = T - 9.1;
+      f.wall('#dccdc0', 0, f.len, f.b.low, T - 0.1, 0.04, 0.2); f.wall('#b9452f', 0, f.len, f.b.low, red, 0.06, 0.2); f.wall('#2f2f2e', 0, f.len, f.b.low, Math.min(g + 0.5, red - 3), 0.09, 0.2);
+      for (let z = T - 2.6; z > g + 0.4; z -= 3.3) for (let k = 0; k < n; k++) {
+        const u = (k + 0.5) * s; f.wall('#1f4f42', u - 1.4, u + 1.4, z - 0.25, z + 1.85, 0.2, 0.2); f.wall('#262b2d', u - 1.2, u + 1.2, z, z + 1.45, 0.27, 0.12); f.wall('#d9cfc4', u - 1.2, u + 1.2, z - 0.05, z + 0.25, 0.3, 0.1); f.wall('#235a4b', u - 1.5, u + 1.5, z + 1.6, z + 1.85, 0.5, 0.7);
+        for (const t of [-0.6, 0, 0.6]) f.wall('#4a5552', u + t - 0.03, u + t + 0.03, z, z + 1.45, 0.34, 0.05);
+      }
+      along([f.at(1, 1.3), f.at(f.len - 1, 1.3)], 1, (x, y, a, l, k) => { bush(kit, x, y, land(x, y) + 0.3, 0.6, k); if (k % 4 === 1) kit.add(LEAF, '#c8443a', x, y, land(x, y) + 0.8, 0.35, 0.25, 0.35, k); });
+    }
+  }
 }
