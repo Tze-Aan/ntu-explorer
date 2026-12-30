@@ -181,9 +181,9 @@
 {
 "x": 176,
 "y": -277,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "The Hive bridge road: covered walk right, Gaia behind it should be white walled with timber grids"
+"note": "The Hive bridge road: covered walk matches; Gaia behind it has white ends and timber grids"
 },
 {
 "x": 145,
@@ -195,9 +195,9 @@
 {
 "x": 282,
 "y": -344,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Gaia's timber porch and the big tree in front; planting and the white wall beside it differ"
+"note": "Gaia from Nanyang Avenue: timber porch, white stair cores, big tree and clipped hedges match"
 },
 {
 "x": 337,
@@ -211,7 +211,7 @@
 "y": -145,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "Nanyang Auditorium: steeper lawn, hedge and steps, glass narrower"
+"note": "Nanyang Avenue by the Auditorium: guard rail, flower bed and S4 match; the lawn is steeper in the photo and the path runs on the other side of the rail"
 },
 {
 "x": 71,
@@ -328,9 +328,9 @@
 {
 "x": -306,
 "y": 4,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "62 Nanyang Drive: raised panelled floors; the stepped front is simplified"
+"note": "62 Nanyang Drive: height, pale blue panels, long slot, glass floor and round columns match"
 },
 {
 "x": 374,
@@ -524,9 +524,9 @@
 {
 "x": 597,
 "y": 505,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Hill: stone wall and high lawn below the old school block"
+"note": "Nanyang Hill: guard rail, lamp and thicket match"
 },
 {
 "x": 656,
@@ -622,9 +622,9 @@
 {
 "x": -306,
 "y": -7,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Nanyang Drive by 62: walls and trees match, the bridge of the medical school is glassier in the game"
+"note": "Nanyang Drive by 62: black panelled building with silver end, fence, shrubs and hatching match"
 },
 {
 "x": -157,
@@ -694,7 +694,7 @@
 "y": -185,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Hall 4 from the lower road: portico, low decks, red pipes and round balconies drawn; the way in is grass instead of asphalt, and the upper terraces are simplified"
+"note": "Hall 4 from the lower road: asphalt, deck, bicycles, red pipes and blue panels match; stairs and upper terraces are simplified"
 },
 {
 "x": 675,
@@ -720,9 +720,9 @@
 {
 "x": 889,
 "y": 117,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang View 18A: ribbed walls match; ground floor is simplified"
+"note": "Nanyang View 18A: white slats, concrete wall, open ground floor, letter boxes and green mural match"
 },
 {
 "x": -144,
@@ -1294,9 +1294,9 @@
 {
 "x": 352,
 "y": -18,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Terrace houses on Tan Lark Sye Walk: roof, brick beside the doors and planters match; the stepped-back upper floor is simplified"
+"note": "Terrace houses on Tan Lark Sye Walk: leaning white box, dark glass, brick beside the doors match"
 },
 {
 "x": 795,
@@ -2106,9 +2106,9 @@
 {
 "x": 548,
 "y": 330,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 1, Block 1: covered walk and red roofs match; the plain end wall with the number is hidden"
+"note": "Hall 1, Block 1: plain gable with the number, covered walk and red roofs match"
 },
 {
 "x": 557,
