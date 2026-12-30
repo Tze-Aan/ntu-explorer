@@ -251,9 +251,9 @@
 {
 "x": 310,
 "y": 354,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Block 10 has a white stair end wall; bank held by a concrete wall"
+"note": "Nanyang Avenue at Block 10: covered walk, brick path and the concrete wall behind it match"
 },
 {
 "x": 515,
@@ -372,7 +372,7 @@
 "y": 641,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Executive centre: low white wing with green windows, round glass hall behind; its garden wall is missing"
+"note": "Executive centre: low white wing with green windows, round hall, dark glass door match; the red roof edge and the stair path are missing"
 },
 {
 "x": 817,
@@ -797,9 +797,9 @@
 {
 "x": 943,
 "y": 1157,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "North end of Nanyang Avenue: tiled building; the fenced yard is missing"
+"note": "Yard at the north gate: brick house with tiled roof, mesh fence with signs and white open store match"
 },
 {
 "x": 150,
@@ -895,9 +895,9 @@
 {
 "x": 209,
 "y": 399,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Workshop behind 73 Nanyang Drive: roller doors and red roof edge; the grey towers are missing"
+"note": "Workshop behind 73 Nanyang Drive: roller doors, glass way in, tiled tower and concrete yard with cars match"
 },
 {
 "x": 593,
@@ -1072,7 +1072,7 @@
 "y": 352,
 "state": "part",
 "source": "Street View May 2022",
-"note": "SIMTech Valley Block: red panels match; the grass bank with steps beside it is flatter in the game"
+"note": "SIMTech Valley Block: red panels, round vents, awning and car rows match; the grass bank with steps beside it is flatter in the game"
 },
 {
 "x": -531,
@@ -1084,9 +1084,9 @@
 {
 "x": -4,
 "y": -69,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Administration Building: glass side, white walkway and striped paving match; the brown road and banners are missing"
+"note": "Administration Building: flat roof on thin posts, benches, striped paving and flags match"
 },
 {
 "x": -122,
@@ -1317,7 +1317,7 @@
 "y": 817,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Low hall between Halls 14 and 15: height, awning and palms match; the pointed roof over the door is missing"
+"note": "Hall 15 at number 69: number, door, lamp and parking match; the open corridors between the blocks and the porch roof are missing"
 },
 {
 "x": -299,
@@ -1420,9 +1420,9 @@
 {
 "x": 752,
 "y": 403,
-"state": "part",
+"state": "ok",
 "source": "Street View Oct 2019",
-"note": "Sport hall from Nanyang Green: tall plain wall and columns match; the lattice wall and trees are missing"
+"note": "Sport hall from Nanyang Green: tall wall with columns, junipers, bicycle racks and blue framed way in match"
 },
 {
 "x": 599,
@@ -1448,9 +1448,9 @@
 {
 "x": 836,
 "y": 591,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows towers: brick road and lawn match; grass paving, violet ledges and dark balconies are missing"
+"note": "Nanyang Meadows towers: brick road, grass paving, violet ledges and dark balconies match"
 },
 {
 "x": 498,
@@ -1786,7 +1786,7 @@
 "y": 156,
 "state": "part",
 "source": "Street View",
-"note": "Car park entrance under Pioneer Hall: matches; the upright fins are missing"
+"note": "Road at Pioneer Hall: retaining wall with railing, posts and car park way in match; the upright fins above it are missing"
 },
 {
 "x": -340,
@@ -1917,9 +1917,9 @@
 {
 "x": 843,
 "y": 584,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Grass parking at Nanyang Meadows: trees match; the grass paving is missing"
+"note": "Grass parking at Nanyang Meadows: trees and grass paving match"
 },
 {
 "x": 788,

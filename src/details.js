@@ -1127,4 +1127,89 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
 
   // North Hill: a dark red hedge between the brick drive and Nanyang Crescent
   along([[849.3, 944.4], [844, 952], [830, 972], [825.1, 979]], 0.95, (x, y, a, l, k) => { const h = land(x, y); kit.add(LEAF, k % 3 ? '#6e2f33' : '#8a3f3a', x, y, h + 0.4, 0.62, 0.55, 0.62, k); if (k % 3 === 0) kit.add(LEAF, '#4f7a34', x, y, h + 0.25, 0.7, 0.4, 0.7, k); });
+
+  // Nanyang Meadows, Block 102: tall strips of dark glass with a violet ledge at every floor, dark balconies in the gap, a low hedge at the grass paving
+  {
+    const b = campus.buildings.find((o) => o.name === 'Block 102 (Nanyang Meadows)');
+    if (b) for (const [p, q, balcony] of [[[846.9, 607.5], [842.7, 607.5], false], [[852.8, 607.4], [847.6, 602.2], true]]) {
+      const { len, a, at } = side(q, p), out = within(b.rings[0], ...at(len / 2, 0.5)) ? -1 : 1, put = (c, v, z, w, d, t) => kit.box(c, ...at(len / 2, v * out), z, w, d, t, a);
+      for (let h = b.ground + 1; h < b.top - 2.4; h += 3.3) { if (balcony) { put('#2f3438', 0.1, h, len, 0.2, 2.5); put('#c9ccce', 0.5, h - 0.2, len, 1, 0.24); for (const z of [0.45, 0.8]) put('#6d7478', 0.95, h + z, len, 0.06, 0.06); } else { put('#1f3f3c', 0.12, h, len - 0.2, 0.16, 2.4); put('#7f7cb8', 0.3, h - 0.75, len, 0.5, 0.7); } }
+    }
+    along([[838.9, 598.6], [846.2, 591.8]], 0.95, (x, y, a, l, k) => { const h = land(x, y); bush(kit, x, y, h + 0.25, 0.7, k); if (k % 3 === 0) kit.add(LEAF, '#a34a4a', x, y, h + 0.65, 0.4, 0.35, 0.4, k); });
+  }
+
+  // Administration Building at the bus stop: a flat white roof on thin posts beside the kerb, wooden benches under it, a hedge and yellow and black posts
+  {
+    const y = -63, z = land(-4, y); kit.box('#e6e5e0', -2, y, z + 2.85, 25, 2.7, 0.18); kit.box('#8b8f91', -2, y - 1.3, z + 2.72, 25, 0.12, 0.2);
+    for (let x = -13.6; x < 10.6; x += 3.4) for (const v of [-1, 1]) kit.box('#d9dad7', x, y + v, z - 0.1, 0.13, 0.13, 3);
+    for (const x of [3.2, 6.4]) { kit.box('#6e4a34', x, y + 0.45, z + 0.42, 2.5, 0.5, 0.08); kit.box('#6e4a34', x, y + 0.75, z + 0.6, 2.5, 0.08, 0.4); for (const u of [-1, 1]) kit.box('#2f3336', x + u, y + 0.5, z, 0.09, 0.5, 0.45); }
+    along([[1.4, y + 2.6], [9.8, y + 2.6]], 0.95, (x, w, a, l, k) => bush(kit, x, w, land(x, w) + 0.3, 0.7, k));
+  }
+
+  // The road at Pioneer Hall: a retaining wall, first concrete and then stone blocks, with a railing and a planted bank behind; posts in the middle, the yellow height bar at the car park
+  {
+    const line = [[879.3, 125], [881.4, 146], [885, 156.5], [891, 165], [903, 167.3], [918, 167.8]];
+    along(line, 1.5, (x, y, a, l) => {
+      const h = land(x, y), stone = x > 888, n = [-Math.sin(a), Math.cos(a)]; kit.box(stone ? '#8f8672' : '#b9b6ab', x, y, h - 0.6, l + 0.06, 0.3, 1.7, a); if (stone) for (const z of [0.2, 0.5, 0.8]) kit.box('#6f6858', x, y, h + z, l + 0.06, 0.33, 0.04, a);
+      kit.box('#3b4146', x, y, h + 2, l, 0.06, 0.06, a); kit.box('#3b4146', x, y, h + 1.2, l, 0.05, 0.05, a); for (let u = -0.6; u < 0.7; u += 0.3) kit.box('#3b4146', x + Math.cos(a) * u, y + Math.sin(a) * u, h + 1.1, 0.035, 0.035, 0.95, a);
+      const s = within(line.concat([[918, 150], [900, 140], [890, 125]]), x + n[0], y + n[1]) ? -1 : 1; kit.add(LEAF, '#6f8f45', x + n[0] * 1.1 * s, y + n[1] * 1.1 * s, h + 0.75, 1.1, 0.65, 1.1, x);
+    });
+    for (let k = 0; k < 4; k++) { const x = 889.6 - k * 0.55, y = 148.5 - k * 3.2, h = land(x, y); for (let i = 0; i < 5; i++) kit.add(CYL, i % 2 ? '#e8a22c' : '#26282a', x, y, h + 0.12 + i * 0.22, 0.06, 0.22, 0.06); }
+    const h = land(905.3, 136.5); kit.box('#20262a', 905.3, 134.98, h - 0.6, 8.4, 0.16, 3.4); kit.box('#e9b92e', 905.3, 135.7, h + 2.6, 8.4, 0.1, 0.32); for (const u of [-2.6, 0, 2.6]) kit.box('#3a3a2c', 905.3 + u, 135.76, h + 2.68, 1.7, 0.06, 0.14);
+  }
+
+  // SIMTech Valley Block at the car park: round red vents along the wall, a grey awning, a small white store at the end of the island
+  for (const [p, q] of [[[150.9, 347.5], [162.4, 368.2]], [[164.9, 372.6], [175.7, 391]]]) {
+    const { len, a, at } = side(p, q), v = Math.hypot(at(1, 1)[0] - 140, at(1, 1)[1] - 372) < Math.hypot(at(1, -1)[0] - 140, at(1, -1)[1] - 372) ? 1 : -1, b = campus.buildings.find((o) => o.name === 'SIMTECH Valley Block'), g = land(...at(len / 2, 1.5 * v));
+    if (b) for (let u = 2; u < len; u += 4) { kit.bar('#a2322d', [...at(u, 0), b.top - 4.6], [...at(u, 0.75 * v), b.top - 4.6], 0.85, null, 0.85); kit.bar('#5e1c1a', [...at(u, 0.7 * v), b.top - 4.6], [...at(u, 0.8 * v), b.top - 4.6], 0.55, null, 0.55); }
+    kit.box('#9ba1a4', ...at(len / 2, 1.1 * v), g + 2.9, len - 1, 2, 0.14, a); for (let u = 1.2; u < len; u += 4) kit.box('#8d9396', ...at(u, 1.9 * v), g - 0.3, 0.1, 0.1, 3.2, a);
+  }
+  { const x = 153.6, y = 377.6, h = land(x, y), a = rad(60); kit.box('#e9e9e5', x, y, h - 0.4, 2.2, 3.4, 2.6, a); for (const v of [-0.9, 0.1, 1.1]) kit.box('#8f979b', x - Math.cos(a) * 1.12 - Math.sin(a) * v, y - Math.sin(a) * 1.12 + Math.cos(a) * v, h, 0.06, 0.8, 1.9, a); }
+
+  // The workshop: a tall tiled tower with a red disc at the corner, a glass way in between the big doors, the sign of the research agency
+  {
+    const { len, a, at } = side([210.7, 386.1], [182.1, 402.2]), g = land(...at(len / 2, 2)), top = -1.6, c = at(len - 1.6, -1.2);
+    kit.box('#dfe2e3', ...c, g - 1, 4.8, 4.8, top - g + 1, a); for (let z = g + 1.4; z < top; z += 1.5) kit.box('#b9bec1', ...c, z, 4.84, 4.84, 0.05, a); for (const z of [3.4, 6.8, 10.2]) kit.box('#38464e', ...at(len - 1.6, 1.24), g + z, 0.8, 0.06, 1.8, a);
+    kit.bar('#a2322d', [...at(len - 1.6, 1.2), top - 2], [...at(len - 1.6, 1.55), top - 2], 1.7, null, 1.7);
+    kit.box('#cfd3d4', ...at(15.5, 0.35), g - 0.2, 4, 0.7, 4.4, a); kit.box('#1f2b30', ...at(15.5, 0.75), g, 2.9, 0.1, 2.5, a); for (const u of [14.1, 15.5, 16.9]) kit.box('#3f8f92', ...at(u, 0.82), g, 0.1, 0.06, 2.5, a);
+    const map = canvasTexture(256, 96, (c2) => { c2.fillStyle = '#d5d8d8'; c2.fillRect(0, 0, 256, 96); c2.fillStyle = '#1d2226'; c2.font = '700 50px Arial, sans-serif'; c2.fillText('IF', 24, 66); c2.font = '600 26px Arial, sans-serif'; c2.fillText('Innovation', 92, 44); c2.fillText('Factory', 92, 76); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.2), new THREE.MeshLambertMaterial({ map })), q = at(15.5, 0.74); m.position.set(q[0], g + 3.35, -q[1]); m.rotation.y = a; scene.add(m);
+  }
+
+  // Nanyang Avenue at Block 10: a grey concrete wall holds the bank behind the covered walk
+  along([[296.3, 333.4], [343, 372.5]], 2, (x, y, a, l, k) => { const h = land(x, y); kit.box(k % 3 ? '#8f8d85' : '#86847c', x, y, h - 1, l + 0.08, 0.25, 2.7, a); if (k % 2) { const p = [x + Math.sin(a) * 1.1, y - Math.cos(a) * 1.1]; bush(kit, ...p, land(...p) + 1.5, 1, k); } });
+
+  // Nanyang Executive Centre from Nanyang View: a dark glass door with a blue one beside it, a railing down the slope
+  {
+    const { len, a, at } = side([711, 634.6], [693.5, 639.6]), g = land(...at(5, 1.5)); kit.box('#22302f', ...at(5, 0.1), g, 4.6, 0.12, 3.6, a); for (let u = 2.8; u < 7.6; u += 1.15) kit.box('#dfe3e0', ...at(u, 0.18), g, 0.09, 0.08, 3.6, a);
+    kit.box('#6f97a8', ...at(9.6, 0.1), g, 1.3, 0.12, 2.6, a); kit.box('#cdd1ce', ...at(5, 0.9), g + 3.7, 6, 1.8, 0.2, a); if (len > 10) railing([at(13.5, 3.4), at(8, 3.2)]);
+  }
+
+  // The yard at the north gate: brown brick on the tiled house, a grey mesh fence with a gate and warning signs, the open white store
+  {
+    for (const [p, q] of [[[950.9, 1137], [929.7, 1150.5]], [[929.7, 1150.5], [896.6, 1099.2]]]) { const s = side(p, q), g = land(...s.at(s.len / 2, 1.5)); kit.box('#6f5446', ...s.at(s.len / 2, 0.05), g - 1.5, s.len + 0.1, 0.14, 1.5 + -30 - g, s.a); for (let u = 2.4; u < s.len - 1; u += 4.4) { kit.box('#2b2f31', ...s.at(u, 0.14), g + 1, 2.2, 0.08, 1.5, s.a); kit.box('#a79c8a', ...s.at(u, 0.2), g + 0.85, 2.5, 0.14, 0.14, s.a); } }
+    along([[936.5, 1153.6], [927.5, 1156.5], [922.5, 1163.5]], 2.2, (x, y, a, l, k) => { const h = land(x, y); kit.box('#7d8486', x, y, h - 0.2, 0.1, 0.1, 2.9, a); kit.box('#a9afb0', x, y, h + 0.05, l, 0.04, 2.3, a, { transparent: true, opacity: 0.55 }); for (const z of [0.1, 1.2, 2.3]) kit.box('#8b9294', x, y, h + z, l, 0.07, 0.07, a); if (k < 3) for (const v of [-0.06, 0.06]) { const c = [x - Math.sin(a) * v, y + Math.cos(a) * v]; kit.box('#f3f3f0', ...c, h + 1.1, 1.1, 0.03, 0.75, a); kit.box('#c4322c', ...c, h + 1.3, 0.8, 0.05, 0.12, a); } });
+    const s = side([948.4, 1169.3], [933.3, 1161.4]), v = within([[926.4, 1174.4], [933.3, 1161.4], [948.4, 1169.3], [941.4, 1182.4]], ...s.at(8, 1)) ? -1 : 1, g = land(...s.at(8, 2 * v));
+    kit.box('#2a2d2f', ...s.at(s.len / 2 - 1, 0.08 * v), g - 0.3, s.len - 4, 0.14, 3.2, s.a); kit.box('#d9dad6', ...s.at(s.len / 2, 1.6 * v), g + 3.1, s.len + 0.6, 3.3, 0.9, s.a); for (const u of [0.4, s.len - 0.4]) kit.box('#e6e6e2', ...s.at(u, 1.5 * v), g - 0.4, 0.5, 3, 3.6, s.a); kit.box('#b9aea0', ...s.at(6, 1.2 * v), g - 0.1, 3.4, 1.5, 1.5, s.a);
+    for (let k = 0; k < 5; k++) { const x = 938.6 + k * 0.85, y = 1150.4 - k * 0.5, h = land(x, y); bush(kit, x, y, h + 0.5, 0.95, k); kit.add(LEAF, '#c0392f', x, y + 0.5, h + 0.9, 0.4, 0.35, 0.4, k); }
+  }
+
+  // Hall 15 at number 69: the number on the wall, louvred door and air conditioners, a lamp post, a pale path along the foot
+  {
+    const { len, a, at } = side([172.6, 828.9], [180.6, 818.4]), v = within(campus.buildings.find((o) => o.name === 'Blk 69')?.rings[0] ?? [], ...at(len / 2, 1)) ? -1 : 1, g = land(...at(len / 2, 1.2 * v));
+    const map = canvasTexture(96, 64, (c) => { c.clearRect(0, 0, 96, 64); c.fillStyle = '#4a4f8f'; c.font = '700 58px Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('69', 48, 34); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.8), new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })), q = at(1.7, 0.14 * v); m.position.set(q[0], g + 3.7, -q[1]); m.rotation.y = v > 0 ? a : a + Math.PI; scene.add(m);
+    kit.box('#7f868a', ...at(5.6, 0.1 * v), g, 1.3, 0.12, 2.2, a); for (let z = 0.2; z < 2.1; z += 0.22) kit.box('#a9afb2', ...at(5.6, 0.18 * v), g + z, 1.2, 0.05, 0.06, a); for (const z of [0.1, 1]) kit.box('#dfe1de', ...at(2.6, 0.45 * v), g + z, 1, 0.45, 0.8, a);
+    const [x, y] = [177.6, 819.4], h = land(x, y); kit.add(CYL, '#7f888c', x, y, h + 3.6, 0.09, 7.4, 0.09); kit.bar('#7f888c', [x, y, h + 7.2], [x - 1.7, y + 0.6, h + 7.6], 0.09); kit.box('#d5d9da', x - 1.9, y + 0.7, h + 7.5, 0.7, 0.3, 0.12, rad(160));
+  }
+
+  // Sport Hall, way in from Nanyang Green: blue frames round dark glass, more junipers, steel bicycle racks on the soil bed
+  {
+    const { len, a, at } = side([730.7, 358.9], [756.9, 451.8]);
+    if (len > 60) {
+      const g = land(...at(32.5, 1.5)); kit.box('#1d2a33', ...at(32.5, 0.95), g - 0.2, 10, 0.12, 3.5, a); for (let u = 27.5; u <= 37.6; u += 1.66) kit.box('#2f6fb0', ...at(u, 1.05), g - 0.2, 0.14, 0.12, 3.5, a); for (const z of [0.1, 1.1, 2.3, 3.3]) kit.box('#2f6fb0', ...at(32.5, 1.05), g + z, 10, 0.12, 0.12, a);
+      for (let u = 42; u < 86; u += 1.5) { const [x, y] = at(u, 2.15), h = land(x, y); kit.box('#a9afb1', x, y, h - 0.1, 0.06, 0.06, 0.75, a); if (Math.round(u) % 3) kit.box('#a9afb1', x, y, h + 0.62, 0.9, 0.06, 0.06, a); }
+      for (const u of [44, 51.5, 58.6, 66, 73.4]) { const [x, y] = at(u, 3), h = land(x, y); for (const w of [-0.3, 0.35]) kit.add(CYL, '#6b5a4a', x + w, y, h + 1, 0.11, 2.2, 0.11); for (const [f, r] of [[2.2, 1.1], [3.5, 1.3], [4.8, 1.1], [6, 0.7]]) kit.add(LEAF, '#3f6239', x + Math.sin(u + f) * 0.35, y + Math.cos(u * 2 + f) * 0.35, h + f, r, 1, r, u); }
+    }
+  }
 }
