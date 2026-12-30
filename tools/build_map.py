@@ -287,6 +287,9 @@ i = next(i for i, f in enumerate(found) if f[1] == 'School of Chemical and Biome
 found.append((max(polys(found[i][0].intersection(part)), key=lambda p: p.area), '62 Nanyang Drive, front', 3, 'slab', None, 1.2)); found[i] = (max(polys(found[i][0].difference(part)), key=lambda p: p.area),) + found[i][1:]
 # In front of Gaia stands an open timber porch, not a building
 found = [f for f in found if not (f[1] is None and f[0].intersects(rect(255, -386, 278, -362)))]
+# SIMTech's stair towers are round (drawn in src/details.js), not square; the neck beside Canteen 2 is an open walk between brick columns
+for spot, part in (((165, 345), g.Polygon([(143.6, 334.6), (182.1, 402.2), (172, 408), (133, 340)])), ((475, 318), rect(463, 296.4, 472.4, 306.4))):
+    i = next(i for i, f in enumerate(found) if f[0].contains(g.Point(spot))); found[i] = (max(polys(found[i][0].difference(part)), key=lambda p: p.area),) + found[i][1:]
 block(drum_low, 'drum', None, L2, 'Lee Wee Nam Library')
 block(drum.difference(rect(-73, 186, -60, 213)), 'drum', L2, 21, 'Lee Wee Nam Library')
 # Block N2.1: shops on Level 1, the food court and offices above them, LT1A and LT1 beside them.
@@ -652,7 +655,7 @@ for x, y in ((-46, -92), (-44, -98), (-47, -103), (-42, -107), (-39, -94), (-45,
     if g.Point(x, y).distance(built) > 1.5: trees.append([x, y, 1.0, 3])
 # and the thick trees behind the workshop yard at 73 Nanyang Drive
 # and the clump at the corner of Hall 15, the wide trees by the car park at the Sport Hall
-for x, y, k in ((525.6, 292.7, 0), (526, 280.2, 0), (144, 903, 0), (148.5, 906, 0), (153.5, 909.5, 0), (158.5, 913, 0), (147, 899.5, 0), (152, 903, 0), (157, 907, 0), (149, 896, 0), (757, 338, 1), (762, 352, 1), (739, 345, 1), (224, 408, 3), (228, 402, 0), (229, 412, 1), (224, 416, 0), (233, 406, 3), (227, 394, 1), (232, 398, 0), (219, 417, 3), (236, 414, 0)):
+for x, y, k in ((217, 954.6, 0), (221.5, 957.8, 3), (226, 960.6, 3), (230.5, 963.6, 0), (235, 966.6, 3), (219.5, 951.8, 3), (224, 954.6, 0), (228.5, 957.4, 3), (233, 960.4, 3), (525.6, 292.7, 0), (526, 280.2, 0), (144, 903, 0), (148.5, 906, 0), (153.5, 909.5, 0), (158.5, 913, 0), (147, 899.5, 0), (152, 903, 0), (157, 907, 0), (149, 896, 0), (757, 338, 1), (762, 352, 1), (739, 345, 1), (224, 408, 3), (228, 402, 0), (229, 412, 1), (224, 416, 0), (233, 406, 3), (227, 394, 1), (232, 398, 0), (219, 417, 3), (236, 414, 0)):
     if g.Point(x, y).distance(built) > 1.5 and min(g.Point(x, y).distance(s) for s in (road, path, parking)) > 0.8: trees.append([x, y, 1.1, k])
 for q in polys(strips):                      # shade trees between the rows of parked cars
     r = list(q.minimum_rotated_rectangle.exterior.coords); a, b = max(zip(r, r[1:]), key=lambda e: math.dist(*e)); L = math.dist(a, b)

@@ -27,7 +27,7 @@ export const FACES = {
   'Campus Club House, restaurant': { wall: 'shops', tint: '#5b6064' },
   'Campus Club House': { wall: 'wide', tint: '#ece6d8', porches: [{ at: [735.5, 577.5], wide: 13, deep: 12, tall: 5.2, turn: -42, thick: 1.5, color: '#b9b7b0', round: 0.55 }] },
   'University Health Service': { wall: 'hall', tint: '#f4f3ee' },
-  'Nanyang Playhouse': { wall: 'piers', tint: '#efe0c4', fins: ['#efe0c4', 6, 1.6, 1.2] },
+  'Nanyang Playhouse': { wall: 'piers', tint: '#efe0c4' },
   '12 Nanyang Hill': { wall: 'plain', tint: '#efe9da' },
   'Student Services Centre': { wall: 'panels', tint: '#eef0f1', part: (p, q) => (Math.min(p[1], q[1]) > -14 && Math.abs(p[0] - q[0]) > 12 ? 'glass' : null),
     blocks: [[251.6, 0.35, 12, 1.2, 23, 11.7], [231.8, -7, 1.4, 6, 23, 11.7]], porches: [{ at: [233.6, -3.2], wide: 25, deep: 6.4, tall: 4, turn: 11.7, thick: 1.3 }] },

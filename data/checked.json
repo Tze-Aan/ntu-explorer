@@ -370,9 +370,9 @@
 {
 "x": 678,
 "y": 641,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Executive centre: low white wing with green windows, red roof, glass door match; the stair path is missing"
+"note": "Executive centre: tiled wing, low white block, glass door set back between them and railing down the slope match"
 },
 {
 "x": 817,
@@ -517,9 +517,9 @@
 {
 "x": 225,
 "y": 974,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Dense row of conifers beside the crescent"
+"note": "Dense row of evergreens beside the crescent, with Hall 15 behind it"
 },
 {
 "x": 597,
@@ -552,9 +552,9 @@
 {
 "x": 959,
 "y": 535,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Thicker forest edge along the crescent"
+"note": "Forest edge along the crescent: a dense wall of leaves behind the path, crossing and trees match"
 },
 {
 "x": 69,
@@ -839,9 +839,9 @@
 {
 "x": -292,
 "y": 221,
-"state": "part",
+"state": "ok",
 "source": "visitor 360 Jul 2017",
-"note": "Nanyang Playhouse: tall cream piers; planting is missing"
+"note": "Nanyang Playhouse: tall wall on broad piers, tiled feet, high dark windows, palms and red flowers match"
 },
 {
 "x": 618,
@@ -881,16 +881,16 @@
 {
 "x": 885,
 "y": 814,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows, curved block: violet band with dark windows, white piers, number sign match; red porches are missing"
+"note": "Nanyang Meadows, curved block: violet band with dark windows, white piers, number sign and red porch match"
 },
 {
 "x": 866,
 "y": 695,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows, south end of the curved block: stair shaft and red porch match; the open parking floor is only painted"
+"note": "Nanyang Meadows, south end of the curved block: stair shaft, red porch and brick paving match; the open parking floor is only painted"
 },
 {
 "x": 209,
@@ -960,7 +960,7 @@
 "y": 321,
 "state": "part",
 "source": "visitor 360 Oct 2024",
-"note": "Covered walk at Canteen 2: red brick floor and columns are missing"
+"note": "Covered walk at Canteen 2: brick floor, brick columns, white ceiling and garden match; the notice boards are missing and its length is a guess"
 },
 {
 "x": -226,
@@ -1072,7 +1072,7 @@
 "y": 352,
 "state": "part",
 "source": "Street View May 2022",
-"note": "SIMTech Valley Block: red panels, round vents, awning and car rows match; the grass bank with steps beside it is flatter in the game"
+"note": "SIMTech Valley Block: round louvred towers, red panels, round vents, awning and car rows match; the grass bank with steps beside it is flatter in the game"
 },
 {
 "x": -531,
@@ -1380,7 +1380,7 @@
 "y": 478,
 "state": "part",
 "source": "visitor 360 Nov 2019",
-"note": "NIE lab block: ramp with steel railings and planters are missing"
+"note": "NIE lab block: open corridors, ramp with steel railings and flowers match; the overhanging floor of Block 7 is missing"
 },
 {
 "x": 9,
@@ -2141,9 +2141,9 @@
 {
 "x": -184,
 "y": 140,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Block N2 west corner: shape and planted car park match; the block sign is missing"
+"note": "Block N2 west corner: shape, planted car park and small sign match"
 },
 {
 "x": 133,
