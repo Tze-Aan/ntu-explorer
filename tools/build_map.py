@@ -228,7 +228,7 @@ for q, p, name in raw:
     q = g.Polygon(q.exterior, [h for h in q.interiors if g.Polygon(h).area > 60]).simplify(.35)
     if q.area < 12 or not area.contains(q.centroid) or real.dropped(q): continue
     porch = q.contains(g.Point(645, 927))                                                          # the high open porch of the flats at Nanyang Crescent
-    if p.get('class') == 'shelter' and not name or porch or q.contains(g.Point(880, 1149)):       # an open roof on posts, most of them at bus stops
+    if p.get('class') == 'shelter' and not name or porch or q.contains(g.Point(880, 1149)) or q.contains(g.Point(562, 968)):       # an open roof on posts, most of them at bus stops
         c = list(q.minimum_rotated_rectangle.exterior.coords); i = max((0, 1), key=lambda i: math.dist(c[i], c[i + 1]))
         shelters.append([round(q.centroid.x, 1), round(q.centroid.y, 1), round(math.dist(c[i], c[i + 1]), 1), round(math.dist(c[i + 1], c[i + 2]), 1), round(math.atan2(c[i + 1][1] - c[i][1], c[i + 1][0] - c[i][0]), 3)] + [5.4] * porch)
         continue
@@ -456,7 +456,8 @@ cliff = [(f[0], f[1]) for f in floors if f[1] not in (0, B3, B4)] + [(t[0], min(
 KNOWN = [(-10, -72, 0, 25), (14, -66, .2, 15), (12, 40, 0, 25), (0, 0, 0, 30), (40, -40, .5, 40), (-20, -75, 0, 35), (-60, -100, 0, 35), (-60, -150, 0, 25), (-19, -113, 0, 25),
          (-25, -165, -.5, 18), (20, -150, -6, 22), (60, -205, -12, 22), (110, -255, -17, 22), (150, -285, -20.4, 25), (168, -251, B5, 40), (172, -330, -18.6, 25),
          (50, -250, B2 - 1, 25), (130, -150, -20.5, 40), (215, -262, -21.7, 25), (40, -215, B2 - 1, 20), (10, -330, -14, 25), (80, -360, -16, 25), (4, -186, B3, 10),
-         (150, -20, 1, 30), (100, 0, .5, 25), (-20, 25, 0, 40), (-92, 140, -2, 9)]
+         (150, -20, 1, 30), (100, 0, .5, 25), (-20, 25, 0, 40), (-92, 140, -2, 9),
+         (544, 80, -18.4, 11), (573, 72, -15, 8)]      # the road behind the food hall lies level with its floor
 buildings = []
 def pitched(q, z, slope=.42, eave=.8, deepest=16, tidy=False):
     """A tiled roof for any outline: one flat face for every wall, rising to a ridge in the middle.
