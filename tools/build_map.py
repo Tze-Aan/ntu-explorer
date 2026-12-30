@@ -175,7 +175,7 @@ STYLE = {'BLK 4 (Canteen & Library)': 'fins', 'The Arc - Learning Hub North': 'a
          'Nanyang Business School at Wee Cho Yaw Plaza': 'gaia', 'School of Art, Design and Media': 'grass',
          'Chinese Heritage Centre': 'heritage', 'New Innovation Centre': 'slab', 'University Health Service': 'hall', 'Lee Kong Chian School of Medicine (Yunan Campus)': 'glass'}
 # Roof heights read from the satellite surface model and photos, for the joined-up spine blocks.
-TOP = {'Common block': -16.5, 'School of Mechnical and Aerospace Engineering': 13, 'College of Computing and Data Science': 13, 'Asian School of the Environment': 13,
+TOP = {'Research Support Building': 5.5, 'Common block': -16.5, 'School of Mechnical and Aerospace Engineering': 13, 'College of Computing and Data Science': 13, 'Asian School of the Environment': 13,
        'School of Civil and Environmental Engineering': 13, 'LT19A': 9, 'LT2A': 9, 'Tan Chin Tuan Lecture Theatre': 11, 'Academic Block North': 7,
        'The Arc - Learning Hub North': 8, 'NTU Administration Building': 23, 'Nanyang Auditorium': 13,
        'S. Rajaratnam School of International Studies (S4)': .5, 'Nanyang Business School (S3)': 5, 'School of Humanities and Social Sciences': -3,
@@ -282,6 +282,9 @@ for name, east, top in (('School of Materials Science and Engineering', rect(181
         if rest: found[i] = (max(rest, key=lambda p: p.area),) + f[1:]
         for k, part in enumerate(low if rest else low[1:]): found.append((part, name + ', east wing', 3, 'slab', None, top))
         if not rest: found[i] = (low[0], name + ', east wing', 3, 'slab', None, top)
+# The front of 62 Nanyang Drive is lower than the blocks behind it
+i = next(i for i, f in enumerate(found) if f[1] == 'School of Chemical and Biomedical Engineering (SCBE - CBE)' and f[0].distance(g.Point(-292, 0)) < 2); part = rect(-294, -22.2, -283, 20)
+found.append((max(polys(found[i][0].intersection(part)), key=lambda p: p.area), '62 Nanyang Drive, front', 3, 'slab', None, 1.2)); found[i] = (max(polys(found[i][0].difference(part)), key=lambda p: p.area),) + found[i][1:]
 # In front of Gaia stands an open timber porch, not a building
 found = [f for f in found if not (f[1] is None and f[0].intersects(rect(255, -386, 278, -362)))]
 block(drum_low, 'drum', None, L2, 'Lee Wee Nam Library')
