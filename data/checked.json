@@ -440,9 +440,9 @@
 {
 "x": 598,
 "y": 231,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Hall 6: open corridors with tiled skirts; end wall mural follows a newer photo"
+"note": "Hall 6: open corridors with tiled edges match; the end wall mural follows a newer photo"
 },
 {
 "x": -97,
@@ -937,9 +937,9 @@
 {
 "x": 506,
 "y": 8,
-"state": "part",
+"state": "ok",
 "source": "Street View Mar 2021",
-"note": "Nanyang Circle: trees and white house match; the hedge is missing"
+"note": "Nanyang Circle: white houses, hedge on a fence and bamboo match"
 },
 {
 "x": 700,
@@ -993,9 +993,9 @@
 {
 "x": 709,
 "y": 1175,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Sheds behind a green metal fence"
+"note": "Sheds behind a green metal fence: doors, concrete yard and heap under a blue sheet match"
 },
 {
 "x": 688,
@@ -1182,9 +1182,9 @@
 {
 "x": -306,
 "y": -7,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Nanyang Drive under the medical school bridge: road and trees match; yellow hatching and palms are missing"
+"note": "Nanyang Drive before the medical school bridge: yellow hatching, palms and trees match"
 },
 {
 "x": 27,
@@ -1212,7 +1212,7 @@
 "y": 273,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Hall 6 end block: tiled ledges are painted flat; brick drive is missing"
+"note": "Hall 6 end block: open corridors match; the brick drive and the low wall with the hall name are missing"
 },
 {
 "x": 443,
@@ -1273,16 +1273,16 @@
 {
 "x": 955,
 "y": 82,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Hall 1 side of Nanyang Crescent: block and lawn match; white screens are missing"
+"note": "Hall 1 side of Nanyang Crescent: Crescent Hall end with white slats and open terrace matches"
 },
 {
 "x": -152,
 "y": -222,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Auditorium from the road below: high wall with a band of louvres matches; small windows are missing"
+"note": "Nanyang Auditorium from the road below: high wall, louvres, small windows, stone column and service road match"
 },
 {
 "x": 112,
@@ -1490,9 +1490,9 @@
 {
 "x": 904,
 "y": 17,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Nanyang Crescent by Block 18: curved block on columns matches; white screens are missing"
+"note": "Nanyang Crescent by Block 18: curved block on columns and white slats match"
 },
 {
 "x": 290,
@@ -1840,9 +1840,9 @@
 {
 "x": 537,
 "y": 79,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Canteen 2: low tiled house matches; the kitchen chimney is missing"
+"note": "Back of the food hall: low tiled house at road level, dark windows and kitchen duct in its frame match"
 },
 {
 "x": 552,
@@ -1966,9 +1966,9 @@
 {
 "x": 596,
 "y": 201,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 6 bus shelter matches; the round front with tiled ledges is missing"
+"note": "Hall 6 at the bus stop: shelter, open corridors with tiled edges and curved landings match"
 },
 {
 "x": 487,
@@ -2115,7 +2115,7 @@
 "y": 993,
 "state": "part",
 "source": "Street View",
-"note": "Hall 11, Block 53: red below, white above match; green window hoods and stair tower are missing"
+"note": "Hall 11, Block 53: red below, white above, pink end wall match; green window hoods are missing"
 },
 {
 "x": 339,
@@ -2228,6 +2228,13 @@
 "state": "ok",
 "source": "Street View May 2022",
 "note": "Nanyang View, lower entrance: white flats with red edges, covered walk on red bricks and the blue name post match"
+},
+{
+"x": 745,
+"y": 323,
+"state": "ok",
+"source": "Street View May 2022",
+"note": "Court by the Sport Hall: red court with low blue walls, blue courts behind and hedge match"
 },
 {
 "x": -100,

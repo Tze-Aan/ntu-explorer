@@ -363,6 +363,7 @@ function crossings(campus, drape) {
       for (let j = 0; j < n; j++) (i++ % 2 ? black : pale).push([[at(j / n, -1), at((j + 1) / n, -1), at((j + 1) / n, 1), at(j / n, 1)]]);
     }
   }
+  for (let k = 0; k < 9; k++) for (const [x0, x1, d] of [[-309.8, -306.6, 1], [-306.2, -303, -1]]) { const y = -15.6 - k * 0.62; yellow.push([[[x0, y - d * 0.6 - 0.14], [x1, y + d * 0.6 - 0.14], [x1, y + d * 0.6 + 0.14], [x0, y - d * 0.6 + 0.14]]]); }      // hatching on Nanyang Drive before the bridge
   drape(white, '#eeeeea', 11); drape(yellow, '#e0a92c', 11); drape(pale, '#efeee9', 13); drape(black, '#33363a', 13);
 }
 
