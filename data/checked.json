@@ -293,9 +293,9 @@
 {
 "x": -498,
 "y": 528,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "NIE block 5: tall cream walls with piers; the brick drive and planter are missing"
+"note": "NIE Block 5: tall cream walls, open concrete frame, brick drive and planter match"
 },
 {
 "x": -340,
@@ -372,7 +372,7 @@
 "y": 641,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Executive centre: low white wing with green windows, round hall, dark glass door match; the red roof edge and the stair path are missing"
+"note": "Executive centre: low white wing with green windows, red roof, glass door match; the stair path is missing"
 },
 {
 "x": 817,
@@ -384,9 +384,9 @@
 {
 "x": 889,
 "y": 4,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Crescent Hall corner: plain concrete stair tower with slots"
+"note": "Crescent Hall corner: concrete stair tower with slots matches"
 },
 {
 "x": 59,
@@ -869,7 +869,7 @@
 "y": 142,
 "state": "part",
 "source": "Street View Mar 2021",
-"note": "Slope by N2.1 and the road to N1: trees and block match; signs and open floors differ"
+"note": "Slope by N2.1 and the road to N1: block, plant room, steps and trees match; the way out signs are missing"
 },
 {
 "x": 597,
@@ -883,7 +883,7 @@
 "y": 814,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Nanyang Meadows, curved block: violet band, white piers, open parking and brick road match; red porches are missing"
+"note": "Nanyang Meadows, curved block: violet band with dark windows, white piers, number sign match; red porches are missing"
 },
 {
 "x": 866,
@@ -1212,7 +1212,7 @@
 "y": 273,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Hall 6 end block: open corridors match; the brick drive and the low wall with the hall name are missing"
+"note": "Hall 6 end block: open corridors, low green wall, shutters and fan palms match; the wall hung with an event banner in the photo, so what is under it is unknown"
 },
 {
 "x": 443,
@@ -1317,7 +1317,7 @@
 "y": 817,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Hall 15 at number 69: number, door, lamp and parking match; the open corridors between the blocks and the porch roof are missing"
+"note": "Hall 15 at number 69: plain cream walls, brown windows, number and open corridors match; the roofed bridge between the blocks is simplified"
 },
 {
 "x": -299,
@@ -1595,9 +1595,9 @@
 {
 "x": -195,
 "y": 142,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Car Park N2.1: long white decks match; the open ground floor and the stairs are missing"
+"note": "Car Park N2.1: open decks, posts, creepers and thin trees match"
 },
 {
 "x": 133,
@@ -1700,9 +1700,9 @@
 {
 "x": 54,
 "y": 730,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 14, Block 66: long side matches; the higher block behind it is missing"
+"note": "Hall 14, Block 66: long side and the higher roof behind it match"
 },
 {
 "x": 632,
@@ -1784,9 +1784,9 @@
 {
 "x": 898,
 "y": 156,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Road at Pioneer Hall: retaining wall with railing, posts and car park way in match; the upright fins above it are missing"
+"note": "Road at Pioneer Hall: retaining wall, car park way in, concrete foot and upright fins match"
 },
 {
 "x": -340,
@@ -2113,9 +2113,9 @@
 {
 "x": 557,
 "y": 993,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 11, Block 53: red below, white above, pink end wall match; green window hoods are missing"
+"note": "Hall 11, Block 53: green window hoods, red lower floor, pink end wall and border match"
 },
 {
 "x": 339,
@@ -2134,16 +2134,16 @@
 {
 "x": -195,
 "y": 142,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Block N2 above its car park: long ledges and white walls between open bays match; the stairs are missing"
+"note": "Block N2 above its car park: ledges, open bays, plant room and steps match"
 },
 {
 "x": -184,
 "y": 140,
 "state": "part",
 "source": "Street View",
-"note": "Block N2 west corner: match in shape; the block sign and the planted car park roof are missing"
+"note": "Block N2 west corner: shape and planted car park match; the block sign is missing"
 },
 {
 "x": 133,
@@ -2164,7 +2164,7 @@
 "y": 46,
 "state": "part",
 "source": "Street View",
-"note": "Under Block N1: columns, shutter and guard room match; the parking behind them is only painted"
+"note": "Under Block N1: columns, guard room and white plant room match; the parking behind them is only painted"
 },
 {
 "x": -306,

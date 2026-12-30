@@ -433,7 +433,7 @@ def crossings():
         if any(math.dist(z[:2], (c.x, c.y)) < 7 for z in out): continue
         out.append([round(c.x, 1), round(c.y, 1), round(math.atan2(n.y - m.y, n.x - m.x), 3), half, int(not lit.contains(s) and half > 3)])
     return out
-zebras = crossings()
+zebras = [z for z in crossings() if abs(z[0] + 492.2) + abs(z[1] - 524.3) > 3]      # no crossing at the way in to NIE Block 5
 # Black and white kerbs on both sides of them, and the striped poles, which must not stand on the road.
 near = unary_union([g.Point(z[:2]).buffer(14).difference(g.Point(z[:2]).buffer(1.7)) for z in zebras if z[4]])
 kerb = shapely.line_merge(road.buffer(.05).simplify(.1).boundary.intersection(near).difference(built.buffer(.5)))
