@@ -202,9 +202,9 @@
 {
 "x": 337,
 "y": -465,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Gaia from the PIE: grass bank with fence; game is flat"
+"note": "Expressway below Gaia: guard rail, shrubs, green fence on the bank, wide trees and the brown front of Gaia match"
 },
 {
 "x": 14,
@@ -393,7 +393,7 @@
 "y": 592,
 "state": "part",
 "source": "visitor 360, blurred",
-"note": "Hall 3: brick yard, ochre tower and sandstone wall match; the bridge between the blocks and the open landings are missing"
+"note": "Hall 3 yard: brick paving, ochre tower, stone wall with a doorway, bridge and steel frames are drawn; where exactly the bridge stands is a guess"
 },
 {
 "x": -30,
@@ -505,14 +505,14 @@
 "y": -390,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "Jurong West flats south of the PIE: outside the campus, colours only roughly right"
+"note": "Flats in Jurong West, outside the map, nothing to correct"
 },
 {
 "x": 633,
 "y": 963,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Nanyang Avenue by Hall 11 before the train line was built above it"
+"note": "The photo is older than the train line works; how it looks now is not known; needs a new video"
 },
 {
 "x": 225,
@@ -559,9 +559,9 @@
 {
 "x": 69,
 "y": -478,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "SPMS: curved blue glass over a white ground floor"
+"note": "Nanyang Link at the School of Physical and Mathematical Sciences: long curved front of pale blue glass above a white floor, lawn and tree match; the metal fence of a building site is left out"
 },
 {
 "x": -127,
@@ -615,9 +615,9 @@
 {
 "x": -305,
 "y": 64,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Bus stop below Block N1: shelter and covered stairs match; the slope is steeper in reality"
+"note": "Bus stop below N1: curved shelter, dark row of trees, covered stair up the grass bank and N1 above match"
 },
 {
 "x": -306,
@@ -636,9 +636,9 @@
 {
 "x": -25,
 "y": -361,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Nanyang Link by S2: columns, open floor and palms match; the photo shows one strip of windows fewer"
+"note": "Nanyang Link by S2: columns, open floor with cars, palms and three bands of windows below a white roof edge match"
 },
 {
 "x": 12,
@@ -692,9 +692,9 @@
 {
 "x": 548,
 "y": -185,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 4 from the lower road: asphalt, deck, bicycles, red pipes and blue panels match; stairs and upper terraces are simplified"
+"note": "Hall 4 at the lower road: portico, grass mound between two stairs, bicycles, shrubs, white front and blue panels match"
 },
 {
 "x": 675,
@@ -741,16 +741,16 @@
 {
 "x": -19,
 "y": 592,
-"state": "part",
+"state": "ok",
 "source": "visitor 360 Sep 2021",
-"note": "Ground floor of the hall by Block 60: white blocks and lawn match; open study area is missing"
+"note": "Hall 12, open study corner (the photo is placed a little off): red tiles, steel tables, notice boards, round columns and the low tiled house match"
 },
 {
 "x": 729,
 "y": 973,
-"state": "part",
+"state": "ok",
 "source": "visitor 360 Nov 2021",
-"note": "North Hill: Taj restaurant front"
+"note": "North Hill, open floor by the restaurant: white tiles, tall columns, directory, glass pavilion and the grass bank match"
 },
 {
 "x": 462,
@@ -867,9 +867,9 @@
 {
 "x": -195,
 "y": 142,
-"state": "part",
+"state": "ok",
 "source": "Street View Mar 2021",
-"note": "Slope by N2.1 and the road to N1: block, plant room, steps and trees match; the way out signs are missing"
+"note": "Way out by Car Park N2.1: signs, lawn with trees, road and the open parking below N2 match"
 },
 {
 "x": 597,
@@ -902,9 +902,9 @@
 {
 "x": 593,
 "y": 592,
-"state": "part",
+"state": "ok",
 "source": "Street View Feb 2018",
-"note": "Nanyang Heights: towers, palms, hedge and brick strip match; the playground is not compared"
+"note": "Nanyang Heights: playground in the ring road, palms, planter and towers match"
 },
 {
 "x": 354,
@@ -958,9 +958,9 @@
 {
 "x": 471,
 "y": 321,
-"state": "part",
+"state": "ok",
 "source": "visitor 360 Oct 2024",
-"note": "Covered walk at Canteen 2: brick floor, brick columns, white ceiling and garden match; the notice boards are missing and its length is a guess"
+"note": "Covered walk at Canteen 2: brick floor, brick columns, white ceiling, garden and yellow notice boards match; its length is a guess"
 },
 {
 "x": -226,
@@ -1037,7 +1037,7 @@
 "y": -188,
 "state": "part",
 "source": "Street View Oct 2017",
-"note": "SAF-NTU Academy behind thick trees; only the roof edge can be seen"
+"note": "SAF-NTU Academy is hidden behind trees in the photo; needs a new video"
 },
 {
 "x": -91,
@@ -1072,7 +1072,7 @@
 "y": 352,
 "state": "part",
 "source": "Street View May 2022",
-"note": "SIMTech Valley Block: round louvred towers, red panels, round vents, awning and car rows match; the grass bank with steps beside it is flatter in the game"
+"note": "SIMTech Valley Block: towers, red panels, car rows and grass bank match; the bank is still lower than in the photo"
 },
 {
 "x": -531,
@@ -1114,7 +1114,7 @@
 "y": 592,
 "state": "part",
 "source": "visitor 360 Apr 2021",
-"note": "Hall 3 yard: sandstone wall and glass roofs match; the stairs in the wall and steel frames in front of the rooms are missing"
+"note": "Hall 3 yard: the stairs behind the doorway in the stone wall are not visible in the photo"
 },
 {
 "x": 453,
@@ -1212,7 +1212,7 @@
 "y": 273,
 "state": "part",
 "source": "Street View May 2022",
-"note": "Hall 6 end block: open corridors, low green wall, shutters and fan palms match; the wall hung with an event banner in the photo, so what is under it is unknown"
+"note": "Hall 6: a large banner covers the wall in the photo; needs a new video"
 },
 {
 "x": 443,
@@ -1240,7 +1240,7 @@
 "y": -493,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "Gaia from Nanyang Drive: timber frame and white ends match; the road and bus lay-by lie outside the game map"
+"note": "Gaia from Nanyang Drive: the road in the photo lies outside the map, nothing to correct"
 },
 {
 "x": 364,
@@ -1352,7 +1352,7 @@
 "y": 1044,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "Block 56 behind the train line works"
+"note": "Block 56 stands behind building works in the photo; needs a new video"
 },
 {
 "x": 182,
@@ -1378,9 +1378,9 @@
 {
 "x": -274,
 "y": 478,
-"state": "part",
+"state": "ok",
 "source": "visitor 360 Nov 2019",
-"note": "NIE lab block: open corridors, ramp with steel railings and flowers match; the overhanging floor of Block 7 is missing"
+"note": "NIE lab block: open corridors, ramp with rails, flowers and the overhanging floor of Block 7 match"
 },
 {
 "x": 9,
@@ -1476,9 +1476,9 @@
 {
 "x": 362,
 "y": -409,
-"state": "part",
+"state": "ok",
 "source": "visitor 360 Mar 2022",
-"note": "Yunnan Garden: paths, pavilions and beds of big leaves match; the steps with steel rails are missing"
+"note": "Yunnan Garden: steps with steel rails, slab path, information board, beds of big leaves and pavilions match"
 },
 {
 "x": 526,
@@ -1560,9 +1560,9 @@
 {
 "x": 501,
 "y": 1112,
-"state": "part",
+"state": "ok",
 "source": "visitor 360 Jul 2017",
-"note": "Graduate Hall 2: grey concrete frames match; the stairs are missing"
+"note": "Graduate Hall 2: grey frames, open floor on square columns, pale floor and cooling units match"
 },
 {
 "x": -531,
@@ -1583,7 +1583,7 @@
 "y": 108,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "Blue path on Nanyang Drive: matches; the game shows the finished train line where the photo has a building fence"
+"note": "Blue path: a works fence hides the rest in the photo; needs a new video"
 },
 {
 "x": 16,
@@ -1735,9 +1735,9 @@
 {
 "x": 412,
 "y": 997,
-"state": "part",
+"state": "ok",
 "source": "visitor 2019",
-"note": "Tamarind Hall: drive below the block, white columns and green panels match; the plain white wall beside them is simplified"
+"note": "Path by Tamarind Hall: grey bricks, grass with dark trees, cream gable on a red foot and the tall white hall match"
 },
 {
 "x": 500,
@@ -1875,9 +1875,9 @@
 {
 "x": 945,
 "y": 1208,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "North gate: low white houses, louvres, steel frame and hedges match; blue doors and their canopy are drawn by eye"
+"note": "North gate: service houses with windows and blue doors, slim palms, shrubs and the steel frame match"
 },
 {
 "x": 551,
@@ -1905,7 +1905,7 @@
 "y": -453,
 "state": "part",
 "source": "Street View",
-"note": "Back of SPMS: white wall matches; the wing beside it was wrapped for works in the photo, so its present look is unknown"
+"note": "Back of the School of Physical and Mathematical Sciences: wrapped for works in the photo; needs a new video"
 },
 {
 "x": -137,
@@ -2038,7 +2038,7 @@
 "y": 288,
 "state": "part",
 "source": "Street View",
-"note": "Nanyang Drive beside the train site: green fence, half built"
+"note": "Train station site: the photo shows an earlier stage of the works; needs a new video"
 },
 {
 "x": 49,
@@ -2099,9 +2099,9 @@
 {
 "x": 29,
 "y": 534,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Hall 3 brick road: lime towers match; the walkway bridge and parking are simplified"
+"note": "Hall 3 brick road: lime towers, bridge on two levels, hedge, dark red cordylines and palms match (the photo looks the other way than its compass says)"
 },
 {
 "x": 548,
@@ -2164,7 +2164,7 @@
 "y": 46,
 "state": "part",
 "source": "Street View",
-"note": "Under Block N1: columns, guard room and white plant room match; the parking behind them is only painted"
+"note": "Way in to the car park under N1: dark opening, white posts, headroom sign, striped kerb and cupboards are drawn; how deep it goes is not known"
 },
 {
 "x": -306,
@@ -2185,14 +2185,14 @@
 "y": -453,
 "state": "part",
 "source": "Street View",
-"note": "Back of SPMS: white wall matches; the wing beside it was wrapped for works in the photo, so its present look is unknown"
+"note": "Back of the School of Physical and Mathematical Sciences: wrapped for works in the photo; needs a new video"
 },
 {
 "x": -19,
 "y": 592,
-"state": "part",
+"state": "ok",
 "source": "Visitor photo",
-"note": "Hall 13 garden yard: open corridors match; the garden and its sign are missing"
+"note": "Hall 12 garden: beds behind a pale kerb, willow, small trees and the sign match; the plants are drawn freely"
 },
 {
 "x": -43,
@@ -2309,9 +2309,9 @@
 {
 "x": 700,
 "y": -140,
-"state": "part",
+"state": "ok",
 "source": "Street View and NTU photos",
-"note": "Hall 5"
+"note": "Hall 5: blue sign, planter, lime wall, wide blue-green windows on both wings, flat roof on posts and red pipes match"
 },
 {
 "x": 540,

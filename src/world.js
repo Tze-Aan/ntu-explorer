@@ -672,7 +672,7 @@ function buildings(scene, campus, kit) {
       if (SLABS.test(b.name ?? '')) strips(kit, rings[0], b, 22, 2.2, '#4a535a', 0.14);
       else { strips(kit, rings[0], b, 10, 1.4, '#43484e', 0.14); if (rings[0][0][1] > 850 && rings[0][0][0] > 700) strips(kit, rings[0], b, 16, 1.7, '#e3bb3c', 0.2); if (rings[0][0][1] < 720 && rings[0][0][0] < 700) strips(kit, rings[0], b, 22, 1.6, '#d9824f', 0.1); }
     }
-    if (style === 'office') strips(kit, rings[0], b, 14, 2.2, '#4a7434', 0.8);
+    if (style === 'office' && rings[0][0][0] < 745) strips(kit, rings[0], b, 14, 2.2, '#4a7434', 0.8);
     if (style === 'gaia') timberFins(kit, rings[0], b);
     if (b.over) {                                // the underside, with beams and lamps
       addFlat(tops, rings, b.low, false, new THREE.Color('#d8d6cc'));

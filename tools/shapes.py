@@ -280,3 +280,4 @@ ROADSIDE = [('tall', 'Nanyang Avenue', (203, 45), (268, 105), 7.5, (190, 90)), (
             ('rail', 'Nanyang Crescent', (-190, 620), (-60, 745), 5.4, (-200, 740)), ('rail', 'Nanyang Drive', (615, -240), (740, -150), 5.4, (720, -260))]
 OFFICE = [(652, -161), (667, -113), (685, -123), (727, -108)]      # white offices with bands of blue-green glass and climbing plants
 BROWN = ('Blk 32', 'Blk 33', 'Blk 34', 'Blk 35')                   # brown bands round every storey
+HALL_CLEAR = HALL_CLEAR.union(unary_union([g.Point(x, y).buffer(r) for x, y, r in ((77.3, -469.9, 5), (571, 607, 11), (-298.4, 78, 9), (-283, 52, 9), (707, -127.8, 6), (716.8, -132.6, 5), (30.5, 531, 4), (12.2, 542.6, 4), (-7, 632, 9), (-12, 611, 6), (729, 962, 14), (92, -245, 9), (413.5, 983.8, 4), (421.8, 982.6, 3), (425, 1003, 5), (20.7, 536.7, 5), (26, 541, 4), (-285, 74, 15), (-277, 476, 8))]).union(box(496, 1094, 533, 1124)))      # later on 31 December

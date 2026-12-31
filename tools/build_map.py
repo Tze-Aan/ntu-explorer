@@ -179,7 +179,7 @@ TOP = {'Research Support Building': 5.5, 'Common block': -16.5, 'School of Mechn
        'School of Civil and Environmental Engineering': 13, 'LT19A': 9, 'LT2A': 9, 'Tan Chin Tuan Lecture Theatre': 11, 'Academic Block North': 7,
        'The Arc - Learning Hub North': 8, 'NTU Administration Building': 23, 'Nanyang Auditorium': 13,
        'S. Rajaratnam School of International Studies (S4)': .5, 'Nanyang Business School (S3)': 5, 'School of Humanities and Social Sciences': -3,
-       'School of Electrical and Electronic Engineering (S1)': 6, 'School of Electrical and Electronic Engineering (S2)': 5,
+       'School of Electrical and Electronic Engineering (S1)': 6, 'School of Electrical and Electronic Engineering (S2)': -1.2,
        'Research Techno Plaza': 12, 'SIMTECH Valley Block': -4.7, 'The Wave Sport Hall': -11, 'SAF-NTU Academy': -4, 'S2.1': 1, 'S2.2': 1}
 SIGN = {'School of Mechnical and Aerospace Engineering': 'N3', 'College of Computing and Data Science': 'N4', 'Asian School of the Environment': 'N2',
         'School of Civil and Environmental Engineering': 'N1', 'S. Rajaratnam School of International Studies (S4)': 'S4', 'Nanyang Business School (S3)': 'S3',
@@ -220,6 +220,9 @@ for s, p, _ in load('segment'):
             if c.length > 1: tunnels.append(c.buffer(2.2 if p['class'] == 'footway' else 4.6, cap_style='square'))
 tunnels.append(g.Polygon([(389.1, 977.8), (402.4, 997.5), (388.5, 1006.9), (375.2, 987.2)]))           # the drive below Tamarind Hall
 tunnels.append(g.Polygon([(-9.2, 665.4), (-2.9, 673.9), (6.9, 665.5), (.4, 658.6)]))     # the road below Hall 13
+tunnels.append(g.box(-15, 612, -5, 629))          # the open study corner of Hall 12, between its two gardens
+tunnels.append(g.box(721.5, 950, 746, 976))       # North Hill, Block 19A: an open floor on columns
+tunnels.append(g.box(498.7, 1096, 531, 1117))     # Graduate Hall 2: the open corner between the wings
 tunnels = unary_union(tunnels)
 CLEAR = 4.6                                 # headroom under a building
 stations = []
@@ -472,7 +475,9 @@ KNOWN = [(-10, -72, 0, 25), (14, -66, .2, 15), (12, 40, 0, 25), (0, 0, 0, 30), (
          (50, -250, B2 - 1, 25), (130, -150, -20.5, 40), (215, -262, -21.7, 25), (40, -215, B2 - 1, 20), (10, -330, -14, 25), (80, -360, -16, 25), (4, -186, B3, 10),
          (150, -20, 1, 30), (100, 0, .5, 25), (-20, 25, 0, 40), (-92, 140, -2, 9),
          (544, 80, -18.4, 11), (573, 72, -15, 8),
-         (217, 98, 6.8, 12), (217, 116, 8.2, 13), (217, 134, 8.2, 13), (218, 152, 8.2, 13), (218, 173, 8.4, 13), (222, 188, 8, 12), (240, 180, 6.4, 18), (240, 150, 6.2, 18), (240, 120, 5.8, 18), (262, 140, 5.6, 18), (205, 173, 9, 6)]     # Faculty Avenue lies level with the roofs of N3 and N4 behind it      # the road behind the food hall lies level with its floor
+         (217, 98, 6.8, 12), (217, 116, 8.2, 13), (217, 134, 8.2, 13), (218, 152, 8.2, 13), (218, 173, 8.4, 13), (222, 188, 8, 12), (240, 180, 6.4, 18), (240, 150, 6.2, 18), (240, 120, 5.8, 18), (262, 140, 5.6, 18), (205, 173, 9, 6),
+         (-283, 49, -16.6, 7), (-275, 47, -14.6, 7), (-267, 46, -13, 6),
+         (112, 362, -18.4, 8), (103, 352, -18, 7), (122, 371, -19.4, 7)]     # Faculty Avenue lies level with the roofs of N3 and N4 behind it      # the road behind the food hall lies level with its floor
 buildings = []
 def pitched(q, z, slope=.42, eave=.8, deepest=16, tidy=False):
     """A tiled roof for any outline: one flat face for every wall, rising to a ridge in the middle.
@@ -940,6 +945,7 @@ for s, p, _ in load('segment'):
 covered = [l for l in covered if g.LineString(l).distance(g.Point(82.6, -233.5)) > 1]      # a dark red porch stands there instead
 # along Nanyang Circle the walk stands beside the road, not over it
 BESIDE = {(551.8, 84.8): (554.4, 89.6), (561.6, 81.6): (564.2, 86.4), (581.9, 70.8): (584.6, 75.6), (599.3, 59.9): (602.2, 64.5), (608.2, 53.1): (611.6, 57.4), (618.7, 43.2): (622.8, 46.6), (623.5, 37.2): (628.4, 39.6), (631.5, 24.1): (635.4, 24.1), (638.3, 8.6): (642.2, 8.6)}
+covered = [l for l in covered if g.LineString(l).distance(g.Point(-292, 72)) > 1]      # tall trees beside the bus stop, no roof
 covered = [[list(BESIDE.get(tuple(p), p)) for p in l] for l in covered]
 for l in [l for l in covered if g.LineString(l).intersects(rect(212, 112, 215, 150))]:          # sails instead of the flat roof in front of N4, drawn in src/details.js
     covered.remove(l); covered += [[[round(x, 1), round(y, 1)] for x, y in q.coords] for q in g.LineString(l).difference(rect(200, 111.6, 230, 150.6)).geoms]
