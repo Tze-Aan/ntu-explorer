@@ -40,7 +40,7 @@ export const FACES = {
   'BLK 2 (Education)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   'BLK 1 (Administration)': { wall: 'piers', tint: '#efe8d8', fins: ['#efe8d8', 5, 0.7, 0.9] },
   // The long curved side towards Nanyang Link is blue glass above a white ground floor.
-  'School of Physical and Mathematical Sciences': { soffit: true, tint: '#f1f2f0', part: (p, q) => (p[0] < 18 && p[1] < -378 && q[1] < -402 || p[0] < 10 && q[0] < 18 && p[1] < -409 ? 'squares' : p[1] < -395 && q[1] < -395 && p[0] > 15 && p[0] < 100 ? 'glass' : p[0] > 70 && p[0] < 78 && q[0] < 45 && q[1] > -330 ? 'curtain' : p[0] < 34 && p[1] > -330 && q[0] < 0 ? 'slatglass' : p[0] > 104 && p[1] < -440 ? (long(p, q) ? 'wide' : 'plain') : null), foot: '#eceeed', lobby: { glass: [[19.1, -407.0], [22.7, -408.3], [25.4, -410.1], [27.4, -413.0], [28.3, -415.4]], stone: [[28.3, -415.4], [25.4, -418.2]], tall: 6.6 } },
+  'School of Physical and Mathematical Sciences': { soffit: true, tint: '#f1f2f0', part: (p, q) => (p[0] < 18 && p[1] < -378 && q[1] < -402 || p[0] < 10 && q[0] < 18 && p[1] < -409 ? 'squares' : p[1] < -395 && q[1] < -395 && p[0] > 15 && p[0] < 100 ? 'skyglass' : p[0] > 70 && p[0] < 78 && q[0] < 45 && q[1] > -330 ? 'curtain' : p[0] < 34 && p[1] > -330 && q[0] < 0 ? 'slatglass' : p[0] > 104 && p[1] < -440 ? (long(p, q) ? 'wide' : 'plain') : null), foot: '#eceeed', lobby: { glass: [[19.1, -407.0], [22.7, -408.3], [25.4, -410.1], [27.4, -413.0], [28.3, -415.4]], stone: [[28.3, -415.4], [25.4, -418.2]], tall: 6.6 } },
 };
 FACES['Nanyang Business School at Wee Cho Yaw Plaza'] = { wall: 'gaia', part: (p, q) => (Math.abs(p[0] - q[0]) <= 8 ? null : p[1] > -298 && q[1] > -298 ? 'slits' : Math.max(p[1], q[1]) < -455 && q[0] - p[0] > 12 ? 'plain' : null) };
 // The first school blocks, N1 to N4 and S1 to S4: open corridors behind long white ledges on every floor of the long sides.
@@ -112,6 +112,10 @@ export const PATTERNS = {
   },
   steelglass(g, pane, lines) {                 // big pale panes that mirror the sky, thin dark joints
     pane(0, 0, 256, 256, '#c3cdd2', '#8d9aa1'); lines([0, 128], 4, 0, 256, '#3f474c'); g.fillStyle = '#3f474c'; g.fillRect(0, 0, 256, 4); g.fillRect(0, 128, 256, 4); g.fillStyle = 'rgba(40,46,50,.22)'; g.fillRect(0, 132, 256, 60);
+  },
+  skyglass(g, pane) {                          // pale blue panes that mirror the sky, thin white joints
+    pane(0, 0, 256, 256, '#8fc3e2', '#5f9cc8'); g.fillStyle = 'rgba(255,255,255,.22)'; for (const [x, y] of [[0, 0], [128, 64], [64, 128], [192, 192]]) g.fillRect(x, y, 64, 64);
+    g.fillStyle = 'rgba(232,242,248,.75)'; for (const y of [0, 64, 128, 192]) g.fillRect(0, y, 256, 3); for (const x of [0, 64, 128, 192]) g.fillRect(x, 0, 2, 256); g.fillStyle = '#3f6f92'; g.fillRect(0, 250, 256, 6);
   },
   curtain(g, pane) {                           // dark blue glass, a thin silver rail every metre
     pane(0, 0, 256, 256, '#3d6f86', '#1d3c4c'); g.fillStyle = '#c4ccd0'; for (const y of [0, 64, 128, 192]) g.fillRect(0, y, 256, 5); g.fillStyle = 'rgba(200,210,214,.45)'; for (const x of [0, 128]) g.fillRect(x, 0, 3, 256);
