@@ -1700,4 +1700,64 @@ export function details(campus, { scene, kit, bush, canvasTexture, CYL, LEAF }) 
 
   // Nanyang Crescent by the ball courts: the forest edge is one dense wall of leaves behind the path
   along([[941.6, 520], [943, 545], [943.6, 566]], 1.7, (x, y, a, l, k) => { for (let r = 0; r < 7; r++) { const X = x - r * 0.75 - ((k * 3 + r) % 3) * 0.4, Y = y + ((k * 5 + r) % 4) * 0.35, g = land(X, Y), s = 1.15 + ((k * 7 + r * 3) % 5) * 0.22; kit.add(LEAF, ['#3f6a30', '#4c7634', '#35592b', '#5b883e', '#2f5228'][(k * 2 + r) % 5], X, Y, g + 0.5 + r * 1.05 + ((k + r) % 3) * 0.4, s, s * 0.95, s, k + r); } });
+
+  // Yunnan Garden along the expressway: a steel guard rail in the grass, low shrubs, clipped hedges and a thicket behind it
+  {
+    const P = (t, v) => [419.4 + t * 0.8 - v * 0.6, -388.4 + t * 0.6 + v * 0.8]; guard([P(-34, -1.9), P(-12, -1.9), P(12, -1.9), P(34, -1.9)]);
+    for (let k = 0; k < 46; k++) { const p = P(-34 + k * 1.5, 0.9 + (k % 3) * 0.3), h = land(...p); bush(kit, ...p, h + 0.3, 0.6 + (k % 4) * 0.08, k); if (k % 4 === 1) { const q = P(-34 + k * 1.5, -0.8); bush(kit, ...q, land(...q) + 0.2, 0.55, k); } }
+    along([P(-34, 6.5), P(34, 6.5)], 1.6, (x, y, a, l, k) => { const h = land(x, y); kit.box(k % 2 ? '#7f9f45' : '#89a84c', x, y, h - 0.3, l + 0.05, 1, 1.25, a); });
+    for (let k = 0; k < 30; k++) { const t = -33 + (k * 17 % 30) * 2.2; if (Math.abs(t + 6) < 6) continue; const p = P(t, 3 + (k * 7 % 5) * 0.55), h = land(...p), r = 0.8 + (k % 4) * 0.25; kit.add(LEAF, ['#4c7634', '#3f6a30', '#5b883e'][k % 3], ...p, h + 0.6 + (k % 3) * 0.6, r, r, r, k); }
+    { const p = P(-7, 3.4), h = land(...p); kit.add(CYL, '#5d5047', ...p, h + 2, 0.16, 4, 0.16); for (let k = 0; k < 9; k++) kit.add(LEAF, k % 3 ? '#4a2a3c' : '#2f5228', p[0] + Math.cos(k * 2.4) * 1.3, p[1] + Math.sin(k * 2.4) * 1.3, h + 3.4 + k * 0.6, 1.9 - k * 0.1, 1.2, 1.9 - k * 0.1, k); }
+  }
+
+  // Yunnan Garden, inside: beds of big leaves close beside the paths
+  {
+    const paths = campus.ground.path.map((r) => (Array.isArray(r[0][0]) ? r : [r])), on = (x, y) => paths.some((r) => within(r[0], x, y) && !r.slice(1).some((q) => within(q, x, y)));
+    const near = (x, y, d) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => on(x + Math.cos(k * 0.785) * d, y + Math.sin(k * 0.785) * d)); let n = 0;
+    for (let x = 332; x < 364; x += 1.15) for (let y = -412; y < -384; y += 1.15) {
+      const X = x + Math.sin(x * 7 + y * 3) * 0.35, Y = y + Math.sin(x * 5 - y * 4) * 0.35; if (on(X, Y) || near(X, Y, 0.85) || !near(X, Y, 2.3) || campus.buildings.some((b) => Math.hypot(b.rings[0][0][0] - X, b.rings[0][0][1] - Y) < 12 && within(b.rings[0], X, Y))) continue;
+      const h = land(X, Y), k = n++; if (k % 3) { bush(kit, X, Y, h + 0.3, 0.65, k); if (k % 7 === 1) kit.add(LEAF, '#c8483a', X, Y, h + 0.85, 0.2, 0.16, 0.2, k); } else for (let i = 0; i < 5; i++) { const w = i * 1.26 + k, t = 0.9 + ((k + i) % 3) * 0.3; kit.bar(['#6f9f3a', '#5c8d34', '#84ad4a'][(k + i) % 3], [X, Y, h + 0.1], [X + Math.cos(w) * 0.6, Y + Math.sin(w) * 0.6, h + t], 0.34, null, 0.05); }
+    }
+  }
+
+  // North Hill at the crescent: a planted strip hides the foot of the towers
+  along([[814.6, 996.6], [818.4, 987.6], [822, 979.4], [826.6, 970]], 0.95, (x, y, a, l, k) => { const h = land(x, y); bush(kit, x + ((k * 5) % 3 - 1) * 0.35, y, h + 0.35, 0.7 + (k % 3) * 0.14, k); if (k % 3 === 0) kit.add(LEAF, k % 2 ? '#4c7634' : '#5f9240', x, y, h + 1.1, 0.7, 0.8, 0.7, k); });
+
+  for (const [i, x, y] of [[0, 814.8, 996], [1, 816.8, 991.4], [2, 818.8, 986.6], [3, 820.8, 982], [4, 823, 977.4], [5, 825.4, 972.4], [6, 809.4, 1008.6], [7, 805.4, 1005.2]]) { const h = land(x, y), H = 7 + (i % 3) * 1.6; kit.add(CYL, '#6f6254', x, y, h + H / 2, 0.11, H, 0.11); for (let k = 0; k < 8; k++) { const r = 1.35 - Math.abs(k - 3) * 0.16; kit.add(LEAF, ['#3f6a30', '#4c7634', '#35592b'][(k + i) % 3], x + Math.cos(k * 2.3 + i) * 0.55, y + Math.sin(k * 2.3 + i) * 0.55, h + 2 + k * (H - 1.4) / 7, r, 0.95, r, k + i); } }
+
+  // Graduate Hall 1: a long bed of shrubs between the crescent and the drive, fan palms at the corner
+  along([[671, 1127.4], [662, 1129.2], [652, 1133.2], [643, 1137.4]], 0.95, (x, y, a, l, k) => { for (const v of [-0.6, 0.6]) { const X = x - Math.sin(a) * v, Y = y + Math.cos(a) * v, h = land(X, Y); bush(kit, X, Y, h + 0.35, 0.72 + ((k + (v > 0)) % 3) * 0.12, k); if ((k + (v > 0)) % 5 === 0) kit.add(LEAF, '#c65a4a', X, Y, h + 0.98, 0.16, 0.14, 0.16, k); } });
+  for (const [x, y] of [[673.4, 1124.6], [671, 1125.4]]) palm(x, y, 3.4, 1);
+
+  // Hall 15: concrete steps climb the bank beside Block 68, with a low wall and a rail
+  {
+    const { len, a, at } = side([172.8, 814.4], [184.6, 807]), n = Math.round(len / 0.55), top = [];
+    for (let k = 0; k <= n; k++) top.push(land(...at(len * k / n, 0))); for (let k = 1; k <= n; k++) top[k] = Math.max(top[k], top[k - 1]);
+    for (let k = 0; k <= n; k++) { const u = len * k / n; kit.box(k % 2 ? '#a89a86' : '#b1a48f', ...at(u, 0), top[k] - 0.9, len / n + 0.02, 1.7, 1.02, a); kit.box('#bdb6a8', ...at(u, 1), top[k] - 0.9, len / n + 0.02, 0.35, 1.35, a); kit.box('#bdb6a8', ...at(u, -1), top[k] - 0.9, len / n + 0.02, 0.35, 1.35, a); if (k % 5 === 0) kit.box('#a9afb1', ...at(u, -0.95), top[k], 0.06, 0.06, 1.35, a); if (k) kit.bar('#a9afb1', [...at(u - len / n, -0.95), top[k - 1] + 1.35], [...at(u, -0.95), top[k] + 1.35], 0.06); }
+    const w = side([185.8, 817], [189, 799]); for (const v of [-1.5]) along([w.at(0.5, v), w.at(w.len - 0.5, v)], 1.5, (x, y, b, l) => { const h = Math.max(land(187, 813), land(188.6, 802)) - 0.2; kit.box('#8d8b84', x, y, h - 2.2, l + 0.04, 0.18, 2.2, b); for (const z of [0.35, 0.65, 0.95]) kit.box('#a9afb1', x, y, h + z, l, 0.05, 0.05, b); });
+  }
+
+  // School of Art, Design and Media, the drop off: the ground floor steps back behind tall round columns under the glass, shrubs and a yellow sign at the drive
+  {
+    const L = [[262.2, 448.8], [263.6, 452.3], [266.1, 456.3], [269.1, 460.2], [274.4, 465.6], [280, 469.6]], out = (x, y, a, v) => [x - Math.sin(a) * v, y + Math.cos(a) * v], g = land(268, 463), T = g + 7.2;
+    along(L, 1.6, (x, y, a, l) => { kit.box('#14191c', ...out(x, y, a, 0.12), g - 1.5, l + 0.25, 0.2, T - g + 1.5, a); kit.box('#2a3135', ...out(x, y, a, 0.9), T, l + 0.5, 1.9, 0.35, a); });
+    along(L.slice(1, 5), 5.4, (x, y, a) => { const p = out(x, y, a, 1.35); kit.add(CYL, '#a8a7a2', ...p, (g - 1 + T) / 2, 0.42, T - g + 1, 0.42); }); along([L[2], L[3]], 1.25, (x, y, a, l) => { kit.box('#4c5a62', ...out(x, y, a, 0.26), g, l - 0.1, 0.06, 2.5, a); kit.box('#9aa3a6', ...out(x, y, a, 0.3), g, 0.07, 0.07, 2.5, a); });
+    { const p = [261.3, 450]; kit.box('#8f979b', ...p, g - 1.5, 0.5, 0.5, T - g + 1.5, rad(60)); }
+    along([[266.4, 462.6], [270.6, 467]], 0.7, (x, y, a, l, k) => { const h = land(x, y); kit.box('#b3aca0', x, y, h - 0.3, l + 0.04, 1.1, 0.55, a); bush(kit, x, y, h + 0.5, 0.45, k); if (k % 4 === 0) kit.add(LEAF, '#7d2f35', x, y, h + 0.85, 0.45, 0.45, 0.45, k); });
+    const [x, y] = [271.8, 467.6], h = land(x, y), map = canvasTexture(256, 128, (c) => { c.fillStyle = '#e0a82a'; c.fillRect(0, 0, 256, 128); c.fillStyle = '#26221a'; c.font = '700 36px Arial, sans-serif'; c.textAlign = 'center'; c.fillText('LANE CHANGE', 128, 54); c.fillText('KEEP RIGHT', 128, 100); });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.6), new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide })); m.position.set(x, h + 1.3, -y); m.rotation.y = Math.atan2(267 - x, -(471 - y)); scene.add(m); for (const u of [-0.45, 0.45]) kit.box('#d8dad6', x + u * 0.6, y + u * 0.7, h, 0.05, 0.05, 1.1);
+  }
+
+  // NIE Block 5 above the running track: an open corridor on tall round columns with dark tiled feet, slatted screens over it and a steel rail
+  {
+    const f = front('BLK 5 (Physical Education)', [-354.7, 422.2], [-368.7, 422.2]);
+    if (f) {
+      const c = '#dcc596', X0 = -404, X1 = -354.6, y = 422.4, z = -22.6, T = z + 8.6, w = X1 - X0, mid = (X0 + X1) / 2;
+      kit.box('#4c5358', mid, y + 1.9, z - 0.3, w, 4, 0.3); kit.box('#cfc2a6', mid, y + 3.85, z - 0.75, w, 0.2, 0.75); kit.box('#e9e2d2', mid, y + 1.9, T, w + 0.4, 4.6, 0.4); kit.box('#d5cbb4', mid, y + 1.2, z, w, 0.25, 1.05); kit.box('#8f887a', mid, y + 1.16, z + 1.05, w, 0.1, 4.2);
+      const n = 9, s = w / n;
+      for (let k = 0; k <= n; k++) { const x = X0 + k * s, g = land(x, y + 3.4); kit.add(CYL, c, x, y + 3.4, (g - 0.5 + T) / 2, 0.45, T - g + 0.5, 0.45); kit.add(CYL, '#3a4a4c', x, y + 3.4, z + 0.45, 0.48, 0.9, 0.48); if (k === n) continue;
+        kit.box(c, x + s / 2, y + 3.75, z + 3.3, s - 1, 0.16, 0.18); kit.box(c, x + s / 2, y + 3.75, T - 0.3, s - 1, 0.16, 0.2); for (const u of [0.55, s / 2, s - 0.55]) kit.box(c, x + u, y + 3.75, z + 3.3, 0.14, 0.18, T - z - 3.4); for (let h = z + 3.6; h < T - 0.35; h += 0.36) kit.box('#cfb27c', x + s / 2, y + 3.72, h, s - 1.1, 0.24, 0.08);
+        for (const h of [0.25, 0.5, 0.75, 1.05]) kit.box('#4a4f52', x + s / 2, y + 3.75, z + h, s - 0.9, 0.05, 0.05); for (const u of [s / 4, s / 2, s * 0.75]) kit.box('#4a4f52', x + u, y + 3.75, z, 0.06, 0.06, 1.08); }
+    }
+  }
 }

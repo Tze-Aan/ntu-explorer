@@ -342,16 +342,16 @@
 {
 "x": 265,
 "y": 468,
-"state": "part",
+"state": "ok",
 "source": "visitor 360 Jun 2020",
-"note": "ADM's drop off: open porch on round columns with a planted island"
+"note": "ADM's drop off: deep porch under the glass on tall round columns, shrubs and yellow sign match; the island is narrower"
 },
 {
 "x": 425,
 "y": -396,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Yunnan Garden from the PIE: road surface should be dark"
+"note": "Yunnan Garden from the expressway: guard rail, shrubs, thicket and pavilion match"
 },
 {
 "x": 954,
@@ -379,7 +379,7 @@
 "y": 1007,
 "state": "part",
 "source": "Street View Jul 2024",
-"note": "North Hill from the crescent: trees and shrubs hide the base"
+"note": "North Hill from the crescent: young trees and shrubs at the foot of the tower; the photo shows no side road at this corner, the game does"
 },
 {
 "x": 889,
@@ -393,7 +393,7 @@
 "y": 592,
 "state": "part",
 "source": "visitor 360, blurred",
-"note": "Hall 3: ochre tower is open with landings, not a solid box"
+"note": "Hall 3: brick yard, ochre tower and sandstone wall match; the bridge between the blocks and the open landings are missing"
 },
 {
 "x": -30,
@@ -489,9 +489,9 @@
 {
 "x": 678,
 "y": 1139,
-"state": "part",
+"state": "ok",
 "source": "Street View Jul 2024",
-"note": "Graduate Hall 1: big trees and shrubs along the road"
+"note": "Graduate Hall 1: long shrub bed, fan palms and big trees along the road match"
 },
 {
 "x": -59,
@@ -734,9 +734,9 @@
 {
 "x": -346,
 "y": 421,
-"state": "part",
+"state": "ok",
 "source": "visitor 360 Oct 2021",
-"note": "NIE corridor above the running track: open corridor and slatted screens are missing"
+"note": "NIE corridor above the running track: round columns with dark feet, slatted screens, steel rail and view match"
 },
 {
 "x": -19,
@@ -1315,9 +1315,9 @@
 {
 "x": 167,
 "y": 817,
-"state": "part",
+"state": "ok",
 "source": "Street View May 2022",
-"note": "Hall 15 at number 69: plain cream walls, brown windows, number and open corridors match; the roofed bridge between the blocks is simplified"
+"note": "Hall 15 at number 69: plain walls, number, roofed walk on white columns and concrete steps up the bank match"
 },
 {
 "x": -299,
@@ -1478,7 +1478,7 @@
 "y": -409,
 "state": "part",
 "source": "visitor 360 Mar 2022",
-"note": "Yunnan Garden: paths and pavilions match; dense planting and steps are missing"
+"note": "Yunnan Garden: paths, pavilions and beds of big leaves match; the steps with steel rails are missing"
 },
 {
 "x": 526,
@@ -1646,7 +1646,7 @@
 "y": 1007,
 "state": "part",
 "source": "Street View",
-"note": "North Hill from Nanyang Crescent: towers match; the planting in front is thicker in the photo"
+"note": "North Hill from the crescent: towers and young trees match; the photo shows no side road at this corner, the game does"
 },
 {
 "x": 341,
@@ -1763,9 +1763,9 @@
 {
 "x": 790,
 "y": 1038,
-"state": "part",
+"state": "ok",
 "source": "Street View",
-"note": "Field at North Hill: the trees are taller in the photo"
+"note": "Field at North Hill: big trees along the road, palms and food court behind match"
 },
 {
 "x": 427,

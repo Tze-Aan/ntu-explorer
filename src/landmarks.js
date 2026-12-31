@@ -343,12 +343,12 @@ function adminWalk(campus, { scene, canvasTexture, kit, CYL, hip }) {
     kit.add(CYL, '#efe8d9', x, y, (f + top + 1.6) / 2, 2.3, top + 1.6 - f, 2.3); kit.add(CYL, '#d9d0bf', x, y, top + 1.7, 2.5, 0.25, 2.5);
   }
   // Covered walks with tiled roofs on red columns between the blocks of Halls 8 to 11 and 15
-  for (const [ax, ay, bx, by] of [[457.5, 959.5, 478.7, 956.4], [587, 1023, 593, 1014], [179.5, 817, 185.6, 804.7]]) {
+  for (const [ax, ay, bx, by, post = '#b9604e', tile = '#9a5f4c'] of [[457.5, 959.5, 478.7, 956.4], [587, 1023, 593, 1014], [185.8, 817, 189, 799, '#f0eadf', '#a5533e']]) {
     const l = Math.hypot(bx - ax, by - ay), a = Math.atan2(by - ay, bx - ax), f = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((t) => campus.height(ax + (bx - ax) * t, ay + (by - ay) * t))), n = Math.max(1, Math.round(l / 4.5));
-    hip({ x: (ax + bx) / 2, y: (ay + by) / 2, l: l / 2, w: 1.5, a }, f + 3.1, 1.1, '#9a5f4c');
+    hip({ x: (ax + bx) / 2, y: (ay + by) / 2, l: l / 2, w: 1.5, a }, f + 3.1, 1.1, tile);
     for (let i = 0; i <= n; i++) for (const v of [-1.5, 1.5]) {
       const x = ax + ((bx - ax) * i) / n - v * Math.sin(a), y = ay + ((by - ay) * i) / n + v * Math.cos(a), g = campus.land(x, y);
-      kit.box('#b9604e', x, y, g, 0.3, 0.3, f + 3.1 - g, a);
+      kit.box(post, x, y, g, 0.3, 0.3, f + 3.1 - g, a);
     }
   }
   // White stair towers at the corners of the halls
